@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "Tazkiyah",
+    "slug": "tazkiyah",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.uniqbotz.tazkiyah",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Tazkiyah uses Face ID so only you can open your reflections."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F8F6EF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.uniqbotz.tazkiyah"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F8F6EF",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#0F1915"
+          }
+        }
+      ],
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-web-browser",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Tazkiyah uses Face ID so only you can open your reflections."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#173D32"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Tazkiyah uses your approximate location only to calculate prayer times on this device."
+        }
+      ],
+      "expo-apple-authentication"
+    ],
+    "scheme": "tazkiyah",
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

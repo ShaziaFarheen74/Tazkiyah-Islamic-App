@@ -1,0 +1,74 @@
+# Tazkiyah
+
+A private Islamic self-reflection companion: a few quiet minutes each evening to look honestly at
+the day, with worship, character and learning kept alongside. Built from the Muhasaba prototype
+and design system with Expo (iOS, Android and web from one codebase).
+
+**Tazkiyah (تزكية)** — *Purification of the soul · Growth of character.* “Become better, from within.”
+Tazkiyah is an Arabic term referring to the purification and development of the soul. Its daily
+practice is **Muhasaba (مُحاسَبة)**: taking account of yourself each evening, honestly and gently,
+so you can begin again tomorrow. The app explains both words on its welcome screens.
+
+**Mirror, never judge. Mercy over metrics. Private by default. Sources you can trust.**
+No scores, no streaks, no feeds, no ads, no analytics.
+
+## Quick start
+
+```bash
+npm install
+npx expo start
+```
+
+Press `w` for the web preview, or open a development build on a phone (see `docs/SETUP.md`).
+The app works completely offline with no backend. In development, *Profile → Load sample data*
+fills it with three weeks of example entries.
+
+```bash
+npm run typecheck                                              # TypeScript
+npm test                                                       # assistant safety, privacy and reliability (mocked)
+npm run export:web                                             # static web build in dist/
+```
+
+## What is in the app
+
+| Area | Screens |
+| --- | --- |
+| Onboarding | Welcome, how it works, focus areas, reminder, privacy, optional account + recovery phrase |
+| Home | Greeting and Hijri date, today's intention, next prayer, evening reflection, reminder, seasons |
+| ʿIbādah | Ṣalāh (five prayers, sunnah, qaḍāʾ), Qur'an (log, goal, saved verses), Dhikr (adhkār, counter), Duʿāʾ (private list), fasting / charity / night prayer, seasons |
+| Reflect | Guided daily muḥāsabah, Between Me & Allah, journal with search and filters, weekly review |
+| Grow | Akhlāq (14 qualities), journeys, ʿilm library, rights of others, quiet deeds |
+| My Journey | A private timeline of what was written — no charts, no grades |
+| Profile | Reminders, lock, appearance, prayer-time method, backup, export, assistant, delete everything |
+
+## How it is put together
+
+```
+src/app/            Screens (Expo Router file-based routes)
+src/features/       Screen sections, grouped by tab
+src/components/     Design-system components (ui.tsx), icons, tab bar, lock screen
+src/theme/          Colour, type and spacing tokens (light + dark)
+src/content/        The reviewed content library and sample data
+src/store/          One encrypted, persisted Zustand store
+src/lib/            Crypto, vault, backup, auth, prayer times, notifications, export, assistant client
+supabase/           Database migration and two Edge Functions
+scripts/            Smoke test for the deployed assistant
+tests/              App-side privacy tests for the assistant
+docs/               Setup, AI integration, content review
+```
+
+- **Storage** — everything is encrypted on the device with AES-256-GCM; the key lives in the
+  Keychain / Keystore. Nothing leaves the phone unless backup or the assistant is switched on.
+- **Backup (optional)** — sign in with Apple, Google or email; the whole journal is encrypted with
+  a key derived from a 12-word recovery phrase and stored as one opaque blob in Supabase.
+- **Prayer times** — calculated on the device with `adhan`; location never leaves the phone.
+- **Reminders** — local notifications only; there is no push server.
+- **Reflection assistant (optional)** — an open-weight model hosted by Groq, reached only through a
+  Supabase Edge Function that holds the key. Off by default; the person picks each entry it reads.
+  See **[docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md)**.
+
+## Documentation
+
+- [docs/SETUP.md](docs/SETUP.md) — running the app, Supabase, sign-in providers, release checklist
+- [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) — every step to stand up the assistant, and its safety design
+- [docs/CONTENT_REVIEW.md](docs/CONTENT_REVIEW.md) — what needs scholarly sign-off before launch

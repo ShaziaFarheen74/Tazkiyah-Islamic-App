@@ -1,0 +1,12 @@
+# Minimal Supabase CLI config. Run `supabase link --project-ref <ref>` after creating the project.
+project_id = "tazkiyah"
+
+[auth]
+enable_anonymous_sign_ins = true   # only used so signed-out people can opt in to the assistant
+additional_redirect_urls = ["tazkiyah://auth-callback"]
+
+[functions.reflection-assistant]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true

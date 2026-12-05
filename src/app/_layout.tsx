@@ -1,0 +1,57 @@
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import React, { useEffect } from 'react';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ToastHost } from '@/components/Feedback';
+import { LockGate } from '@/components/LockGate';
+import { startAutoBackup } from '@/lib/backup';
+import { syncNotifications } from '@/lib/notifications';
+import { useStore } from '@/store/useStore';
+import { fontAssets } from '@/theme/fonts';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function Shell() {
+  const { c, scheme } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <LockGate>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'fade' }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+          <Stack.Screen name="session" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+        </Stack>
+      </LockGate>
+      <ToastHost />
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts(fontAssets);
+  const hydrated = useStore(s => s.hydrated);
+  const settings = useStore(s => s.settings);
+  const ready = fontsLoaded && hydrated;
+
+  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  useEffect(() => { if (hydrated) startAutoBackup(); }, [hydrated]);
+  // Keep local reminders in step with settings.
+  useEffect(() => {
+    if (!hydrated || !settings.onboarded) return;
+    syncNotifications(settings).catch(() => {});
+  }, [hydrated, settings.onboarded, settings.remind, settings.weeklyRemind, settings.prayerRemind, settings.zikrRemind, settings.hidePreview, settings.reminderMinutes, settings.reminderPreset, settings.reminderDays, settings.location, settings.calcMethod, settings.madhab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!ready) return null;
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <Shell />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
