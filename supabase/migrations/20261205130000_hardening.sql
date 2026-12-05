@@ -28,9 +28,8 @@ alter table public.ai_usage_total force row level security;
 revoke all on public.ai_usage_total from anon, authenticated;
 grant all on public.ai_usage_total to service_role;
 
--- Replaces bump_ai_usage / release_ai_usage from the first migrations.
-drop function if exists public.bump_ai_usage(uuid, integer);
-drop function if exists public.release_ai_usage(uuid);
+-- Replaces bump_ai_usage / release_ai_usage from the first migrations. Those stay in place (unused,
+-- service role only) and are removed separately by 20261205140000_drop_legacy_usage_functions.sql.
 
 -- Counts one assistant use. Returns:
 --   'ok'        counted
