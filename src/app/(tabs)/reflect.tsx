@@ -1,11 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Gap, Overline, PillTabs, Screen } from '@/components/ui';
+import { Gap, PillTabs, Screen } from '@/components/ui';
 import { Daily } from '@/features/reflect/Daily';
 import { Heart } from '@/features/reflect/Heart';
 import { Journal } from '@/features/reflect/Journal';
 import { Weekly } from '@/features/reflect/Weekly';
-import { useTheme } from '@/theme/ThemeProvider';
+import { TabHeader } from '@/components/TabHeader';
 
 type Section = 'muhasaba' | 'heart' | 'journal' | 'weekly';
 const SECTIONS: { id: Section; label: string }[] = [
@@ -17,7 +17,6 @@ const SECTIONS: { id: Section; label: string }[] = [
 const isSection = (v: unknown): v is Section => typeof v === 'string' && SECTIONS.some(s => s.id === v);
 
 export default function ReflectTab() {
-  const { c } = useTheme();
   const params = useLocalSearchParams<{ section?: string }>();
   const [section, setSection] = useState<Section>(isSection(params.section) ? params.section : 'muhasaba');
   // Deep links such as /reflect?section=weekly switch the section when the param changes.
@@ -26,8 +25,7 @@ export default function ReflectTab() {
 
   return (
     <Screen tabbed>
-      <Overline color={c.ink3}>Reflect · Sit with yourself, honestly</Overline>
-      <Gap h={12} />
+      <TabHeader title="Reflect" sub="Sit with yourself, honestly" />
       <PillTabs items={SECTIONS} value={section} onChange={setSection} />
       <Gap h={24} />
       {section === 'muhasaba' ? <Daily /> : null}

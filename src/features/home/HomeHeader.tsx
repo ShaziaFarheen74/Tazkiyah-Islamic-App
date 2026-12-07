@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Arch } from '@/components/Arch';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { ProfileButton } from '@/components/ProfileButton';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Row, T } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -26,9 +27,9 @@ function GoldRule() {
  * Top of Home: a quiet brand bar, then the greeting set inside the mihrab arch (the same gold outline as
  * the welcome screen), then today's hadith under a small gold rule.
  */
-export function HomeHeader({ name, greeting, date, hijri, morning, reminder, onProfile }: {
+export function HomeHeader({ name, greeting, date, hijri, morning, reminder }: {
   name: string; greeting: string; date: string; hijri: string; morning: boolean;
-  reminder: { text: string; who: string; src: string }; onProfile: () => void;
+  reminder: { text: string; who: string; src: string };
 }) {
   const { c } = useTheme();
   const [w, setW] = useState(0);
@@ -46,10 +47,7 @@ export function HomeHeader({ name, greeting, date, hijri, morning, reminder, onP
           </View>
         </Row>
         <ThemeToggle />
-        <Pressable onPress={onProfile} accessibilityRole="button" accessibilityLabel="Profile and settings" hitSlop={4}
-          style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: c.sageTint, borderWidth: 1, borderColor: c.gold, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}>
-          {name ? <Text style={{ fontFamily: fonts.serif, fontSize: 19, color: c.forest }}>{name.charAt(0).toUpperCase()}</Text> : <Icon name="person" size={20} color={c.forest} />}
-        </Pressable>
+        <ProfileButton />
       </Row>
 
       <View style={{ alignItems: 'center', marginTop: 22 }}>

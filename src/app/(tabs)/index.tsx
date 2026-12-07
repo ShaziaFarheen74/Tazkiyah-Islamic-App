@@ -101,7 +101,7 @@ export default function Home() {
   /* ------------------------------ pieces ----------------------------- */
   const header = (
     <HomeHeader name={name} greeting={greeting(now)} date={fmtLong(today)} hijri={fmtHijri(toHijri(now, settings.hijriOffset))}
-      morning={part === 'morning'} reminder={rem} onProfile={() => router.push('/profile')} />
+      morning={part === 'morning'} reminder={rem} />
   );
   /** A thin gold line just inside the hero card, echoing the arch above. */
   const heroFrame = <View pointerEvents="none" style={{ position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderRadius: radius.hero - 7, borderWidth: 1, borderColor: HERO_GOLD, opacity: 0.4 }} />;

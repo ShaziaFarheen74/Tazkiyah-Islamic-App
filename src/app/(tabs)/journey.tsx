@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Arch } from '@/components/Arch';
 import { Icon } from '@/components/Icon';
 import { Button, Card, FadeUp, Gap, Overline, PillTabs, Row, Screen, T } from '@/components/ui';
@@ -9,7 +9,8 @@ import { fmtDayShort, fromKey, MONTHS } from '@/lib/dates';
 import type { Entry } from '@/store/types';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, radius } from '@/theme/tokens';
+import { radius } from '@/theme/tokens';
+import { TabHeader } from '@/components/TabHeader';
 
 const FILTERS = [
   { id: 'all', label: 'All' }, { id: 'reflection', label: 'Reflections' }, { id: 'worship', label: 'Worship' },
@@ -56,7 +57,6 @@ function TimelineRow({ t, last }: { t: TLItem; last: boolean }) {
 
 export default function MyJourneyTab() {
   const { c } = useTheme();
-  const name = useStore(s => s.settings.name);
   const entries = useStore(s => s.entries);
   const intentions = useStore(s => s.intentions);
   const quran = useStore(s => s.quran);
@@ -75,21 +75,11 @@ export default function MyJourneyTab() {
   const worded = useMemo(() => entries.filter(e => excerpt(e)).sort((a, b) => (a.date + a.createdAt).localeCompare(b.date + b.createdAt)), [entries]);
   const then = worded.length >= 2 ? worded[0] : null;
   const now = worded.length >= 2 ? worded[worded.length - 1] : null;
-  const initial = (name.trim()[0] ?? '').toUpperCase();
 
   return (
     <Screen tabbed>
-      <Row justify="space-between" align="flex-start">
-        <View style={{ flex: 1 }}>
-          <Overline>My Journey</Overline>
-          <T v="title" style={{ marginTop: 4 }}>How you’ve been growing</T>
-        </View>
-        <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profile and settings" hitSlop={6}
-          style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: c.sageTint, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-          {initial ? <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: c.forest }}>{initial}</Text> : <Icon name="account_circle" size={22} color={c.forest} />}
-        </Pressable>
-      </Row>
-      <T style={{ marginTop: 8 }}>Only your own words and records. Never compared with anyone.</T>
+      <TabHeader title="My Journey" sub="How you’ve been growing" />
+      <T style={{ marginTop: -4 }}>Only your own words and records. Never compared with anyone.</T>
       <Gap h={18} />
 
       {all.length === 0 ? (
