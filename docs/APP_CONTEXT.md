@@ -43,7 +43,7 @@ English only today. Arabic, Urdu, Malay, Indonesian, Turkish and French are list
 | Prayer times | `adhan` library, calculated on the device |
 | App identifiers | iOS bundle and Android package `com.uniqbotz.tazkiyah`, URL scheme `tazkiyah://` |
 
-About 8,900 lines of TypeScript in `src/`.
+About 8,800 lines of TypeScript in `src/`.
 
 ## 3. Screens and features
 
