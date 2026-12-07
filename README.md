@@ -71,6 +71,7 @@ docs/               Setup, AI integration, content review
 
 ## Documentation
 
+- [docs/APP_CONTEXT.md](docs/APP_CONTEXT.md) — one briefing on what the app is, what is built and where it stands
 - [docs/SETUP.md](docs/SETUP.md) — running the app, Supabase, sign-in providers, release checklist
 - [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) — every step to stand up the assistant, and its safety design
 - [docs/CONTENT_REVIEW.md](docs/CONTENT_REVIEW.md) — what needs scholarly sign-off before launch
