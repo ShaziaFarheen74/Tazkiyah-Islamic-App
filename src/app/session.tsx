@@ -14,6 +14,7 @@ import { uid, useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
 import { useAnimatedValue } from '@/lib/animatedValue';
+import { track } from '@/lib/usage';
 
 const SLIP_CHIPS = ['Yes, I think so', 'I struggled', 'I fell short', 'I struggled today', 'Quite a lot'];
 type Summary = { id: string | null; answered: number; skipped: number; total: number; sums: { label: string; icon: string; v: string }[]; tawbah: boolean; apologise: boolean; apologyText: string; intention: string };
@@ -119,6 +120,7 @@ export default function Session() {
     const intention = draft.intText.trim();
     closed.current = true;
     const id = completeReflection();
+    track('reflection_completed');
     if (id && gentle) {
       // A gentle return only asked four questions — keep the entry to those.
       const e = useStore.getState().entries.find(x => x.id === id);

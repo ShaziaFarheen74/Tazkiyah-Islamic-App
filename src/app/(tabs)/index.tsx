@@ -15,6 +15,7 @@ import { useStore } from '@/store/useStore';
 import type { SalahStatus } from '@/store/types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
+import { track } from '@/lib/usage';
 
 const HERO_GOLD = '#D2B57C';
 const N_ADHKAR = ADHKAR.length;
@@ -92,6 +93,7 @@ export default function Home() {
   };
   const addOne = () => {
     addQuran(today, 1);
+    track('quran_logged');
     toast(`Added 1 ${quran.unit === 'Pages' ? 'page' : quran.unit === 'Minutes' ? 'minute' : 'āyah'}`, () => addQuran(today, -1));
   };
 

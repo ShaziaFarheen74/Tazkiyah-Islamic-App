@@ -10,6 +10,7 @@ import { appendDictation, insertPromptHeader } from '@/lib/writing';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
 import { useAnimatedValue } from '@/lib/animatedValue';
+import { track } from '@/lib/usage';
 
 /** A functional setter, so dictated words land on the latest text even if the person kept typing. */
 export type TextSetter = (fn: (prev: string) => string) => void;
@@ -56,6 +57,7 @@ function useDictation(setValue: TextSetter) {
     activeSession?.stop();
     setMessage(''); setPreview(''); pending.current = '';
     setListening(true);
+    track('voice_typing_used');
     const s = await startDictation(deviceLanguage(), {
       onPartial: t => { pending.current = t; if (mounted.current) setPreview(t); },
       onFinal: t => { pending.current = ''; commit(t); if (mounted.current) setPreview(''); },
@@ -177,7 +179,7 @@ export function WritingAids({ value, setValue, begin = true, voice = true, what 
     <View style={{ marginTop: 8 }}>
       <Row gap={8} justify="space-between">
         {showBegin ? (
-          <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={`Help me begin this ${what}`} hitSlop={8}
+          <Pressable onPress={() => { setSheet(true); track('help_me_begin_opened'); }} accessibilityRole="button" accessibilityLabel={`Help me begin this ${what}`} hitSlop={8}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.line2, backgroundColor: c.surface, opacity: pressed ? 0.75 : 1 })}>
             <Icon name="lightbulb" size={16} color={c.goldInk} />
             <Text style={{ fontFamily: fonts.sansMedium, fontSize: 13, color: c.ink }}>Help me begin</Text>

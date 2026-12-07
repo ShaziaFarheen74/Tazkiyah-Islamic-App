@@ -9,6 +9,7 @@ import { uid, useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { lastSevenDays } from './shared';
+import { track } from '@/lib/usage';
 
 type Unit = Data['quran']['unit'];
 const UNITS: Unit[] = ['Pages', 'Āyāt', 'Minutes'];
@@ -92,7 +93,7 @@ export function Quran() {
             <Text style={{ fontFamily: fonts.serif, fontSize: 52, lineHeight: 56, color: c.onHero }}>{read}</Text>
             <T v="caption" color={c.onHeroMuted}>{unitL} today</T>
           </View>
-          <HeroRound icon="add" a11y={`One more ${unitL}`} onPress={() => addQuran(today, 1)} />
+          <HeroRound icon="add" a11y={`One more ${unitL}`} onPress={() => { addQuran(today, 1); track('quran_logged'); }} />
         </Row>
 
         <View style={{ marginTop: 18 }}>

@@ -14,6 +14,7 @@ import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { EMPTY_OBJ, lastSevenDays } from './shared';
+import { track } from '@/lib/usage';
 
 const STATUS_LABEL: Record<SalahStatus, string> = { '': 'Not logged yet', prayed: 'Prayed', later: 'Made up later', excused: 'Excused' };
 const OPTIONS: { id: Exclude<SalahStatus, ''>; label: string }[] = [{ id: 'prayed', label: 'Prayed' }, { id: 'later', label: 'Made up later' }, { id: 'excused', label: 'Excused' }];
@@ -107,7 +108,7 @@ export function Salah() {
               <T v="caption" color={st ? c.forest : c.ink3} style={{ marginTop: 2 }}>{time ? `${time} · ` : ''}{STATUS_LABEL[st]}</T>
               <Row gap={8} wrap style={{ marginTop: 10 }}>
                 {OPTIONS.map(o => (
-                  <Chip key={o.id} small label={o.label} selected={st === o.id} onPress={() => setSalah(today, p.id, st === o.id ? '' : o.id)} />
+                  <Chip key={o.id} small label={o.label} selected={st === o.id} onPress={() => { setSalah(today, p.id, st === o.id ? '' : o.id); track('salah_logged'); }} />
                 ))}
               </Row>
             </View>

@@ -10,6 +10,7 @@ import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
 import { DhikrGoalSheet } from './DhikrGoalSheet';
+import { track } from '@/lib/usage';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/ibadah?section=zikr'));
 /** On the web: no text selection or double-tap zoom while tapping quickly. */
@@ -51,7 +52,7 @@ export function DhikrCounter({ id }: { id: string }) {
   const reached = isReached(goal);
   const batchCount = parseCount(batch);
 
-  const add = (n: number) => { if (addDhikrCount(goal.id, n)) hapticComplete(); else hapticTap(); };
+  const add = (n: number) => { track('dhikr_counted'); if (addDhikrCount(goal.id, n)) hapticComplete(); else hapticTap(); };
   const addBatch = () => { if (!batchCount) return; add(batchCount); setBatch(''); Keyboard.dismiss(); };
   const saveEdit = (input: GoalInput) => { updateDhikrGoal(goal.id, input); setSheet(null); };
   const complete = () => {

@@ -10,6 +10,7 @@ import { fmtFull, fmtTime, todayKey } from '@/lib/dates';
 import type { Entry, QA } from '@/store/types';
 import { uid, useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
+import { track } from '@/lib/usage';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const isDayKey = (v: string | undefined): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -47,6 +48,7 @@ function NewNote({ date, initialTitle }: { date: string; initialTitle: string })
     const now = new Date().toISOString();
     const e: Entry = { id: uid(), date, createdAt: now, updatedAt: now, type: 'note', title: title.trim() || 'Note', body: body.trim(), areas, intention: '', qa: [] };
     saveEntry(e);
+    track('note_saved');
     toast('Note kept');
     router.replace(`/entry/${e.id}`);
   };

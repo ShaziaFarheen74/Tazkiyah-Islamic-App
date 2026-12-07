@@ -12,6 +12,7 @@ import { setPin } from '@/lib/pin';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
+import { track } from '@/lib/usage';
 
 const STEPS = 5;
 
@@ -57,6 +58,7 @@ export default function Onboarding() {
     try {
       await setPin(chosen.pin);
       setSettings({ onboarded: true, name, pinSet: true, pinLength: chosen.length, since: hasEntries ? settings.since : todayKey() });
+      track('onboarding_completed');
       router.replace('/');
     } finally { setSaving(false); }
   };

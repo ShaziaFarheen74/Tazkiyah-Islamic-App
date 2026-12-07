@@ -35,13 +35,14 @@ npm run export:web                                             # installable, of
 
 | Area | Screens |
 | --- | --- |
-| Onboarding | Welcome, how it works, focus areas, reminder, privacy, optional account + recovery phrase |
+| Onboarding | Welcome, how it works, focus areas, reminder, privacy, your name + PIN |
 | Home | Greeting and Hijri date, today's intention, next prayer, evening reflection, reminder, seasons |
 | ʿIbādah | Ṣalāh (five prayers, sunnah, qaḍāʾ), Qur'an (log, goal, saved verses), Dhikr (daily adhkār with counters, long-term dhikr goals), Duʿāʾ (private list), fasting / charity / night prayer, seasons |
 | Reflect | Guided daily muḥāsabah, Between Me & Allah, journal with search and filters, weekly review |
 | Grow | Akhlāq (14 qualities), journeys, ʿilm library, rights of others, quiet deeds |
 | My Journey | A private timeline of what was written — no charts, no grades |
-| Profile | Reminders, lock, appearance, prayer-time method, backup, export, assistant, delete everything |
+| Profile | Reminders, PIN, appearance, prayer-time method, usage sharing, export, assistant, delete everything |
+| Admin (`/admin`) | For the app's maker: who uses the app, from where, when, and which parts (docs/ANALYTICS.md) |
 
 ## How it is put together
 
@@ -61,9 +62,11 @@ docs/               Setup, AI integration, content review
 ```
 
 - **Storage** — everything is encrypted on the device with AES-256-GCM; the key lives in the
-  Keychain / Keystore. Nothing leaves the phone unless backup or the assistant is switched on.
-- **Backup (optional)** — sign in with Apple, Google or email; the whole journal is encrypted with
-  a key derived from a 12-word recovery phrase and stored as one opaque blob in Supabase.
+  Keychain / Keystore. Nothing a person writes leaves the phone unless they use the assistant.
+- **Name and PIN** — no account. The PIN is salted and hashed (PBKDF2) on the device and asked each
+  time the app opens; Face ID or fingerprint can be added on phones.
+- **Usage counts** — while "Help improve the app" is on: name, city, device, screens and actions
+  opened. Never what anyone writes. See `docs/ANALYTICS.md`.
 - **Prayer times** — calculated on the device with `adhan`; location never leaves the phone.
 - **Reminders** — local notifications only; there is no push server.
 - **Web app (PWA)** — the web build installs to the home screen and opens offline; see `docs/SETUP.md`.

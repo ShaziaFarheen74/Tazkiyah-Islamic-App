@@ -10,6 +10,7 @@ import { fromKey, MONTHS, todayKey, weekKeys, weekStartKey, WEEKDAYS_SHORT } fro
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
+import { track } from '@/lib/usage';
 
 const longDay = (k: string) => { const d = fromKey(k); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 
@@ -42,6 +43,7 @@ export function Weekly() {
     const pending = newAch.trim();
     const list = pending ? [...ach, pending] : ach;
     if (pending) { setAch(list); setNewAch(''); }
+    track('weekly_saved');
     saveWeekly(ws, { obs: obs.trim(), ach: list, nextAreas, nextInt: nextInt.trim(), savedAt: new Date().toISOString() });
     toast('Weekly reflection saved');
   };

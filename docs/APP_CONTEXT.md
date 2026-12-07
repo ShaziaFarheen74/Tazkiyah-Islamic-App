@@ -25,7 +25,7 @@ These decide what gets built and what does not.
 
 1. **Mirror, never judge.** The app shows a person their own words and records. It does not grade.
 2. **Mercy over metrics.** No scores, streaks, leaderboards, pace figures, deadlines or "missed" warnings.
-3. **Private by default.** Everything is on the device, including the weekly Reflection mirror and voice typing. Nothing leaves unless the person turns on backup or the online assistant.
+3. **Private by default.** Everything is on the device, including the weekly Reflection mirror and voice typing. Nothing they write leaves unless they use the online assistant. Usage counts (name, city, screens opened) are shared only while "Help improve the app" is on; see docs/ANALYTICS.md.
 4. **Sources you can trust.** Every Qur'an and ḥadīth reference shows its full citation and needs scholarly review before release.
 
 There are also no feeds, no ads, no analytics and no public profiles.
@@ -58,7 +58,7 @@ Five tabs (Home, ʿIbādah, Reflect, Grow, My Journey) plus onboarding, Profile 
 
 Welcome (name, subtitle and tagline), what Muḥāsabah means and how it works, choosing focus areas (12 options such as
 Patience, Honesty, Controlling speech, Salah), setting the evening reminder, a privacy explanation,
-and an optional account with a 12-word recovery phrase. No account is needed to start.
+and "Make it yours": a name and a 4 or 6-digit PIN (hashed on the device). There is no account, email or password.
 
 ### Home
 
@@ -124,7 +124,7 @@ are no charts or grades.
 ### Profile
 
 Name, focus areas, reminders (evening, weekly, prayer, adhkār), prayer-time method (11 methods) and
-madhab, app lock, hide notification text, encrypted backup, the assistant, theme, language, export
+madhab, change PIN, Face ID / fingerprint, hide notification text, usage sharing, the assistant, theme, language, export
 to PDF or text, install as a web app, load sample data (development only) and delete everything.
 
 ## 4. Privacy and storage
@@ -162,7 +162,8 @@ to PDF or text, install as a web app, load sample data (development only) and de
 
 ## 6. Backend (Supabase)
 
-- **Auth:** email code, Apple, Google, and anonymous sign-in (for the assistant without an account).
+- **Auth:** anonymous sign-in (for the assistant), and email code for the /admin dashboard only.
+- **Usage counts:** `private.app_installs`, `private.usage_events`, written through `/api/track` on Vercel. See docs/ANALYTICS.md.
 - **Tables:** `backups` (row-level security, owner only), `ai_usage`, `ai_usage_total`.
 - **Functions:** `claim_ai_use()` and `release_ai_use()` in Postgres.
 - **Edge Functions:** `reflection-assistant` and `delete-account`.

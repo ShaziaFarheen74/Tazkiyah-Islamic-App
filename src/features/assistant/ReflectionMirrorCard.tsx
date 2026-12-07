@@ -12,6 +12,7 @@ import type { PlanStep } from '@/store/types';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
+import { track } from '@/lib/usage';
 
 type Phase = 'choose' | 'loading' | 'result';
 /** What the card shows — the same calm shape whether it was written on this device or online. */
@@ -85,6 +86,7 @@ export function ReflectionMirrorCard({ weekStart }: { weekStart: string }) {
   const askOnline = async () => {
     if (!chosen.length) return;
     setAdded(false); setPhase('loading');
+    track('assistant_used');
     const res = await askAssistant(chosen, areas);
     if (res.ok) {
       const r = res.result;

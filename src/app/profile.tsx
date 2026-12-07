@@ -20,6 +20,7 @@ import type { Settings, ThemePref } from '@/store/types';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
+import { track } from '@/lib/usage';
 
 type SheetId = null | 'name' | 'areas' | 'reminder' | 'location' | 'calc' | 'theme' | 'language' | 'export' | 'delete' | 'pin' | 'install';
 
@@ -103,6 +104,7 @@ export default function Profile() {
   };
   const runExport = async (kind: 'pdf' | 'text') => {
     setBusy('export');
+    track('journal_exported');
     try { await (kind === 'pdf' ? exportPdf() : exportText()); setSheet(null); }
     catch { toast('The export couldn’t be created. Please try again.'); }
     setBusy('');

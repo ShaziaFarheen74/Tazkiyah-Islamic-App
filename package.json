@@ -61,7 +61,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "export:web": "expo export -p web && node scripts/build-pwa.mjs",
-    "test": "tsx supabase/functions/reflection-assistant/logic.test.ts && tsx supabase/functions/reflection-assistant/handler.test.ts && tsx tests/ai-payload.test.ts && tsx tests/dhikr.test.ts && tsx tests/keys.test.ts && tsx tests/local-reflection.test.ts && tsx tests/writing-aids.test.ts",
+    "test": "tsx supabase/functions/reflection-assistant/logic.test.ts && tsx supabase/functions/reflection-assistant/handler.test.ts && tsx tests/ai-payload.test.ts && tsx tests/dhikr.test.ts && tsx tests/keys.test.ts && tsx tests/local-reflection.test.ts && tsx tests/writing-aids.test.ts && tsx tests/usage.test.ts",
     "lint": "expo lint"
   },
   "private": true

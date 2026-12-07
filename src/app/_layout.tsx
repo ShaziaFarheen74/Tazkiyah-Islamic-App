@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
@@ -10,6 +10,7 @@ import { LockGate } from '@/components/LockGate';
 import { startAutoBackup } from '@/lib/backup';
 import { syncNotifications } from '@/lib/notifications';
 import { registerServiceWorker, setThemeColor } from '@/lib/pwa';
+import { startUsage, track } from '@/lib/usage';
 import { useStore } from '@/store/useStore';
 import { fontAssets } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -20,6 +21,9 @@ function Shell() {
   const { c, scheme } = useTheme();
   // Web only: match the browser / installed-app title bar to the theme chosen in the app.
   useEffect(() => { setThemeColor(c.bg); }, [c.bg]);
+  // Usage counts (only while the person allows it): which screen was opened.
+  const pathname = usePathname();
+  useEffect(() => { track('screen', pathname); }, [pathname]);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -42,7 +46,7 @@ export default function RootLayout() {
   const ready = fontsLoaded && hydrated;
 
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
-  useEffect(() => { if (hydrated) startAutoBackup(); }, [hydrated]);
+  useEffect(() => { if (hydrated) { startAutoBackup(); startUsage(); } }, [hydrated]);
   // Web only: offline support for the installable web app. Does nothing on iOS and Android.
   useEffect(() => { registerServiceWorker(); }, []);
   // Keep local reminders in step with settings.

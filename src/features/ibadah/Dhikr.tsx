@@ -14,6 +14,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { DhikrGoals } from './DhikrGoals';
 import { EMPTY_OBJ, lastSevenDays, useTodayKey } from './shared';
+import { track } from '@/lib/usage';
 
 const SETS: { id: AdhkarSet; label: string; icon: string; after: string }[] = [
   { id: 'morning', label: 'Morning', icon: 'light_mode', after: 'after Fajr (dawn prayer)' },
@@ -84,6 +85,7 @@ export function Dhikr() {
           const press = () => {
             if (!counted) { toggle(); return; }
             if (on) return;
+            track('adhkar_counted');
             if (tapAdhkar(today, set, a.id, a.count)) hapticComplete(); else hapticTap();
           };
           return (
