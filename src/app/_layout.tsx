@@ -9,6 +9,7 @@ import { ToastHost } from '@/components/Feedback';
 import { LockGate } from '@/components/LockGate';
 import { startAutoBackup } from '@/lib/backup';
 import { syncNotifications } from '@/lib/notifications';
+import { registerServiceWorker, setThemeColor } from '@/lib/pwa';
 import { useStore } from '@/store/useStore';
 import { fontAssets } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -17,6 +18,8 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Shell() {
   const { c, scheme } = useTheme();
+  // Web only: match the browser / installed-app title bar to the theme chosen in the app.
+  useEffect(() => { setThemeColor(c.bg); }, [c.bg]);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -40,6 +43,8 @@ export default function RootLayout() {
 
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   useEffect(() => { if (hydrated) startAutoBackup(); }, [hydrated]);
+  // Web only: offline support for the installable web app. Does nothing on iOS and Android.
+  useEffect(() => { registerServiceWorker(); }, []);
   // Keep local reminders in step with settings.
   useEffect(() => {
     if (!hydrated || !settings.onboarded) return;

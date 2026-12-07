@@ -64,12 +64,53 @@ cannot be recovered** — that is what makes it private. Say so in onboarding co
 On the web build there is no secure enclave, so the device key lives in `localStorage`; treat web
 as a preview surface rather than the private-journal product.
 
-## 4. Release checklist
+## 4. Installable web app (PWA)
+
+The web build can be installed to a phone or computer home screen and opens without a connection.
+
+```bash
+npm run export:web        # expo export -p web, then scripts/build-pwa.mjs writes dist/sw.js
+```
+
+Upload the `dist/` folder to any static host. The host must:
+
+- serve the site over **HTTPS** (browsers only allow installing and offline support on HTTPS, or on `localhost`);
+- serve it from the **root of the domain** (the manifest, icons and worker use `/…` addresses);
+- send `index.html` for any address that is not a file, such as `/ibadah` (a "single-page app" rewrite);
+- not cache `sw.js` for long (`Cache-Control: no-cache` is the usual setting), so updates are noticed.
+
+| File | Role |
+| --- | --- |
+| `public/manifest.json` | Name, colours and icons the browser uses when installing |
+| `public/index.html` | Page template: manifest link, theme colour, iOS home-screen tags |
+| `public/icons/` | App icons (192, 512, maskable 512, Apple touch icon) and their `icon.svg` source |
+| `scripts/sw.template.js` + `scripts/build-pwa.mjs` | The service worker and the step that lists every exported file in it |
+| `src/lib/pwa.ts` | Registers the worker (production builds only) and powers *Profile → Install Tazkiyah* |
+
+How it behaves:
+
+- **Offline** — on the first visit the worker downloads the whole app (about 4 MB) and serves it from
+  then on. It only handles the app's own files. Requests to Supabase are never cached, and nothing a
+  person writes is stored by the worker.
+- **Updates** — a new deploy is downloaded in the background and takes over the next time the app is
+  fully closed and reopened. A single reload keeps the old version.
+- **Installing** — Android and desktop Chrome/Edge show their own install dialog; on iPhone and iPad it
+  is Safari → Share → *Add to Home Screen*. *Profile → Install Tazkiyah* shows whichever applies.
+- **Not available in the web app** — reminders, prayer-time notifications and the Face ID / fingerprint
+  lock. Those need the iOS or Android app.
+- **Storage** — as noted above, on the web the device key sits in `localStorage` beside the data, so
+  the journal is only as private as the browser profile it lives in. Clearing site data erases it.
+
+The icons in `public/icons/` are a stand-in drawn from the app's arch motif. To replace them, swap the
+four PNGs (keeping names and sizes) and `assets/favicon.png`.
+
+## 5. Release checklist
 
 - [ ] Replace the placeholder icons in `assets/` and confirm `ios.bundleIdentifier` / `android.package` in `app.json`.
 - [ ] Qur'an and ḥadīth content reviewed and signed off (see `docs/CONTENT_REVIEW.md`).
 - [ ] Privacy policy and terms published; App Store privacy labels: data not collected except optional account email.
 - [ ] Apple requires in-app account deletion — implemented in *Profile → Delete account and data*.
 - [ ] Custom SMTP for sign-in emails; a low anonymous sign-in rate limit. Keep CAPTCHA off: the app doesn't send CAPTCHA tokens yet.
+- [ ] Web app: final icons in `public/icons/`; host serves HTTPS, the single-page rewrite and an uncached `sw.js`; install and offline tested on a real iPhone and Android phone.
 - [ ] `EXPO_PUBLIC_DEMO` unset in production.
 - [ ] Test on a real device: lock screen, reminders at the chosen time, backup → wipe → restore.

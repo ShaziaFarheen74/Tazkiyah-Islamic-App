@@ -16,13 +16,14 @@ import { exportPdf, exportText } from '@/lib/exporter';
 import { ensureNotificationPermission } from '@/lib/notifications';
 import { detectLocation } from '@/lib/prayerTimes';
 import { backendConfigured } from '@/lib/supabase';
+import { promptInstall, useInstall } from '@/lib/pwa';
 import { wipeDevice } from '@/lib/vault';
 import type { Settings, ThemePref } from '@/store/types';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 
-type SheetId = null | 'name' | 'areas' | 'reminder' | 'location' | 'calc' | 'theme' | 'language' | 'export' | 'delete' | 'account';
+type SheetId = null | 'name' | 'areas' | 'reminder' | 'location' | 'calc' | 'theme' | 'language' | 'export' | 'delete' | 'account' | 'install';
 
 const CALC: { id: Settings['calcMethod']; label: string; sub: string }[] = [
   { id: 'MuslimWorldLeague', label: 'Muslim World League', sub: 'Fajr 18° · ʿIshāʾ 17°' },
@@ -77,6 +78,12 @@ export default function Profile() {
   const [accountView, setAccountView] = useState<'main' | 'phrase' | 'restore'>('main');
   const [phrase, setPhrase] = useState<string | null>(null);
   const close = () => { setSheet(null); setAccountView('main'); flow.reset(); };
+  const install = useInstall();
+  // Where the browser offers its own install dialog, use it; otherwise show the steps.
+  const onInstall = async () => {
+    if (install !== 'prompt') { setSheet('install'); return; }
+    if (await promptInstall()) toast('Tazkiyah is installed');
+  };
   const flow = useAccountFlow({ onDone: () => { refreshBackup(); setAccountView('main'); } });
 
   const refreshBackup = async () => {
@@ -209,6 +216,15 @@ export default function Profile() {
         <ListRow icon="translate" title="Language" sub={s.lang} onPress={() => setSheet('language')} last />
       </Group>
 
+      {install === 'prompt' || install === 'ios' || install === 'manual' ? (
+        <>
+          <SectionLabel>Install</SectionLabel>
+          <Group>
+            <ListRow icon="install_mobile" title="Install Tazkiyah" sub="Add it to your home screen · opens without a connection" onPress={onInstall} last />
+          </Group>
+        </>
+      ) : null}
+
       <SectionLabel>Your data</SectionLabel>
       <Group>
         <ListRow icon="download" title="Export your journal" sub="PDF or plain text, for you to keep" onPress={() => setSheet('export')} />
@@ -223,6 +239,28 @@ export default function Profile() {
       <Button label="Replay onboarding" variant="text" small style={{ alignSelf: 'center', marginTop: 6 }} onPress={() => { setSettings({ onboarded: false }); router.replace('/onboarding'); }} />
 
       {/* ------------------------------- Sheets ------------------------------- */}
+      <Sheet visible={sheet === 'install'} onClose={close}>
+        <T v="section">Install Tazkiyah</T>
+        <T style={{ marginTop: 6 }}>It opens from your home screen like any other app, and works without a connection.</T>
+        <Gap h={14} />
+        {install === 'ios' ? (
+          <View style={{ gap: 8 }}>
+            <T color={c.ink}>1. Open this page in Safari.</T>
+            <T color={c.ink}>2. Tap the Share button.</T>
+            <T color={c.ink}>3. Choose “Add to Home Screen”.</T>
+          </View>
+        ) : (
+          <View style={{ gap: 8 }}>
+            <T color={c.ink}>On a phone: open your browser’s menu and choose “Install app” or “Add to Home screen”.</T>
+            <T color={c.ink}>On a computer: look for the install icon at the end of the address bar.</T>
+          </View>
+        )}
+        <Gap h={14} />
+        <Notice icon="lock" tone="card">What you write is kept in this browser, on this device. Clearing the browser’s site data would remove it.</Notice>
+        <Gap h={16} />
+        <Button label="Done" full variant="secondary" onPress={close} />
+      </Sheet>
+
       <Sheet visible={sheet === 'name'} onClose={close}>
         <T v="section">What should we call you?</T>
         <T style={{ marginTop: 6, marginBottom: 14 }}>Only used to greet you. It stays on this device.</T>

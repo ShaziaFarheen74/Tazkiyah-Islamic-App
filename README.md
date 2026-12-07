@@ -26,7 +26,7 @@ fills it with three weeks of example entries.
 ```bash
 npm run typecheck                                              # TypeScript
 npm test                                                       # assistant safety, privacy and reliability (mocked); dhikr counting
-npm run export:web                                             # static web build in dist/
+npm run export:web                                             # installable, offline-capable web app (PWA) in dist/
 ```
 
 ## What is in the app
@@ -52,7 +52,8 @@ src/content/        The reviewed content library and sample data
 src/store/          One encrypted, persisted Zustand store
 src/lib/            Crypto, vault, backup, auth, prayer times, notifications, export, assistant client
 supabase/           Database migration and two Edge Functions
-scripts/            Smoke test for the deployed assistant
+public/             Web app manifest, page template and icons (PWA)
+scripts/            Smoke test for the deployed assistant; service-worker build step
 tests/              App-side privacy tests for the assistant
 docs/               Setup, AI integration, content review
 ```
@@ -63,6 +64,7 @@ docs/               Setup, AI integration, content review
   a key derived from a 12-word recovery phrase and stored as one opaque blob in Supabase.
 - **Prayer times** — calculated on the device with `adhan`; location never leaves the phone.
 - **Reminders** — local notifications only; there is no push server.
+- **Web app (PWA)** — the web build installs to the home screen and opens offline; see `docs/SETUP.md`.
 - **Reflection assistant (optional)** — an open-weight model hosted by Groq, reached only through a
   Supabase Edge Function that holds the key. Off by default; the person picks each entry it reads.
   See **[docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md)**.
