@@ -4,7 +4,8 @@ import { encryptedStorage } from '@/lib/vault';
 import { addDays, dayKey, fromKey, todayKey, WEEKDAYS } from '@/lib/dates';
 import type { PrayerId } from '@/content/types';
 import { Q14 } from '@/content/library';
-import type { Data, Entry, Intention, ReflectionDraft, SalahStatus, Settings, WeeklyReview } from './types';
+import { addCount, clearAdhkarTaps, completeGoal, editGoal, emptyAdhkarCount, GoalInput, isReached, newGoal, nextCycle, resetCount, tapAdhkar, undoLast, upgradeData } from './dhikr';
+import type { AdhkarSet, Data, DhikrGoal, Entry, Intention, ReflectionDraft, SalahStatus, Settings, WeeklyReview } from './types';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -20,11 +21,7 @@ export const defaultSettings: Settings = {
 export const emptyData = (): Data => ({
   entries: [], draft: null, intentions: {}, salah: {}, sunnah: {}, salahNote: '', qada: [],
   quran: { goal: 4, unit: 'Pages', log: {}, position: '', memo: null }, verses: [],
-  adhkar: {}, zikrGoals: [
-    { t: 'SubḥānAllāh, alḥamdulillāh, Allāhu akbar after each prayer', on: false },
-    { t: 'Istighfār on the walk to work', on: false },
-    { t: 'Ṣalawāt upon the Prophet ﷺ before sleep', on: false },
-  ],
+  adhkar: {}, adhkarCount: emptyAdhkarCount(todayKey()), customDhikrGoals: [],
   duas: [], savedDua: {}, extra: {}, extraNote: {}, heart: {}, plan: { text: '', steps: [] },
   vNotes: {}, vWeekly: {},
   journeys: { current: null, started: {}, days: {}, checks: {}, review: {}, paused: {} },
@@ -57,6 +54,24 @@ export type Store = Data & {
   setIntention: (day: string, text: string, source?: string) => void;
   setSalah: (day: string, p: PrayerId, s: SalahStatus) => void;
   addQuran: (day: string, delta: number) => void;
+  /** One tap on a built-in dhikr with a repetition count. Returns true when this tap completes it. */
+  tapAdhkar: (day: string, set: AdhkarSet, id: string, target: number) => boolean;
+  /** Ticks or unticks a built-in dhikr by hand; either way its in-progress taps are cleared. */
+  setAdhkarDone: (day: string, set: AdhkarSet, id: string, on: boolean) => void;
+  addDhikrGoal: (input: GoalInput) => string;
+  updateDhikrGoal: (id: string, input: GoalInput) => void;
+  /** Adds a tap or a batch. Returns true when this addition is the one that reaches the target. */
+  addDhikrCount: (id: string, amount: number) => boolean;
+  undoDhikrCount: (id: string) => void;
+  resetDhikrGoal: (id: string) => void;
+  completeDhikrGoal: (id: string, milestone: boolean) => void;
+  /** Files the finished count under "completed" and carries on from zero under the same goal. */
+  startDhikrCycle: (id: string, milestone: boolean) => void;
+  /** Begins a new active goal with the same name and target as a completed one. Returns its id. */
+  repeatDhikrGoal: (id: string) => string | null;
+  removeDhikrGoal: (id: string) => { goal: DhikrGoal; idx: number } | null;
+  /** Puts a goal back exactly as it was (replaces it if present, otherwise re-inserts) — used by Undo. */
+  putDhikrGoal: (goal: DhikrGoal, idx?: number) => void;
   saveWeekly: (weekStart: string, r: WeeklyReview) => void;
   markOpened: () => void;
   replaceAll: (d: Partial<Data> & { settings?: Settings }) => void;
@@ -116,14 +131,78 @@ export const useStore = create<Store>()(
       }),
       setSalah: (day, p, st) => set(s => setPath(s, ['salah', day, p], () => st)),
       addQuran: (day, delta) => set(s => setPath(s, ['quran', 'log', day], v => Math.max(0, (v ?? 0) + delta))),
+
+      tapAdhkar: (day, st, id, target) => {
+        const s = get();
+        if (s.adhkar[day]?.[st]?.[id]) return false;
+        const { count, done } = tapAdhkar(s.adhkarCount, day, st, id, target);
+        set(done ? { ...setPath(s, ['adhkar', day, st, id], () => true), adhkarCount: clearAdhkarTaps(count, day, st, id) } : { adhkarCount: count });
+        return done;
+      },
+      setAdhkarDone: (day, st, id, on) => set(s => ({ ...setPath(s, ['adhkar', day, st, id], () => on), adhkarCount: clearAdhkarTaps(s.adhkarCount, day, st, id) })),
+
+      addDhikrGoal: input => {
+        const goal = newGoal(uid(), input, new Date().toISOString());
+        set(s => ({ customDhikrGoals: [goal, ...s.customDhikrGoals] }));
+        return goal.id;
+      },
+      updateDhikrGoal: (id, input) => set(s => ({ customDhikrGoals: s.customDhikrGoals.map(g => (g.id === id ? editGoal(g, input) : g)) })),
+      addDhikrCount: (id, amount) => {
+        const before = get().customDhikrGoals.find(g => g.id === id);
+        if (!before) return false;
+        const after = addCount(before, amount);
+        if (after === before) return false;
+        set(s => ({ customDhikrGoals: s.customDhikrGoals.map(g => (g.id === id ? after : g)) }));
+        return !isReached(before) && isReached(after);
+      },
+      undoDhikrCount: id => set(s => ({ customDhikrGoals: s.customDhikrGoals.map(g => (g.id === id ? undoLast(g) : g)) })),
+      resetDhikrGoal: id => set(s => ({ customDhikrGoals: s.customDhikrGoals.map(g => (g.id === id ? resetCount(g) : g)) })),
+      completeDhikrGoal: (id, milestone) => set(s => {
+        const now = new Date().toISOString();
+        return { customDhikrGoals: s.customDhikrGoals.map(g => (g.id === id && g.status === 'active' ? completeGoal(g, now, milestone) : g)) };
+      }),
+      startDhikrCycle: (id, milestone) => set(s => {
+        const i = s.customDhikrGoals.findIndex(g => g.id === id && g.status === 'active');
+        if (i < 0) return {};
+        const g = s.customDhikrGoals[i], now = new Date().toISOString();
+        // The finished cycle becomes its own completed record; the goal keeps its id and starts again.
+        const finished = { ...completeGoal(g, now, milestone), id: uid() };
+        const list = s.customDhikrGoals.slice();
+        list[i] = { ...nextCycle(g, g.id, now) };
+        list.push(finished);
+        return { customDhikrGoals: list };
+      }),
+      repeatDhikrGoal: id => {
+        const g = get().customDhikrGoals.find(x => x.id === id);
+        if (!g) return null;
+        const fresh = nextCycle(g, uid(), new Date().toISOString());
+        set(s => ({ customDhikrGoals: [fresh, ...s.customDhikrGoals] }));
+        return fresh.id;
+      },
+      removeDhikrGoal: id => {
+        const s = get(); const idx = s.customDhikrGoals.findIndex(g => g.id === id);
+        if (idx < 0) return null;
+        const goal = s.customDhikrGoals[idx];
+        set({ customDhikrGoals: s.customDhikrGoals.filter(g => g.id !== id) });
+        return { goal, idx };
+      },
+      putDhikrGoal: (goal, idx) => set(s => {
+        if (s.customDhikrGoals.some(g => g.id === goal.id)) return { customDhikrGoals: s.customDhikrGoals.map(g => (g.id === goal.id ? goal : g)) };
+        const list = s.customDhikrGoals.slice();
+        list.splice(Math.min(idx ?? 0, list.length), 0, goal);
+        return { customDhikrGoals: list };
+      }),
+
       saveWeekly: (ws, r) => set(s => ({ weekly: { ...s.weekly, [ws]: r } })),
       markOpened: () => set(s => ({ previousOpen: s.lastOpened, lastOpened: dayKey() })),
-      replaceAll: d => set(s => ({ ...emptyData(), ...d, settings: d.settings ?? s.settings })),
+      replaceAll: d => set(s => ({ ...emptyData(), ...upgradeData(d, uid, new Date().toISOString()), settings: d.settings ?? s.settings })),
       resetAll: () => set({ ...emptyData(), settings: { ...defaultSettings, since: todayKey() }, previousOpen: null }),
     }),
     {
       name: 'muhasaba.v1',
-      version: 1,
+      // v2: "My daily remembrance" ticks (zikrGoals) became long-term dhikr goals (customDhikrGoals).
+      version: 2,
+      migrate: persisted => upgradeData(persisted as Record<string, any>, uid, new Date().toISOString()),
       storage: createJSONStorage(() => encryptedStorage),
       partialize: s => {
         const { hydrated, previousOpen, ...rest } = s;

@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { addDays, fromKey, todayKey, WEEKDAYS_SHORT } from '@/lib/dates';
 
 /** Stable empty references — never return a fresh `{}` / `[]` from a zustand selector. */
@@ -10,4 +12,20 @@ export function lastSevenDays(today = todayKey()) {
     const key = addDays(today, i - 6);
     return { key, label: i === 6 ? 'Today' : WEEKDAYS_SHORT[fromKey(key).getDay()], isToday: i === 6 };
   });
+}
+
+/**
+ * Today's local day key, kept current while the screen stays open: it is checked again when the
+ * app returns to the foreground and twice a minute, so anything kept "per day" turns over at
+ * local midnight without a restart.
+ */
+export function useTodayKey(): string {
+  const [key, setKey] = useState(todayKey);
+  useEffect(() => {
+    const check = () => setKey(todayKey());
+    const timer = setInterval(check, 30_000);
+    const sub = AppState.addEventListener('change', st => { if (st === 'active') check(); });
+    return () => { clearInterval(timer); sub.remove(); };
+  }, []);
+  return key;
 }

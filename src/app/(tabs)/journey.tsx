@@ -65,9 +65,10 @@ export default function MyJourneyTab() {
   const duas = useStore(s => s.duas);
   const weekly = useStore(s => s.weekly);
   const verses = useStore(s => s.verses);
+  const customDhikrGoals = useStore(s => s.customDhikrGoals);
   const [filter, setFilter] = useState<Filter>('all');
 
-  const all = useMemo(() => buildTimeline({ entries, intentions, quran, adhkar, journeys, duas, weekly, verses }), [entries, intentions, quran, adhkar, journeys, duas, weekly, verses]);
+  const all = useMemo(() => buildTimeline({ entries, intentions, quran, adhkar, journeys, duas, weekly, verses, customDhikrGoals }), [entries, intentions, quran, adhkar, journeys, duas, weekly, verses, customDhikrGoals]);
   const groups = useMemo(() => groupTimeline(filter === 'all' ? all : all.filter(t => t.type === filter)), [all, filter]);
 
   // "Then & now": the earliest and the most recent entries that hold the person's own words.

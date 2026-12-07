@@ -50,6 +50,28 @@ export type Dua = { id: string; title: string; cat: string; text: string; update
 export type Dated = { text: string; date: string };
 export type Mend = { id: string; type: string; t: string; done: boolean; date: string };
 export type PlanStep = { t: string; doneOn: string | null };
+/**
+ * A long-term dhikr goal. `currentCount` accumulates for as long as the person likes — it is
+ * never reset by the calendar, and nothing about pace or deadlines is stored.
+ */
+export type DhikrGoal = {
+  id: string;
+  title: string;
+  arabicText?: string;
+  currentCount: number;
+  /** null = open-ended counting */
+  targetCount: number | null;
+  /** size of the last tap or batch, so it can be undone once */
+  lastAddedAmount?: number;
+  status: 'active' | 'completed';
+  createdAt: string; // ISO
+  completedAt?: string; // ISO
+  /** the person chose to note the completion in My Journey */
+  milestone?: boolean;
+};
+export type AdhkarSet = 'morning' | 'evening';
+/** In-progress taps on the built-in adhkār, for one local day only. */
+export type AdhkarCount = { day: string; morning: Record<string, number>; evening: Record<string, number> };
 export type WeeklyReview = { obs: string; ach: string[]; nextAreas: string[]; nextInt: string; savedAt: string };
 
 export type Data = {
@@ -63,7 +85,8 @@ export type Data = {
   quran: { goal: number; unit: 'Pages' | 'Āyāt' | 'Minutes'; log: Record<string, number>; position: string; memo: { surah: string; total: number; done: number } | null };
   verses: Verse[];
   adhkar: Record<string, { morning: Record<string, boolean>; evening: Record<string, boolean> }>;
-  zikrGoals: { t: string; on: boolean }[];
+  adhkarCount: AdhkarCount;
+  customDhikrGoals: DhikrGoal[];
   duas: Dua[];
   savedDua: Record<string, boolean>;
   extra: Record<string, Record<string, boolean>>;

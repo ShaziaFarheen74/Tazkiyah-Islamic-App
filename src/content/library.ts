@@ -338,6 +338,7 @@ export const ADHKAR: Dhikr[] = [
   "title": "Āyat al-Kursī",
   "meaning": "“Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence…”",
   "times": "Once",
+  "count": 1,
   "cite": "Sūrat al-Baqarah 2:255"
  },
  {
@@ -345,6 +346,7 @@ export const ADHKAR: Dhikr[] = [
   "title": "Al-Ikhlāṣ, al-Falaq and al-Nās",
   "meaning": "The last three sūrahs of the Qur’an.",
   "times": "3 times",
+  "count": 3,
   "cite": "Sunan Abī Dāwūd 5082 · Jāmiʿ al-Tirmidhī 3575"
  },
  {
@@ -352,6 +354,7 @@ export const ADHKAR: Dhikr[] = [
   "title": "Sayyid al-Istighfār",
   "meaning": "The master supplication for forgiveness: “O Allah, You are my Lord, there is no deity except You…”",
   "times": "Once",
+  "count": 1,
   "cite": "Ṣaḥīḥ al-Bukhārī 6306"
  },
  {
@@ -359,6 +362,7 @@ export const ADHKAR: Dhikr[] = [
   "title": "Bismillāhilladhī lā yaḍurru…",
   "meaning": "“In the name of Allah, with whose name nothing on earth or in the heavens can cause harm…”",
   "times": "3 times",
+  "count": 3,
   "cite": "Sunan Abī Dāwūd 5088 · Jāmiʿ al-Tirmidhī 3388"
  },
  {
@@ -366,6 +370,7 @@ export const ADHKAR: Dhikr[] = [
   "title": "SubḥānAllāhi wa biḥamdih",
   "meaning": "“Glory be to Allah and praise be to Him.”",
   "times": "100 times",
+  "count": 100,
   "cite": "Ṣaḥīḥ Muslim 2692"
  }
 ];

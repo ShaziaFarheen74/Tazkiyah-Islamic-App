@@ -368,7 +368,12 @@ export function demoData(): Data {
       { id: 'v2', ref: 'Sūrat al-Baqarah 2:286', text: '“Allah does not charge a soul except [with that within] its capacity.”', lesson: 'I keep treating every hard week as proof I’m failing.', apply: 'When overwhelmed, write down what is actually being asked of me today.', date: d(-16) },
     ],
     adhkar,
-    zikrGoals: [{ t: 'SubḥānAllāh, alḥamdulillāh, Allāhu akbar after each prayer', on: true }, { t: 'Istighfār on the walk to work', on: false }, { t: 'Ṣalawāt upon the Prophet ﷺ before sleep', on: false }],
+    customDhikrGoals: [
+      { id: 'g1', title: 'Kalima Ṭayyibah', arabicText: 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ', currentCount: 14350, targetCount: 70000, lastAddedAmount: 100, status: 'active', createdAt: `${d(-40)}T08:00:00.000Z` },
+      { id: 'g2', title: 'Istighfār', currentCount: 3420, targetCount: 10000, status: 'active', createdAt: `${d(-21)}T08:00:00.000Z` },
+      { id: 'g3', title: 'Ṣalawāt on the walk to work', currentCount: 612, targetCount: null, status: 'active', createdAt: `${d(-14)}T08:00:00.000Z` },
+      { id: 'g0', title: 'Ṣalawāt upon the Prophet ﷺ', currentCount: 1000, targetCount: 1000, status: 'completed', createdAt: `${d(-30)}T08:00:00.000Z`, completedAt: `${d(-12)}T19:30:00.000Z`, milestone: true },
+    ],
     duas: [
       { id: 'd1', title: 'For Mama’s health', cat: 'Family', text: 'Yā Allah, grant Mama ease in her body and peace in her heart. Let me be a means of comfort to her, never a burden.', updated: d(-8) },
       { id: 'd2', title: 'Honesty at work', cat: 'Guidance', text: 'Make me honest when it is costly, and help me do my work as an amānah.', updated: d(-3) },

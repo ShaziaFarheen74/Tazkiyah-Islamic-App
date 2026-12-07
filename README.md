@@ -25,7 +25,7 @@ fills it with three weeks of example entries.
 
 ```bash
 npm run typecheck                                              # TypeScript
-npm test                                                       # assistant safety, privacy and reliability (mocked)
+npm test                                                       # assistant safety, privacy and reliability (mocked); dhikr counting
 npm run export:web                                             # static web build in dist/
 ```
 
@@ -35,7 +35,7 @@ npm run export:web                                             # static web buil
 | --- | --- |
 | Onboarding | Welcome, how it works, focus areas, reminder, privacy, optional account + recovery phrase |
 | Home | Greeting and Hijri date, today's intention, next prayer, evening reflection, reminder, seasons |
-| ʿIbādah | Ṣalāh (five prayers, sunnah, qaḍāʾ), Qur'an (log, goal, saved verses), Dhikr (adhkār, counter), Duʿāʾ (private list), fasting / charity / night prayer, seasons |
+| ʿIbādah | Ṣalāh (five prayers, sunnah, qaḍāʾ), Qur'an (log, goal, saved verses), Dhikr (daily adhkār with counters, long-term dhikr goals), Duʿāʾ (private list), fasting / charity / night prayer, seasons |
 | Reflect | Guided daily muḥāsabah, Between Me & Allah, journal with search and filters, weekly review |
 | Grow | Akhlāq (14 qualities), journeys, ʿilm library, rights of others, quiet deeds |
 | My Journey | A private timeline of what was written — no charts, no grades |

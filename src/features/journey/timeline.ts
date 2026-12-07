@@ -1,5 +1,6 @@
 import { JOURNEYS } from '@/content/library';
 import { addDays, dayKey, fmtShort, fromKey, MONTHS, todayKey, weekStartKey } from '@/lib/dates';
+import { fmtCount } from '@/store/dhikr';
 import type { Data, Entry } from '@/store/types';
 
 export type TLType = 'reflection' | 'worship' | 'dua' | 'intention' | 'growth';
@@ -17,7 +18,7 @@ export function excerpt(e: Entry): string {
   return e.intention?.trim() ?? '';
 }
 
-type Source = Pick<Data, 'entries' | 'intentions' | 'quran' | 'adhkar' | 'journeys' | 'duas' | 'weekly' | 'verses'>;
+type Source = Pick<Data, 'entries' | 'intentions' | 'quran' | 'adhkar' | 'journeys' | 'duas' | 'weekly' | 'verses' | 'customDhikrGoals'>;
 
 /** The timeline is derived from what the person has recorded — nothing extra is stored for it. */
 export function buildTimeline(d: Source): TLItem[] {
@@ -47,6 +48,14 @@ export function buildTimeline(d: Source): TLItem[] {
     const m = Object.values(a.morning ?? {}).some(Boolean), ev = Object.values(a.evening ?? {}).some(Boolean);
     if (!m && !ev) continue;
     items.push({ key: `z-${day}`, date: day, sort: `${day}T06:00`, type: 'worship', icon: 'light_mode', kind: 'Dhikr', title: m && ev ? 'Morning and evening adhkār' : m ? 'Morning adhkār' : 'Evening adhkār', body: '' });
+  }
+  // A completed dhikr goal appears only if the person chose to note it here.
+  for (const g of d.customDhikrGoals) {
+    if (g.status !== 'completed' || !g.milestone || !g.completedAt) continue;
+    const at = new Date(g.completedAt);
+    if (Number.isNaN(at.getTime())) continue;
+    const date = dayKey(at);
+    items.push({ key: `g-${g.id}`, date, sort: `${date}T18:00`, type: 'worship', icon: 'auto_awesome', kind: 'Dhikr', title: `Completed “${g.title}”`, body: `${fmtCount(g.currentCount)} recited, at your own pace.`, href: '/ibadah?section=zikr' });
   }
   for (const [id, day] of Object.entries(d.journeys.started)) {
     const J = JOURNEYS.find(j => j.id === id);
