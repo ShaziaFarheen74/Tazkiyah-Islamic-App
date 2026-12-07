@@ -62,7 +62,7 @@ export function AssistantCard({ weekStart }: { weekStart: string }) {
 
       {!aiOn ? (
         <>
-          <T style={{ marginTop: 10 }}>Off. If you turn it on, it can summarise entries you choose. It never reads Between Me & Allah, never judges faith or sincerity, and only the entries you tick are sent — to Groq, which processes them to write the summary.</T>
+          <T style={{ marginTop: 10 }}>Off. If you turn it on, it can summarise entries you choose. It never reads Between Me & Allah, never judges faith or sincerity, and only the entries you tick are sent — to OpenRouter, a service that passes them to an AI model’s host to write the summary.</T>
           <Gap h={14} />
           <Button label="Learn more & turn on" small variant="secondary" onPress={() => router.push('/assistant')} />
         </>

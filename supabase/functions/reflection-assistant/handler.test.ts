@@ -1,11 +1,11 @@
 // Run with:  npx tsx supabase/functions/reflection-assistant/handler.test.ts
-// Everything here is mocked — no network, no Groq credits.
+// Everything here is mocked — no network, no provider credits.
 import assert from 'node:assert/strict';
 import { createHandler, MESSAGES, type Deps, type LogEvent } from './handler.ts';
 import { FALLBACK, SUPPORT_RESPONSE } from './logic.ts';
-import { DEFAULT_FALLBACK_MODEL, DEFAULT_MODEL, GROQ_BASE_URL, readProviderConfig, reasoningParams } from './provider.ts';
+import { DEFAULT_FALLBACK_MODEL, DEFAULT_MODEL, OPENROUTER_BASE_URL, readProviderConfig, reasoningParams, routingParams } from './provider.ts';
 
-const KEY = 'test-only-fake-provider-key-0000'; // deliberately not in Groq's key format
+const KEY = 'test-only-fake-provider-key-0000'; // deliberately not in a real key format
 const SECRET_ENTRY = 'ZEBRA-PRIVATE I was sharp with Bilal when he asked for help. I want to pause before answering when I am tired.';
 const SECRET_OUTPUT = 'MANGO-OUTPUT You wrote about being sharp when you were tired, and wanting to pause first. What helps you notice tiredness early?';
 const goodContent = JSON.stringify({ reflection: SECRET_OUTPUT, themes: ['tiredness', 'patience'], practice: 'Pause for one breath before replying when tired.' });
@@ -16,7 +16,7 @@ type Reply = { status?: number; json?: unknown; text?: string; headers?: Record<
 const completion = (content: string) => ({ status: 200, json: { choices: [{ message: { role: 'assistant', content, reasoning: 'PAPAYA-REASONING' } }], usage: { prompt_tokens: 512, completion_tokens: 88 } } });
 
 const allLogs: LogEvent[] = [];
-function harness(replies: Reply[], over: Partial<Deps> = {}, env: Record<string, string> = { GROQ_API_KEY: KEY }) {
+function harness(replies: Reply[], over: Partial<Deps> = {}, env: Record<string, string> = { OPENROUTER_API_KEY: KEY }) {
   const calls: Call[] = []; const logs: LogEvent[] = []; const sleeps: number[] = [];
   const state = { bumps: 0, releases: 0, used: 0 };
   const deps: Deps = {
@@ -61,14 +61,16 @@ async function main() {
   assert.equal(r.json.model, DEFAULT_MODEL);
   assert.equal(r.json.reasoning, undefined, 'model reasoning is never passed on');
   assert.equal(h.calls.length, 1);
-  assert.equal(h.calls[0].url, `${GROQ_BASE_URL}/chat/completions`);
+  assert.equal(h.calls[0].url, 'https://openrouter.ai/api/v1/chat/completions');
   assert.equal(h.calls[0].headers.Authorization, `Bearer ${KEY}`);
   assert.equal(h.calls[0].body.model, 'openai/gpt-oss-120b');
   assert.deepEqual(h.calls[0].body.response_format, { type: 'json_object' });
   assert.equal(h.calls[0].body.stream, false);
-  assert.equal(h.calls[0].body.include_reasoning, false);
-  assert.equal(h.calls[0].body.reasoning_effort, 'low');
-  assert.ok(h.calls[0].body.max_completion_tokens > 0 && h.calls[0].body.max_tokens === undefined);
+  assert.deepEqual(h.calls[0].body.reasoning, { effort: 'low', exclude: true }, 'light reasoning, kept out of the response');
+  assert.ok(!('include_reasoning' in h.calls[0].body) && !('reasoning_effort' in h.calls[0].body));
+  assert.ok(h.calls[0].body.max_tokens > 0 && h.calls[0].body.max_completion_tokens === undefined);
+  assert.deepEqual(h.calls[0].body.provider, { data_collection: 'deny' }, 'only providers that do not keep or train on the text');
+  assert.deepEqual(Object.keys(h.calls[0].headers).sort(), ['Authorization', 'Content-Type'], 'no app-identifying headers are sent');
   assert.equal(h.calls[0].body.user, undefined, 'no user identifier is sent to the provider');
   assert.ok(!JSON.stringify(h.calls[0].body).includes('user-1'));
   assert.equal(h.calls[0].body.messages.length, 2);
@@ -199,7 +201,7 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
 
 // ── 9. HTTP 429 from the provider ────────────────────────────────────────────────────────────
 {
-  const limited = (retryAfter?: string): Reply => ({ status: 429, headers: retryAfter ? { 'retry-after': retryAfter } : {}, json: { error: { message: `Rate limit reached for model in organization org_SECRETORG on tokens per minute`, type: 'tokens', code: 'rate_limit_exceeded' } } });
+  const limited = (retryAfter?: string): Reply => ({ status: 429, headers: retryAfter ? { 'retry-after': retryAfter } : {}, json: { error: { code: 429, message: `Rate limit reached for model in organization org_SECRETORG on tokens per minute`, metadata: { error_type: 'rate_limit_exceeded' } } } });
   const h = harness([limited('42')]);
   const r = await h.post(body());
   assert.equal(r.status, 503);
@@ -239,11 +241,42 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   assert.equal(noKey.calls.length, 0);
   assert.equal(noKey.state.bumps, 0);
 
-  const badKey = harness([{ status: 401, json: { error: { message: 'Invalid API Key', type: 'invalid_request_error', code: 'invalid_api_key' } } }]);
+  const badKey = harness([{ status: 401, json: { error: { code: 401, message: 'No auth credentials found' } } }]);
   const r2 = await badKey.post(body());
   assert.equal(r2.status, 503);
   assert.equal(r2.json.error, MESSAGES.notConnected);
   assert.equal(badKey.calls.length, 1, 'a rejected key is not retried');
+
+  // Out of credits, or over the key's spending limit: calm message, no retry, the use is given back.
+  for (const limit_source of ['openrouter_credits', 'openrouter_key_limit']) {
+    const broke = harness([{ status: 402, json: { error: { code: 402, message: 'Insufficient credits SECRET-BALANCE', metadata: { limit_source } } } }]);
+    const rb = await broke.post(body());
+    assert.equal(rb.status, 503);
+    assert.equal(rb.json.code, 'not_connected');
+    assert.equal(broke.calls.length, 1, 'a payment problem is not retried');
+    assert.equal(broke.state.used, 0);
+    assert.deepEqual([broke.logs.at(-1)!.outcome, broke.logs.at(-1)!.provider_status, broke.logs.at(-1)!.provider_code], ['payment', 402, limit_source]);
+  }
+  // Credits only held by requests still in flight: that clears by itself, so one retry is fine.
+  const held = harness([{ status: 402, json: { error: { code: 402, message: 'x', metadata: { limit_source: 'openrouter_in_flight_budget' } } } }, completion(goodContent)]);
+  assert.equal((await held.post(body())).status, 200);
+  assert.equal(held.calls.length, 2);
+
+  // No provider fits the data policy (or the model is gone): OpenRouter answers 404.
+  const noRoute = harness([{ status: 404, json: { error: { code: 404, message: 'No endpoints found matching your data policy' } } }]);
+  const rn = await noRoute.post(body());
+  assert.equal(rn.status, 502);
+  assert.deepEqual(noRoute.calls.map(c => c.body.model), [DEFAULT_MODEL, DEFAULT_FALLBACK_MODEL]);
+  assert.equal(noRoute.logs.at(-1)!.provider_status, 404);
+
+  // An upstream provider failing after OpenRouter answered 200: the error is in the body.
+  const late = harness([{ status: 200, json: { error: { code: 502, message: 'Provider returned error SECRET-UPSTREAM' } } }, completion(goodContent)]);
+  const rl = await late.post(body());
+  assert.equal(rl.status, 200);
+  assert.equal(rl.json.model, DEFAULT_FALLBACK_MODEL);
+  const lateLimit = harness([{ status: 200, json: { choices: [{ error: { code: 429, message: 'x' }, message: { content: '' } }] } }]);
+  assert.equal((await lateLimit.post(body())).json.code, 'busy');
+  assert.equal(lateLimit.calls.length, 1);
 
   const down = harness([{ status: 503, json: { error: { message: 'Service Unavailable', type: 'service_unavailable' } } }]);
   const r3 = await down.post(body());
@@ -267,7 +300,7 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   const r6 = await full.post(body());
   assert.equal(r6.status, 503);
   assert.equal(r6.json.code, 'capacity');
-  assert.equal(full.calls.length, 0, 'the overall daily cap stops the request before Groq');
+  assert.equal(full.calls.length, 0, 'the overall daily cap stops the request before the provider');
   pass('provider outages, bad keys and retired models fail gracefully');
 }
 
@@ -285,28 +318,52 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
 
 // ── 12. Configuration ────────────────────────────────────────────────────────────────────────
 {
-  const d = readProviderConfig(n => ({ GROQ_API_KEY: KEY } as Record<string, string>)[n]);
-  assert.deepEqual([d.baseUrl, d.model, d.fallbackModel, d.timeoutMs], [GROQ_BASE_URL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 15000]);
-  const q = readProviderConfig(n => ({ GROQ_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b', LLM_FALLBACK_MODEL: 'none' } as Record<string, string>)[n]);
+  const d = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY } as Record<string, string>)[n]);
+  assert.deepEqual([d.baseUrl, d.model, d.fallbackModel, d.timeoutMs], [OPENROUTER_BASE_URL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 15000]);
+  const q = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b', LLM_FALLBACK_MODEL: 'none' } as Record<string, string>)[n]);
   assert.deepEqual([q.model, q.fallbackModel], ['qwen/qwen3.8-27b', '']);
   assert.deepEqual(reasoningParams('qwen/qwen3.8-27b', ''), {}, 'no reasoning parameters are guessed for other model families');
-  assert.deepEqual(reasoningParams('openai/gpt-oss-20b', ''), { reasoning_effort: 'low', include_reasoning: false });
+  assert.deepEqual(reasoningParams('openai/gpt-oss-20b', ''), { reasoning: { effort: 'low', exclude: true } });
   assert.deepEqual(reasoningParams('openai/gpt-oss-20b', 'off'), {});
-  const same = readProviderConfig(n => ({ GROQ_API_KEY: KEY, LLM_MODEL: 'openai/gpt-oss-20b' } as Record<string, string>)[n]);
+  assert.deepEqual(reasoningParams('qwen/qwen3.8-27b', 'medium'), { reasoning: { effort: 'medium', exclude: true } });
+  assert.deepEqual(reasoningParams('openai/gpt-oss-20b', '', false), {}, 'nothing is guessed for another endpoint');
+  assert.deepEqual(reasoningParams('some-model', 'high', false), { reasoning_effort: 'high' });
+  const cfg = (env: Record<string, string>) => readProviderConfig(n => env[n]);
+  assert.equal(cfg({ OPENROUTER_API_KEY: KEY, LLM_REASONING_EFFORT: 'maximum' }).reasoningEffort, '', 'an unknown effort is ignored, not sent');
+  assert.equal(cfg({ OPENROUTER_API_KEY: KEY, LLM_REASONING_EFFORT: ' Medium ' }).reasoningEffort, 'medium');
+  // Data policy: private by default.
+  assert.deepEqual([cfg({}).dataPolicy, cfg({ OPENROUTER_DATA_POLICY: 'ZDR' }).dataPolicy, cfg({ OPENROUTER_DATA_POLICY: 'allow' }).dataPolicy, cfg({ OPENROUTER_DATA_POLICY: 'anything' }).dataPolicy], ['deny', 'zdr', 'allow', 'deny']);
+  assert.deepEqual(routingParams('deny'), { provider: { data_collection: 'deny' } });
+  assert.deepEqual(routingParams('zdr'), { provider: { data_collection: 'deny', zdr: true } });
+  assert.deepEqual(routingParams('allow'), {});
+  const hz = harness([completion(goodContent)], {}, { OPENROUTER_API_KEY: KEY, OPENROUTER_DATA_POLICY: 'zdr' });
+  await hz.post(body());
+  assert.deepEqual(hz.calls[0].body.provider, { data_collection: 'deny', zdr: true });
+  assert.equal(cfg({ LLM_API_KEY: KEY }).apiKey, KEY, 'LLM_API_KEY also works for OpenRouter');
+  const same = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'openai/gpt-oss-20b' } as Record<string, string>)[n]);
   assert.equal(same.fallbackModel, '', 'fallback is dropped when it equals the primary');
   const other = readProviderConfig(n => ({ LLM_BASE_URL: 'https://llm.example.com/v1/', LLM_MODEL: 'some-model', LLM_API_KEY: 'k' } as Record<string, string>)[n]);
   assert.deepEqual([other.baseUrl, other.model, other.fallbackModel, other.apiKey], ['https://llm.example.com/v1', 'some-model', '', 'k']);
-  const hq = harness([completion(goodContent)], {}, { GROQ_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b' });
+  // Another endpoint never receives the OpenRouter key or OpenRouter-only parameters.
+  const env2 = { LLM_BASE_URL: 'https://llm.example.com/v1', LLM_MODEL: 'some-model', OPENROUTER_API_KEY: KEY };
+  assert.equal(cfg(env2).apiKey, '');
+  const ho = harness([completion(goodContent)], {}, env2);
+  assert.equal((await ho.post(body())).status, 200);
+  assert.equal(ho.calls[0].url, 'https://llm.example.com/v1/chat/completions');
+  assert.equal(ho.calls[0].headers.Authorization, undefined);
+  assert.ok(!('provider' in ho.calls[0].body) && !('reasoning' in ho.calls[0].body) && !('max_tokens' in ho.calls[0].body));
+  assert.ok(ho.calls[0].body.max_completion_tokens > 0);
+  const hq = harness([completion(goodContent)], {}, { OPENROUTER_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b' });
   await hq.post(body());
   assert.equal(hq.calls[0].body.model, 'qwen/qwen3.8-27b');
-  assert.ok(!('reasoning_effort' in hq.calls[0].body) && !('include_reasoning' in hq.calls[0].body));
+  assert.ok(!('reasoning' in hq.calls[0].body) && !('reasoning_effort' in hq.calls[0].body));
   pass('provider and model are configuration only');
 }
 
 // ── 13. Nothing sensitive is logged, in any of the cases above ───────────────────────────────
 {
   const everything = JSON.stringify(allLogs) + '\n' + consoleOut.join('\n');
-  for (const secret of ['ZEBRA-PRIVATE', 'Bilal', 'MANGO-OUTPUT', 'PAPAYA-REASONING', KEY, 'gsk_', 'org_SECRETORG', 'end my life', 'haram', 'user-1', 'good-jwt', 'Rate limit reached', 'decommissioned'])
+  for (const secret of ['ZEBRA-PRIVATE', 'Bilal', 'MANGO-OUTPUT', 'PAPAYA-REASONING', KEY, 'sk-or-', 'org_SECRETORG', 'SECRET-BALANCE', 'SECRET-UPSTREAM', 'No endpoints', 'No auth credentials', 'end my life', 'haram', 'user-1', 'good-jwt', 'Rate limit reached', 'decommissioned'])
     assert.ok(!everything.includes(secret), `logs must not contain "${secret}"`);
   assert.ok(allLogs.length > 30);
   const allowed = new Set(['event', 'outcome', 'ms', 'entries', 'attempts', 'model', 'provider_status', 'provider_code', 'tokens_in', 'tokens_out']);

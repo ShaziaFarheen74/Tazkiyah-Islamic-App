@@ -1,7 +1,9 @@
 # Reflection assistant — how the AI is integrated, step by step
 
-Rah-e-Tazkiyah's optional Reflection assistant uses an **open-weight model hosted by [Groq](https://groq.com)**,
-called only from a Supabase Edge Function. The app never talks to Groq and never holds a key.
+Rah-e-Tazkiyah's optional Reflection assistant uses an **open-weight model reached through
+[OpenRouter](https://openrouter.ai)**, called only from a Supabase Edge Function. OpenRouter is a
+single API in front of many model hosts: it passes each request to one of the companies running the
+chosen model. The app never talks to OpenRouter and never holds a key.
 Provider and model are server settings, so they can change without an app release.
 
 ## 1. What the assistant does (and deliberately does not)
@@ -28,16 +30,18 @@ It is **off by default**. The person turns it on in *Profile → Reflection assi
 └────────────────┘ ◀─────────────────────────────────── │  3. validate + size-limit          │
         ▲          6. {reflection, themes, practice}    │  4. crisis screen (no model call)  │
         │             or a short friendly error         │  5. daily limit (Postgres)         │
-        │                                               │  6. guarded prompt → Groq          │
+        │                                               │  6. guarded prompt → OpenRouter    │
         │                                               │  7. validate + filter the output   │
         │                                               └──────────────┬────────────────────┘
-        │                                                  GROQ_API_KEY│ (Supabase secret)
+        │                                            OPENROUTER_API_KEY│ (Supabase secret)
         │                                                              ▼
         │                                               ┌───────────────────────────────────┐
-        └──── nothing reaches the app from Groq ─────── │ Groq API (OpenAI-compatible)       │
-              directly                                  │ openai/gpt-oss-120b → fallback     │
+        └── nothing reaches the app from OpenRouter ─── │ OpenRouter API (OpenAI-compatible) │
+            directly                                    │ openai/gpt-oss-120b → fallback     │
                                                         │ openai/gpt-oss-20b                 │
-                                                        └───────────────────────────────────┘
+                                                        └──────────────┬────────────────────┘
+                                                                       ▼
+                                                        a model host that fits the data policy
 ```
 
 | File | Role |
@@ -48,42 +52,49 @@ It is **off by default**. The person turns it on in *Profile → Reflection assi
 | `src/features/assistant/AssistantCard.tsx` | Entry picker and result card in the weekly reflection |
 | `supabase/functions/reflection-assistant/index.ts` | Wires secrets, Supabase auth and the usage counter into the handler |
 | `.../handler.ts` | The request pipeline above |
-| `.../provider.ts` | Groq client: timeout, one safe retry, fallback model, 429 handling |
+| `.../provider.ts` | OpenRouter client: timeout, one safe retry, fallback model, data policy, 429 and 402 handling |
 | `.../logic.ts` | Validation, crisis screen, system prompt, output filter |
 | `supabase/migrations/*.sql` | `ai_usage` and `ai_usage_total` tables, `claim_ai_use()` and `release_ai_use()` |
 
 ## 3. Model choice
 
-Checked against Groq's documentation on **5 December 2026**:
+Checked against openrouter.ai on **7 December 2026**:
 
 | Setting | Model | Why |
 | --- | --- | --- |
-| **Default** (`LLM_MODEL`) | `openai/gpt-oss-120b` | Listed as a **production** model; 131,072-token context; supports JSON output. It follows long instruction lists (our safety rules) well, and is Groq's recommended replacement for the retired Llama 3.3 70B. |
-| **Fallback** (`LLM_FALLBACK_MODEL`) | `openai/gpt-oss-20b` | Also **production**. Used only if the main model times out, is down, or is retired. |
-| Optional | `qwen/qwen3.8-27b` | The current Qwen on Groq, but listed as **preview**: Groq says preview models are for evaluation and *"may be discontinued at short notice"*. Its predecessor `qwen/qwen3.6-27b` was retired in September 2026. Try it with `LLM_MODEL=qwen/qwen3.8-27b`, but don't rely on it for launch. |
+| **Default** (`LLM_MODEL`) | `openai/gpt-oss-120b` | Open-weight, 131,072-token context, and it follows long instruction lists (our safety rules) well. Listed at roughly $0.03 per million input tokens and $0.17 per million output tokens, so one summary costs a small fraction of a cent. |
+| **Fallback** (`LLM_FALLBACK_MODEL`) | `openai/gpt-oss-20b` | The smaller model of the same family. Used only if the main model times out, is down, or has no host available. |
 
-Not used: `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` (shut down 16 August 2026), and
-`qwen/qwen3-32b` (retired July 2026).
+Any other model on OpenRouter can be used by changing `LLM_MODEL`; the ID is the one shown on the
+model's page (for example `vendor/model-name`).
 
-**Re-check before launch.** Groq changes its catalogue often. Check the
-[Supported models](https://console.groq.com/docs/models) and
-[Deprecations](https://console.groq.com/docs/deprecations) pages, or list the models your key can use:
+**About `:free` variants.** OpenRouter lists a free `openai/gpt-oss-120b:free`. Free variants have
+low daily request limits, and they are often served by hosts that may keep or train on prompts. With
+this function's default data policy (§6) such a host is excluded, so a free variant can fail with a
+404. For a private journal the paid model is the better choice; it costs very little.
+
+**Re-check before launch.** Models and prices change. Look at the model's page on openrouter.ai, or
+list every model ID (this endpoint needs no key):
 
 ```bash
-curl -s https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY" | python3 -m json.tool | grep '"id"'
+curl -s https://openrouter.ai/api/v1/models | python3 -m json.tool | grep '"id"'
 ```
 
-The GPT-OSS models are reasoning models. The function asks for `reasoning_effort: "low"` and
-`include_reasoning: false`, so their hidden reasoning stays short and never enters the response.
-For other model families it sends no reasoning parameters. Set `LLM_REASONING_EFFORT` to override this,
-or `off` to send none.
+The GPT-OSS models are reasoning models. The function sends `reasoning: { effort: "low", exclude: true }`,
+so their hidden reasoning stays short and never enters the response. For other model families it
+sends no reasoning parameters. Set `LLM_REASONING_EFFORT` (`minimal`, `low`, `medium`, `high`) to
+override this for any model, or `off` to send none.
 
 ## 4. Step-by-step setup (on a new Supabase project)
 
-### Step 1 — Create a Groq API key
-1. Sign in at **console.groq.com**, open **API Keys** and create a key named, for example, `tazkiyah-production`.
-2. Copy it once into your password manager. Don't paste it into chat, code, `app.json` or any `EXPO_PUBLIC_` variable.
-3. Optional but recommended: in **Settings → Data Controls**, turn on **Zero Data Retention** (see §6).
+### Step 1 — Create an OpenRouter API key
+1. Sign in at **openrouter.ai**, open **Keys** and create a key named, for example, `rah-e-tazkiyah-production`.
+   Give the key a **credit limit** so a mistake can never spend more than you chose.
+2. Add a small amount of credit to the account (**Credits**). Without credit, paid models answer
+   HTTP 402 and the assistant says it isn't connected.
+3. Copy the key once into your password manager. Don't paste it into chat, code, `app.json` or any `EXPO_PUBLIC_` variable.
+4. Recommended: in OpenRouter's **privacy settings**, leave prompt logging off and don't allow hosts
+   that train on your data (see §6). The function also asks for this on every request.
 
 ### Step 2 — Create and link the Supabase project
 Create a new project at supabase.com, then, from the repository root:
@@ -103,10 +114,11 @@ npx supabase db push
 ```
 
 ### Step 4 — Add the secrets
-Run this in your own terminal so the key never appears anywhere else:
+The simplest way is the dashboard: **Supabase → Edge Functions → Secrets → Add new secret**, name
+`OPENROUTER_API_KEY`, value your key. Or run this in your own terminal:
 
 ```bash
-npx supabase secrets set GROQ_API_KEY=<paste-your-groq-key> LLM_MODEL=openai/gpt-oss-120b AI_DAILY_LIMIT=5
+npx supabase secrets set OPENROUTER_API_KEY=<paste-your-openrouter-key>
 ```
 
 Tip: put a space before the command so most shells keep it out of history, or use a file:
@@ -114,18 +126,19 @@ Tip: put a space before the command so most shells keep it out of history, or us
 
 | Secret | Required | Default | Meaning |
 | --- | --- | --- | --- |
-| `GROQ_API_KEY` | **yes** | — | Your Groq key. Read only inside the Edge Function. |
+| `OPENROUTER_API_KEY` | **yes** | — | Your OpenRouter key. Read only inside the Edge Function, and sent only to OpenRouter. |
+| `OPENROUTER_DATA_POLICY` | no | `deny` | Which model hosts may handle the text: `deny` = only hosts that don't keep or train on it; `zdr` = only Zero Data Retention endpoints (strictest; fails if the model has none); `allow` = no restriction. See §6 |
 | `LLM_MODEL` | no | `openai/gpt-oss-120b` | Main model |
 | `AI_DAILY_LIMIT` | no | `5` | Summaries per signed-in person per day (UTC) |
 | `AI_ANON_DAILY_LIMIT` | no | `2` | Summaries per anonymous (signed-out) person per day; never more than `AI_DAILY_LIMIT` |
-| `AI_GLOBAL_DAILY_LIMIT` | no | `300` | Summaries per day across everyone. Protects your shared Groq quota if someone creates many anonymous accounts |
+| `AI_GLOBAL_DAILY_LIMIT` | no | `300` | Summaries per day across everyone. Protects your OpenRouter credit if someone creates many anonymous accounts |
 | `LLM_FALLBACK_MODEL` | no | `openai/gpt-oss-20b` | Used once when the main model times out, is down or is retired. `none` turns it off |
 | `LLM_TIMEOUT_MS` | no | `15000` | Per-call timeout (1,000–60,000) |
-| `LLM_REASONING_EFFORT` | no | auto | `low` / `medium` / `high`, or `off` |
-| `LLM_BASE_URL` | no | Groq | Any other OpenAI-compatible endpoint. If set, put its key in `LLM_API_KEY`. |
+| `LLM_REASONING_EFFORT` | no | auto | `minimal` / `low` / `medium` / `high`, or `off`. An unknown value is ignored |
+| `LLM_BASE_URL` | no | OpenRouter | Any other OpenAI-compatible endpoint. If set, put its key in `LLM_API_KEY` and set `LLM_MODEL`; the OpenRouter key is never sent there. |
 
-`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions
-automatically; don't set them yourself.
+`SUPABASE_URL` and Supabase's own API keys are provided to functions automatically; don't set them
+yourself.
 
 ### Step 5 — Deploy the functions
 ```bash
@@ -140,7 +153,7 @@ In *Authentication → Sign In / Providers*, enable **Anonymous sign-ins**. Some
 then gets an anonymous session, used only to apply the daily limit. Anonymous users can't create
 backups (enforced by row-level security). Anonymous users get a smaller allowance
 (`AI_ANON_DAILY_LIMIT`), and an overall cap (`AI_GLOBAL_DAILY_LIMIT`) stops anyone from draining your
-Groq quota by creating accounts in bulk. Also set a low limit under *Authentication → Rate Limits →
+OpenRouter credit by creating accounts in bulk. Also set a low limit under *Authentication → Rate Limits →
 anonymous sign-ins*. **Leave CAPTCHA off:** the app doesn't send CAPTCHA tokens yet, so turning it on
 would block every sign-in.
 
@@ -166,20 +179,23 @@ npx supabase secrets set LLM_MODEL=openai/gpt-oss-20b
 ```
 
 Secrets take effect on the function's next cold start; redeploy to apply them at once. To use a
-different OpenAI-compatible provider, set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`, and change
-`ASSISTANT_PROVIDER` in `src/lib/ai.ts` so the consent screen names it.
+different OpenAI-compatible provider instead of OpenRouter, set `LLM_BASE_URL`, `LLM_API_KEY` and
+`LLM_MODEL`, and change `ASSISTANT_PROVIDER` in `src/lib/ai.ts` and the "Where your words go" text in
+`src/app/assistant.tsx` so the consent screen stays true.
 
 ## 5. Reliability
 
 | Situation | What happens | What the person sees |
 | --- | --- | --- |
-| No `GROQ_API_KEY` set | No call is made, no quota is used | "The assistant isn't connected yet…" |
-| Groq times out (15 s) | One try on the fallback model, then stop | "The assistant took too long to answer…" |
-| Groq 5xx or a network error | One retry after 0.4 s (fallback model if set) | "The assistant is resting right now…" |
-| Groq **429** with `retry-after` ≤ 3 s | Waits once, then retries the **same** model | Usually nothing |
-| Groq **429** otherwise | Stops; doesn't switch model, key or account | "The assistant is busy right now…" (HTTP 503 + `Retry-After`) |
-| Model retired (404 / `model_decommissioned`) | Fallback model, once | Nothing |
+| No `OPENROUTER_API_KEY` set | No call is made, no quota is used | "The assistant isn't connected yet…" |
 | Invalid key (401/403) | No retry | "The assistant isn't connected yet…" |
+| Out of credit, or over the key's credit limit (**402**) | No retry. The log line shows `outcome: payment` and `openrouter_credits` or `openrouter_key_limit` | "The assistant isn't connected yet…" |
+| 402 because credit is only held by requests still running | One retry after 0.4 s | Usually nothing |
+| Timeout (15 s) | One try on the fallback model, then stop | "The assistant took too long to answer…" |
+| 5xx, a model host failing, or a network error | One retry after 0.4 s (fallback model if set) | "The assistant is resting right now…" |
+| **429** with `retry-after` ≤ 3 s | Waits once, then retries the **same** model | Usually nothing |
+| **429** otherwise | Stops; doesn't switch model, key or account | "The assistant is busy right now…" (HTTP 503 + `Retry-After`) |
+| Model gone, or no host fits the data policy (**404**) | Fallback model, once | Nothing, or the "resting" message if the fallback has no host either |
 | Malformed JSON or an empty reply | One retry, then a calm error. A reply that parses but breaks a rule is replaced by a neutral reflection | A neutral reflection or the "resting" message |
 | Person's daily limit reached | No call | "You've reached today's limit…" |
 | Overall daily cap reached | No call | "The assistant has had a busy day…" |
@@ -189,11 +205,15 @@ different OpenAI-compatible provider, set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM
 There are never more than two upstream calls per request. The rest of the app doesn't depend on the
 assistant: journal, reflection, backup and everything else work the same when it is off or down.
 
-**Groq free tier.** Limits are per organisation and per model, with requests per minute and per day
-and tokens per minute and per day. They change, so check them under *Settings → Limits* in the
-Groq console. Each summary uses about 1,500–3,000 tokens. Set `AI_DAILY_LIMIT` so that
-(active users × limit) stays under your daily quota. When you outgrow the free tier, move to a paid
-plan. Never spread traffic over extra accounts or keys.
+**If the assistant keeps saying "resting".** Open *Supabase → Edge Functions → reflection-assistant →
+Logs* and read `provider_status` on the last line. `404` means no model host fits the data policy
+for that model: pick another model, or loosen `OPENROUTER_DATA_POLICY`. `402` means credit. `429`
+means a rate limit. The log never contains what the person wrote.
+
+**Cost and limits.** OpenRouter is pay-as-you-go. Each summary uses about 1,500–3,000 tokens, which
+on the default model is a small fraction of a cent. `AI_GLOBAL_DAILY_LIMIT` (default 300) is the
+most the function will ever send in a day, so it also caps the daily spend. Put a credit limit on
+the key as a second guard. Never spread traffic over extra accounts or keys to get past a limit.
 
 ## 6. Privacy
 
@@ -203,15 +223,20 @@ plan. Never spread traffic over extra accounts or keys.
 3. **Private areas never leave** — `aiPayload.ts` only ever receives the ticked entries. Between Me &
    Allah, duʿāʾs and Rights notes have no path into a request (tested in `tests/ai-payload.test.ts`).
 4. **Minimal payload** — only each entry's date and text, at most 7 entries and 6,000 characters.
-   No names, ids, user id or titles. No `user` field is sent to Groq.
+   No names, ids, user id or titles. No `user` field and no app-identifying headers are sent to OpenRouter.
 5. **No logging of content** — the function logs only an outcome, timings, counts, the model name
    and provider status codes. It never logs entries, prompts, model output or provider error messages,
    which can echo text. The tests check this.
 6. **No analytics** — reflections are not counted, classified or stored anywhere.
-7. **At Groq** — Groq's docs say it does not retain inference data by default, but keeps logs for up
-   to 30 days for reliability and abuse monitoring. Turn on **Zero Data Retention** in *Data Controls*
-   so it keeps nothing. Read Groq's current terms and name Groq as a sub-processor in your privacy
-   policy.
+7. **At OpenRouter and the model host** — two companies handle the text: OpenRouter, and the host it
+   routes the request to. OpenRouter's documentation says it does not store prompts or replies
+   unless you opt in to logging; it keeps request metadata (times, token counts). Each model host
+   has its own policy, so every request carries `provider: { data_collection: "deny" }`, which tells
+   OpenRouter to use only hosts that do not keep or train on the text. Set
+   `OPENROUTER_DATA_POLICY=zdr` to require Zero Data Retention endpoints as well (the request fails
+   if the model has none), or `allow` to remove the restriction (then update the consent text; not
+   recommended). Read OpenRouter's current terms and name it, and the fact that it passes text to
+   model hosts, in your privacy policy.
 
 ## 7. Safety layers
 
@@ -230,7 +255,7 @@ plan. Never spread traffic over extra accounts or keys.
 
 ## 8. Testing
 
-All of these use mocked responses and spend no Groq credits:
+All of these use mocked responses and spend no OpenRouter credit:
 
 ```bash
 npm test
@@ -239,7 +264,7 @@ npm test
 | Suite | Covers |
 | --- | --- |
 | `logic.test.ts` | Validation, crisis screen, prompt wrapping, output parsing and filtering |
-| `handler.test.ts` | Authenticated request · unauthenticated rejected · consent enforced · crisis · rulings and invented scripture rejected · daily limit · timeout · invalid responses · HTTP 429 · outages, bad key, retired model · configuration · **no sensitive data in any log line** |
+| `handler.test.ts` | Authenticated request · unauthenticated rejected · consent enforced · crisis · rulings and invented scripture rejected · daily limit · timeout · invalid responses · HTTP 429 · outages, bad key, retired model · out of credit, no host for the data policy · configuration · **no sensitive data in any log line** |
 | `tests/ai-payload.test.ts` | Only ticked entries are sent; private areas never are; nothing is sent when off |
 
 To run the function locally against your new project's local stack:
@@ -255,9 +280,9 @@ npx supabase functions serve reflection-assistant --env-file supabase/functions/
 ```
 
 ## 9. Before you launch
-- [ ] Re-check the model IDs (§3) and your Groq limits.
-- [ ] Zero Data Retention turned on in Groq.
-- [ ] Privacy policy names Groq as a processor of text the person chooses to share.
-- [ ] CAPTCHA **off** (not supported by the app yet); a low anonymous sign-in rate limit; `AI_DAILY_LIMIT`, `AI_ANON_DAILY_LIMIT` and `AI_GLOBAL_DAILY_LIMIT` set for your quota.
+- [ ] Re-check the model IDs and prices (§3).
+- [ ] The OpenRouter key has a credit limit, and the account has credit.
+- [ ] OpenRouter privacy settings: prompt logging off, training hosts not allowed. `OPENROUTER_DATA_POLICY` left at `deny` (or `zdr`).
+- [ ] Privacy policy names OpenRouter, and the model hosts it routes to, as processors of text the person chooses to share.
+- [ ] CAPTCHA **off** (not supported by the app yet); a low anonymous sign-in rate limit; `AI_DAILY_LIMIT`, `AI_ANON_DAILY_LIMIT` and `AI_GLOBAL_DAILY_LIMIT` set for your budget.
 - [ ] Have someone with relevant knowledge review a sample of real outputs for tone and religious accuracy.
-- [ ] Set a spend limit in the Groq console if you move to a paid plan.

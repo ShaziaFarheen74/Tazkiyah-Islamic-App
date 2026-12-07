@@ -43,7 +43,7 @@ English only today. Arabic, Urdu, Malay, Indonesian, Turkish and French are list
 | Navigation | Expo Router (file-based routes in `src/app/`) |
 | State | One Zustand store, persisted and encrypted |
 | Backend | Supabase (optional): auth, one backup table, two Edge Functions |
-| AI | Groq-hosted open-weight model, reached only through an Edge Function |
+| AI | Open-weight model reached through OpenRouter, and only from an Edge Function |
 | Prayer times | `adhan` library, calculated on the device |
 | App identifiers | Display name `Rah-e-Tazkiyah`. iOS bundle and Android package `com.rahetazkiyah.app`. Unchanged from before the rename: URL scheme `tazkiyah://`, Expo slug `tazkiyah`, storage keys `muhasaba.*` |
 
@@ -129,7 +129,7 @@ to PDF or text, install as a web app, load sample data (development only) and de
 | Web browser | The same data | Encrypted, but the key sits in `localStorage` beside it, so it is only as private as the browser profile |
 | Supabase `backups` | One blob per account, only if backup is on | Encrypted on the device with a key derived from the 12-word recovery phrase. The server cannot read it. |
 | Supabase `ai_usage` | A per-day request count | No content |
-| Groq | Only the entries a person ticks, for one summary | Sent by the Edge Function, not stored by the app |
+| OpenRouter and the model host it routes to | Only the entries a person ticks, for one summary | Sent by the Edge Function, not stored by the app |
 
 - Location is used only on the device for prayer times.
 - Reminders are local notifications. There is no push server.
@@ -145,7 +145,8 @@ to PDF or text, install as a web app, load sample data (development only) and de
   it points religious questions to a qualified scholar.
 - The Edge Function pipeline: verify login, require consent, validate and size-limit, screen for
   crisis language before any model call, apply usage limits, send a guarded prompt, filter the output.
-- Model: `openai/gpt-oss-120b` on Groq, falling back to `openai/gpt-oss-20b`. Both are server settings.
+- Model: `openai/gpt-oss-120b` through OpenRouter, falling back to `openai/gpt-oss-20b`. Both are server settings.
+- The only secret to add is `OPENROUTER_API_KEY` (Supabase → Edge Functions → Secrets).
 - Default limits: 5 summaries a day when signed in, 2 when anonymous, 300 a day across everyone.
 
 ## 6. Backend (Supabase)

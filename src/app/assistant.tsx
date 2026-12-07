@@ -19,7 +19,7 @@ const NEVER = [
 ];
 const HOW = [
   { icon: 'checklist', title: 'You choose every entry', body: 'Each time, you tick the journal entries it may read. Only those leave your device, and only for that one summary.' },
-  { icon: 'cloud_lock', title: 'Where your words go', body: `The entries you tick travel through Rah-e-Tazkiyah’s server to ${ASSISTANT_PROVIDER}, a company that runs open-weight AI models, and the summary comes straight back. Rah-e-Tazkiyah keeps no copy and logs none of it. ${ASSISTANT_PROVIDER} processes the text to write the summary and handles it under its own data policy.` },
+  { icon: 'cloud_lock', title: 'Where your words go', body: `The entries you tick travel through Rah-e-Tazkiyah’s server to ${ASSISTANT_PROVIDER}, a service that passes them to a company running an open-weight AI model, and the summary comes straight back. Rah-e-Tazkiyah keeps no copy and logs none of it. ${ASSISTANT_PROVIDER} and the model’s host process the text to write the summary, each under its own data policy.` },
   { icon: 'auto_stories', title: 'It reflects back, it doesn’t advise', body: 'It can only mirror what you wrote — a recurring theme, a gentle question, one small practice. For rulings or personal guidance, please ask a scholar you trust.' },
   { icon: 'favorite', title: 'If things feel heavy', body: 'The assistant is not a counsellor. If you are struggling, please reach out to someone you trust or a qualified professional.' },
 ];

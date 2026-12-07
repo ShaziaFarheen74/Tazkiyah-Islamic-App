@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Sends ONE made-up entry through your deployed Edge Function, exactly as the app does:
-#   anonymous sign-in → reflection-assistant → Groq → filtered JSON back.
+#   anonymous sign-in → reflection-assistant → OpenRouter → filtered JSON back.
 # Uses one request of the provider's quota and one of that test user's daily allowance.
 #
 #   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_ANON_KEY=<anon key> ./scripts/smoke-test-assistant.sh
 #
-# Needs "Anonymous sign-ins" enabled (Authentication → Sign In / Providers). No Groq key is needed here:
+# Needs "Anonymous sign-ins" enabled (Authentication → Sign In / Providers). No OpenRouter key is needed here:
 # the key lives only in Supabase secrets.
 set -euo pipefail
 : "${SUPABASE_URL:?set SUPABASE_URL}" "${SUPABASE_ANON_KEY:?set SUPABASE_ANON_KEY}"

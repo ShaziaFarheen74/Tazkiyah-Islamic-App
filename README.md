@@ -67,7 +67,7 @@ docs/               Setup, AI integration, content review
 - **Prayer times** — calculated on the device with `adhan`; location never leaves the phone.
 - **Reminders** — local notifications only; there is no push server.
 - **Web app (PWA)** — the web build installs to the home screen and opens offline; see `docs/SETUP.md`.
-- **Reflection assistant (optional)** — an open-weight model hosted by Groq, reached only through a
+- **Reflection assistant (optional)** — an open-weight model reached through OpenRouter, and only from a
   Supabase Edge Function that holds the key. Off by default; the person picks each entry it reads.
   See **[docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md)**.
 

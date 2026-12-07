@@ -1,7 +1,7 @@
 /**
  * Reflection assistant client.
  *
- *   app ──▶ our Supabase Edge Function ──▶ hosted open-weight model (Groq)
+ *   app ──▶ our Supabase Edge Function ──▶ OpenRouter ──▶ hosted open-weight model
  *
  * The app never talks to the model provider and holds no provider key. Which provider and model
  * are used is server configuration (Supabase secrets) — nothing here changes when they do.
@@ -24,7 +24,7 @@ export { buildAssistantPayload } from './aiPayload';
  * Shown in the consent screen so people know who processes their words. If the server is ever
  * pointed at a different provider, change this name and the privacy policy with it.
  */
-export const ASSISTANT_PROVIDER = 'Groq';
+export const ASSISTANT_PROVIDER = 'OpenRouter';
 
 export type AssistantResult = { reflection: string; themes: string[]; practice: string; model?: string; support?: boolean };
 export type AssistantResponse = { ok: true; result: AssistantResult } | { ok: false; error: string };

@@ -52,7 +52,8 @@ function failureResponse(f: ModelFailure): Response {
       return respond({ error: MESSAGES.busy, code: 'busy', retry_after: wait }, 503, { 'Retry-After': String(wait) });
     }
     case 'timeout': return respond({ error: MESSAGES.slow, code: 'timeout' }, 504);
-    case 'auth': return respond({ error: MESSAGES.notConnected, code: 'not_connected' }, 503);
+    case 'auth':
+    case 'payment': return respond({ error: MESSAGES.notConnected, code: 'not_connected' }, 503);
     default: return respond({ error: MESSAGES.resting, code: 'unavailable' }, 502);
   }
 }

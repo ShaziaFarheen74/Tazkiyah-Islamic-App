@@ -1,5 +1,5 @@
 /**
- * Model provider client — hosted, OpenAI-compatible Chat Completions (Groq by default).
+ * Model provider client — hosted, OpenAI-compatible Chat Completions (OpenRouter by default).
  *
  * No Deno APIs and no globals other than AbortController/setTimeout, so it runs under any test
  * runner with a mocked `fetch` (see handler.test.ts). Nothing in this file logs or stores text.
@@ -19,50 +19,81 @@ export type ProviderConfig = {
   fallbackModel: string;  // '' = none
   timeoutMs: number;      // per upstream call
   reasoningEffort: string; // '' = pick by model family, 'off' = never send reasoning parameters
+  dataPolicy: DataPolicy;  // OpenRouter only: which upstream providers may handle the text
 };
 
-export const GROQ_BASE_URL = 'https://api.groq.com/openai/v1';
-/** Defaults verified against Groq's "Supported models" page (production models) on 2026-12-05. */
+/**
+ * deny  = only providers that do not train on or keep the text (the default);
+ * zdr   = only Zero Data Retention endpoints (strictest; fails if the model has none);
+ * allow = no restriction (needed for most ":free" model variants; not recommended for a journal).
+ */
+export type DataPolicy = 'deny' | 'zdr' | 'allow';
+
+export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+/** Both models were listed on openrouter.ai when checked on 2026-12-07. */
 export const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 export const DEFAULT_FALLBACK_MODEL = 'openai/gpt-oss-20b';
 const MAX_SHORT_WAIT_S = 3;
 const MAX_OUTPUT_TOKENS = 900; // leaves room for a reasoning model's hidden reasoning before the short JSON answer
 
 export function readProviderConfig(get: (name: string) => string | undefined): ProviderConfig {
-  const baseUrl = (get('LLM_BASE_URL') || GROQ_BASE_URL).trim().replace(/\/+$/, '');
-  const isGroq = baseUrl === GROQ_BASE_URL;
-  const model = (get('LLM_MODEL') || (isGroq ? DEFAULT_MODEL : '')).trim();
+  const baseUrl = (get('LLM_BASE_URL') || OPENROUTER_BASE_URL).trim().replace(/\/+$/, '');
+  const openRouter = baseUrl === OPENROUTER_BASE_URL;
+  const model = (get('LLM_MODEL') || (openRouter ? DEFAULT_MODEL : '')).trim();
   const fb = get('LLM_FALLBACK_MODEL');
-  let fallbackModel = (fb === undefined || fb.trim() === '' ? (isGroq ? DEFAULT_FALLBACK_MODEL : '') : fb).trim();
+  let fallbackModel = (fb === undefined || fb.trim() === '' ? (openRouter ? DEFAULT_FALLBACK_MODEL : '') : fb).trim();
   if (fallbackModel.toLowerCase() === 'none' || fallbackModel === model) fallbackModel = '';
   const t = Number(get('LLM_TIMEOUT_MS'));
+  const effort = (get('LLM_REASONING_EFFORT') || '').trim().toLowerCase();
+  const policy = (get('OPENROUTER_DATA_POLICY') || '').trim().toLowerCase();
   return {
     baseUrl,
-    apiKey: (get('GROQ_API_KEY') || get('LLM_API_KEY') || '').trim(),
+    // The OpenRouter key is only ever sent to OpenRouter. Another endpoint uses LLM_API_KEY.
+    apiKey: ((openRouter ? get('OPENROUTER_API_KEY') || get('LLM_API_KEY') : get('LLM_API_KEY')) || '').trim(),
     model,
     fallbackModel,
     timeoutMs: Number.isFinite(t) && t >= 1000 && t <= 60000 ? t : 15000,
-    reasoningEffort: (get('LLM_REASONING_EFFORT') || '').trim().toLowerCase(),
+    reasoningEffort: effort === 'off' || EFFORTS.has(effort) ? effort : '', // an unknown value would be a 400 on every request
+    dataPolicy: policy === 'zdr' || policy === 'allow' ? policy : 'deny',
   };
 }
 
-/** Is the provider usable at all? (Groq always needs a key; a custom base URL may not.) */
-export const isConfigured = (c: ProviderConfig) => !!c.model && (c.baseUrl !== GROQ_BASE_URL || !!c.apiKey);
+const EFFORTS = new Set(['minimal', 'low', 'medium', 'high', 'xhigh', 'none']);
+const isOpenRouter = (c: ProviderConfig) => c.baseUrl === OPENROUTER_BASE_URL;
+
+/** Is the provider usable at all? (OpenRouter always needs a key; a custom base URL may not.) */
+export const isConfigured = (c: ProviderConfig) => !!c.model && (!isOpenRouter(c) || !!c.apiKey);
 
 /**
  * Reasoning models spend output tokens thinking. For this short mirror-back task we ask for the
- * lightest setting and keep the reasoning text out of the response. Parameters differ per model
- * family and an unsupported value is a 400, so we only send what a family is documented to accept.
+ * lightest setting and keep the reasoning text out of the response. We only send reasoning
+ * parameters for a model family known to accept them, or when LLM_REASONING_EFFORT asks for it.
+ * OpenRouter takes one `reasoning` object for every model; other endpoints get the plain
+ * OpenAI-style `reasoning_effort`, and only when it is set explicitly.
  */
-export function reasoningParams(model: string, override: string): Record<string, unknown> {
+export function reasoningParams(model: string, override: string, openRouter = true): Record<string, unknown> {
   if (override === 'off') return {};
-  const gptOss = /^openai\/gpt-oss/i.test(model);
-  if (override) return gptOss ? { reasoning_effort: override, include_reasoning: false } : { reasoning_effort: override };
-  return gptOss ? { reasoning_effort: 'low', include_reasoning: false } : {};
+  if (!openRouter) return override ? { reasoning_effort: override } : {};
+  const effort = override || (/^openai\/gpt-oss/i.test(model) ? 'low' : '');
+  return effort ? { reasoning: { effort, exclude: true } } : {};
+}
+
+/** Which upstream providers OpenRouter may pass the text to. */
+export function routingParams(policy: DataPolicy): Record<string, unknown> {
+  if (policy === 'allow') return {};
+  return { provider: policy === 'zdr' ? { data_collection: 'deny', zdr: true } : { data_collection: 'deny' } };
+}
+
+function requestBody(cfg: ProviderConfig, model: string, messages: ChatMessage[]): Record<string, unknown> {
+  const common = { model, messages, temperature: 0.4, stream: false, response_format: { type: 'json_object' } };
+  // OpenRouter documents `max_tokens`; newer OpenAI-style endpoints expect `max_completion_tokens`.
+  return isOpenRouter(cfg)
+    ? { ...common, max_tokens: MAX_OUTPUT_TOKENS, ...reasoningParams(model, cfg.reasoningEffort, true), ...routingParams(cfg.dataPolicy) }
+    : { ...common, max_completion_tokens: MAX_OUTPUT_TOKENS, ...reasoningParams(model, cfg.reasoningEffort, false) };
 }
 
 export type ChatMessage = { role: string; content: string };
-export type FailureKind = 'rate_limited' | 'timeout' | 'unavailable' | 'auth' | 'model_unavailable' | 'rejected' | 'bad_response' | 'bad_output';
+export type FailureKind = 'rate_limited' | 'timeout' | 'unavailable' | 'auth' | 'payment' | 'model_unavailable' | 'rejected' | 'bad_response' | 'bad_output';
 export type ModelSuccess = { ok: true; content: string; model: string; attempts: number; tokensIn?: number; tokensOut?: number };
 export type ModelFailure = { ok: false; kind: FailureKind; status: number; code: string; attempts: number; retryAfterS?: number };
 export type ModelOutcome = ModelSuccess | ModelFailure;
@@ -73,6 +104,27 @@ export type ProviderDeps = { fetch: typeof fetch; sleep: (ms: number) => Promise
 const safeCode = (v: unknown) => (typeof v === 'string' && /^[a-z0-9_]{1,48}$/i.test(v) ? v : '');
 const MODEL_GONE = new Set(['model_not_found', 'model_decommissioned', 'model_deprecated', 'model_not_active', 'model_terms_required']);
 
+/**
+ * OpenRouter's `error.code` is the HTTP status as a number, so the useful enum is in
+ * `error.metadata`. Other providers put a short string in `error.code` or `error.type`.
+ * The message is never read: it can echo model output.
+ */
+const errorCode = (err: any) => safeCode(err?.code) || safeCode(err?.type) || safeCode(err?.metadata?.limit_source) || safeCode(err?.metadata?.error_type);
+
+type Failure = Omit<ModelFailure, 'attempts'>;
+function classify(status: number, code: string, retryAfterS?: number): Failure {
+  const base = { ok: false as const, status, code };
+  if (status === 429) return { ...base, kind: 'rate_limited', retryAfterS };
+  if (status === 401 || status === 403) return { ...base, kind: 'auth' };
+  // 402: out of credits or over the key's spending limit (never retried), unless OpenRouter says
+  // the balance is only held by requests still in flight, which clears by itself.
+  if (status === 402) return { ...base, kind: code === 'openrouter_in_flight_budget' ? 'unavailable' : 'payment' };
+  if (status === 404 || MODEL_GONE.has(code)) return { ...base, kind: 'model_unavailable' };
+  if (code === 'json_validate_failed') return { ...base, kind: 'bad_output' };
+  if (status >= 500 || status === 408) return { ...base, kind: 'unavailable' };
+  return { ...base, kind: 'rejected' };
+}
+
 function parseRetryAfter(h: string | null): number | undefined {
   if (!h) return undefined;
   const n = Number(h);
@@ -81,7 +133,7 @@ function parseRetryAfter(h: string | null): number | undefined {
   return Number.isFinite(at) ? Math.max(0, Math.ceil((at - Date.now()) / 1000)) : undefined;
 }
 
-async function once(cfg: ProviderConfig, model: string, messages: ChatMessage[], deps: ProviderDeps): Promise<Omit<ModelSuccess, 'attempts'> | Omit<ModelFailure, 'attempts'>> {
+async function once(cfg: ProviderConfig, model: string, messages: ChatMessage[], deps: ProviderDeps): Promise<Omit<ModelSuccess, 'attempts'> | Failure> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
   try {
@@ -89,35 +141,28 @@ async function once(cfg: ProviderConfig, model: string, messages: ChatMessage[],
       method: 'POST',
       signal: controller.signal,
       headers: { 'Content-Type': 'application/json', ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}) },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: 0.4,
-        max_completion_tokens: MAX_OUTPUT_TOKENS,
-        stream: false,
-        response_format: { type: 'json_object' },
-        ...reasoningParams(model, cfg.reasoningEffort),
-      }),
+      body: JSON.stringify(requestBody(cfg, model, messages)),
     });
 
     if (!res.ok) {
-      // Read only the machine-readable code. The message (and Groq's `failed_generation`) can echo
-      // model output, so it is never kept.
+      // Read only the machine-readable code. The message (and an upstream `failed_generation`) can
+      // echo model output, so it is never kept.
       let code = '';
-      try { const body = await res.json(); code = safeCode(body?.error?.code) || safeCode(body?.error?.type); } catch { /* not JSON */ }
-      const base = { ok: false as const, status: res.status, code };
-      if (res.status === 429) return { ...base, kind: 'rate_limited', retryAfterS: parseRetryAfter(res.headers.get('retry-after')) };
-      if (res.status === 401 || res.status === 403) return { ...base, kind: 'auth' };
-      if (res.status === 404 || MODEL_GONE.has(code)) return { ...base, kind: 'model_unavailable' };
-      if (code === 'json_validate_failed') return { ...base, kind: 'bad_output' };
-      if (res.status >= 500 || res.status === 408) return { ...base, kind: 'unavailable' };
-      return { ...base, kind: 'rejected' };
+      try { code = errorCode((await res.json())?.error); } catch { /* not JSON */ }
+      return classify(res.status, code, parseRetryAfter(res.headers.get('retry-after')));
     }
 
     let data: any;
     try { data = await res.json(); } catch { return { ok: false, kind: 'bad_response', status: 200, code: 'invalid_json' }; }
     const content = data?.choices?.[0]?.message?.content;
-    if (typeof content !== 'string' || !content.trim()) return { ok: false, kind: 'bad_response', status: 200, code: 'empty_content' };
+    if (typeof content !== 'string' || !content.trim()) {
+      // An upstream provider can fail after OpenRouter has already answered 200: the error then
+      // arrives in the body, with the real status as a number in `error.code`.
+      const err = data?.error ?? data?.choices?.[0]?.error;
+      const status = Number(err?.code);
+      if (err && Number.isInteger(status) && status >= 400 && status <= 599) return classify(status, errorCode(err));
+      return { ok: false, kind: 'bad_response', status: 200, code: 'empty_content' };
+    }
     const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
     return { ok: true, content, model, tokensIn: num(data?.usage?.prompt_tokens), tokensOut: num(data?.usage?.completion_tokens) };
   } catch (e) {
@@ -146,7 +191,7 @@ export async function callModel(cfg: ProviderConfig, messages: ChatMessage[], de
     case 'bad_response':
       next = { model: cfg.fallbackModel || cfg.model, waitMs: 400 };
       break;
-    default: // auth, rejected, bad_output: a retry would fail the same way
+    default: // auth, payment, rejected, bad_output: a retry would fail the same way
       break;
   }
   if (!next) return { ...first, attempts: 1 };

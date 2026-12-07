@@ -1,10 +1,11 @@
 /**
  * Reflection assistant — Supabase Edge Function.
  *
- *   Rah-e-Tazkiyah app ──(Supabase JWT)──▶ this function ──(GROQ_API_KEY)──▶ Groq API (open-weight model)
+ *   Rah-e-Tazkiyah app ──(Supabase JWT)──▶ this function ──(OPENROUTER_API_KEY)──▶ OpenRouter ──▶ open-weight model
  *
- * The app never talks to Groq and never sees the key. Configure with Supabase secrets:
- *   GROQ_API_KEY         required — created in the Groq console, set with `supabase secrets set`
+ * The app never talks to OpenRouter and never sees the key. Configure with Supabase secrets:
+ *   OPENROUTER_API_KEY   required — created at openrouter.ai, set in Edge Functions → Secrets
+ *   OPENROUTER_DATA_POLICY optional — deny (default) | zdr | allow: which model hosts may handle the text
  *   LLM_MODEL            optional — default openai/gpt-oss-120b
  *   LLM_FALLBACK_MODEL   optional — default openai/gpt-oss-20b ("none" to disable)
  *   AI_DAILY_LIMIT       optional — summaries per signed-in person per day, default 5

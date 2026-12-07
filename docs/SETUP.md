@@ -34,7 +34,7 @@ npx supabase login
 npx supabase link --project-ref <ref>
 npx supabase db push
 npx supabase functions deploy delete-account
-npx supabase secrets set GROQ_API_KEY=<your-groq-key> LLM_MODEL=openai/gpt-oss-120b AI_DAILY_LIMIT=5
+npx supabase secrets set OPENROUTER_API_KEY=<your-openrouter-key> LLM_MODEL=openai/gpt-oss-120b AI_DAILY_LIMIT=5
 npx supabase functions deploy reflection-assistant     # see docs/AI_INTEGRATION.md
 ```
 
@@ -47,7 +47,7 @@ project. What is still added by hand:
 | Where | Name | Needed for |
 | --- | --- | --- |
 | App build environment (`.env.local`, EAS, or your web host) | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Everything online. Both are public values; without them the app runs offline only. |
-| Supabase → Edge Functions → Secrets | `GROQ_API_KEY` | The Reflection assistant. Without it the assistant says it isn't connected; nothing else is affected. |
+| Supabase → Edge Functions → Secrets | `OPENROUTER_API_KEY` | The Reflection assistant. An API key from openrouter.ai, with credits on the account. Without it the assistant says it isn't connected; nothing else is affected. |
 | Supabase → Authentication | The provider settings in the table below | Sign-in, and therefore the encrypted backup |
 
 The functions read Supabase's own keys from the environment Supabase provides
@@ -71,7 +71,7 @@ Supabase key is ever added as a secret by hand.
 | Phone (AsyncStorage) | Everything the person writes or logs | AES-256-GCM; key in the iOS Keychain / Android Keystore (`src/lib/vault.ts`) |
 | Supabase `backups` | One blob per account, only if backup is on | End-to-end encrypted with a key derived from the 12-word recovery phrase; row-level security; the server cannot read it |
 | Supabase `ai_usage` | A per-day request count | Server role only; no content |
-| Groq (only if the assistant is used) | The entries the person ticks, for one summary | Sent by the Edge Function; never stored or logged by Rah-e-Tazkiyah; enable Zero Data Retention at Groq |
+| OpenRouter and the model host it routes to (only if the assistant is used) | The entries the person ticks, for one summary | Sent by the Edge Function; never stored or logged by Rah-e-Tazkiyah; the function asks OpenRouter to use only hosts that do not keep or train on the text (`OPENROUTER_DATA_POLICY`) |
 
 The recovery phrase is shown once at sign-up and is viewable later in *Profile → Encrypted backup*
 on a device that already has it. **If someone loses both their phone and their phrase, the backup
