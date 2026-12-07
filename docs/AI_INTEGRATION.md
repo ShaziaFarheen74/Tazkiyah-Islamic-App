@@ -55,7 +55,7 @@ main button, **Show my reflection mirror**, always stays on the device).
         │                                               ┌───────────────────────────────────┐
         └── nothing reaches the app from OpenRouter ─── │ OpenRouter API (OpenAI-compatible) │
             directly                                    │ google/gemma-4-31b-it:free →       │
-                                                        │ nvidia/nemotron-3.5-super-vl:free  │
+                                                        │ openrouter/free (if busy)          │
                                                         └──────────────┬────────────────────┘
                                                                        ▼
                                                         a model host that fits the data policy
@@ -81,10 +81,12 @@ Checked against `openrouter.ai/api/v1/models` on **7 December 2026**:
 | Setting | Model | Why |
 | --- | --- | --- |
 | **Default** (`LLM_MODEL`) | `google/gemma-4-31b-it:free` | Open-weight, follows instructions well, supports JSON output. **$0** per token. |
-| **Fallback** (`LLM_FALLBACK_MODEL`) | `nvidia/nemotron-3.5-super-vl:free` | A free model from a different host, so one host being busy doesn't stop the assistant. **$0**. |
+| **Fallback** (`LLM_FALLBACK_MODEL`) | `openrouter/free` | OpenRouter's free models router: it picks one of the free models that is available, so one host being busy doesn't stop the assistant. **$0** (it only ever routes to free models). |
 
 **Free-only guard.** With OpenRouter, `OPENROUTER_FREE_ONLY` is on unless set to `false`. The function
-then refuses to call any model whose ID doesn't end in `:free` — a paid main model is never called
+then refuses to call any model whose ID doesn't end in `:free`, with one exact exception: `openrouter/free`,
+OpenRouter's free models router, which is priced at $0 and only routes to free models (`openrouter/auto` and
+every other router stay blocked) — a paid main model is never called
 (the assistant reports it isn't connected), and a paid fallback is silently dropped. So a typo in
 `LLM_MODEL` can't turn into a bill.
 
@@ -92,7 +94,9 @@ then refuses to call any model whose ID doesn't end in `:free` — a paid main m
 - `:free` models cost nothing. Free use is limited to about **20 requests a minute and 50 a day per
   account** (1,000 a day once an account has bought at least $10 of credit). Failed requests count too.
 - Free models are often busy. A `429` such as `upstream_provider_shared_pool` means the free host is
-  overloaded for everyone, not that you did anything wrong; the app then shows the on-device mirror.
+  overloaded for everyone, not that you did anything wrong. The function then tries `openrouter/free`
+  once (no wait); if that is busy too, the app shows the on-device mirror. A busy retry uses two of the
+  account's 50 free requests a day; it still counts as one summary against `AI_GLOBAL_DAILY_LIMIT`.
 - Hosts of free models may **keep prompts and use them to train**. That is why the consent screen says
   so, and why the on-device mirror is the default.
 - Free models are withdrawn from time to time (the `openai/gpt-oss-*:free` variants were, in late
@@ -155,13 +159,13 @@ Tip: put a space before the command so most shells keep it out of history, or us
 | Secret | Required | Default | Meaning |
 | --- | --- | --- | --- |
 | `OPENROUTER_API_KEY` | **yes** | — | Your OpenRouter key. Read only inside the Edge Function, and sent only to OpenRouter. |
-| `OPENROUTER_FREE_ONLY` | no | on | Only models ending in `:free` are ever called. Set `false` only if you deliberately want paid models |
+| `OPENROUTER_FREE_ONLY` | no | on | Only models ending in `:free` (and the free router `openrouter/free`) are ever called. Set `false` only if you deliberately want paid models |
 | `OPENROUTER_DATA_POLICY` | no | `allow` for `:free` models, `deny` for paid | `deny` = only hosts that don't keep or train on the text (no free host qualifies); `zdr` = only Zero Data Retention endpoints; `allow` = no restriction. See §6 |
 | `LLM_MODEL` | no | `google/gemma-4-31b-it:free` | Main model |
 | `AI_DAILY_LIMIT` | no | `5` | Summaries per signed-in person per day (UTC) |
 | `AI_ANON_DAILY_LIMIT` | no | `2` | Summaries per anonymous (signed-out) person per day; never more than `AI_DAILY_LIMIT` |
 | `AI_GLOBAL_DAILY_LIMIT` | no | `40` with a free model (`300` otherwise) | Summaries per day across everyone. Keeps you inside OpenRouter's 50-a-day free allowance, retries included |
-| `LLM_FALLBACK_MODEL` | no | `nvidia/nemotron-3.5-super-vl:free` | Used once when the main model times out, is down or is retired. `none` turns it off |
+| `LLM_FALLBACK_MODEL` | no | `openrouter/free` | Used once when the main model's host is busy, times out, is down or is retired. `none` turns it off. In free-only mode it must end in `:free` or be `openrouter/free` |
 | `LLM_TIMEOUT_MS` | no | `15000` | Per-call timeout (1,000–60,000) |
 | `LLM_REASONING_EFFORT` | no | auto | `minimal` / `low` / `medium` / `high`, or `off`. An unknown value is ignored |
 | `LLM_BASE_URL` | no | OpenRouter | Any other OpenAI-compatible endpoint. If set, put its key in `LLM_API_KEY` and set `LLM_MODEL`; the OpenRouter key is never sent there. |
@@ -223,7 +227,8 @@ different OpenAI-compatible provider instead of OpenRouter, set `LLM_BASE_URL`, 
 | Timeout (15 s) | One try on the fallback model, then stop | "The assistant took too long to answer…" |
 | 5xx, a model host failing, or a network error | One retry after 0.4 s (fallback model if set) | "The assistant is resting right now…" |
 | **429** with `retry-after` ≤ 3 s | Waits once, then retries the **same** model | Usually nothing |
-| **429** otherwise (free-tier limit, or the free host is overloaded: `upstream_provider_shared_pool`) | Stops; doesn't switch model, key or account | On-device mirror, with a calm note |
+| **429** from a busy free host (OpenRouter names the host: `provider_name`, e.g. `upstream_provider_shared_pool`) | Tries `openrouter/free` once, straight away | The reflection, or the on-device mirror if that is busy too |
+| **429** from the account's own free-tier limit (`free-models-per-day` / `-per-min`) or a long `retry-after` | Stops; doesn't switch model, key or account | On-device mirror, with a calm note |
 | Model gone, or no host fits the data policy (**404**) | Fallback model, once | Nothing, or the "resting" message if the fallback has no host either |
 | Malformed JSON or an empty reply | One retry, then a calm error. A reply that parses but breaks a rule is replaced by a neutral reflection | A neutral reflection or the "resting" message |
 | Person's daily limit reached | No call | "You've reached today's limit…" |

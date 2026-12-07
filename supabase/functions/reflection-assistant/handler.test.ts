@@ -231,7 +231,42 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   assert.equal(r4.status, 503);
   assert.equal(h4.calls.length, 1);
   assert.equal(r4.json.retry_after, 60);
+
+  // The upstream host is overloaded for everyone (OpenRouter names the provider): one try on the
+  // backup free model, which runs elsewhere.
+  const hostBusy: Reply = { status: 429, json: { error: { code: 429, message: 'google/gemma is temporarily rate-limited upstream SECRET-UPSTREAM', metadata: { provider_name: 'Google AI Studio', error_type: 'upstream_provider_shared_pool', raw: 'SECRET-RAW' } } } };
+  const hb = harness([hostBusy, completion(goodContent)]);
+  const rb = await hb.post(body());
+  assert.equal(rb.status, 200);
+  assert.deepEqual(hb.calls.map(c => c.body.model), [DEFAULT_MODEL, 'openrouter/free'], 'busy host → the free backup model');
+  assert.equal(rb.json.model, 'openrouter/free');
+  assert.deepEqual(hb.sleeps, []);
+  assert.deepEqual(hb.calls[1].body.provider, undefined, 'the free backup gets the same (free) data policy');
+  const hbb = harness([hostBusy, hostBusy]);
+  const rbb = await hbb.post(body());
+  assert.equal(rbb.status, 503);
+  assert.equal(rbb.json.code, 'busy');
+  assert.equal(hbb.calls.length, 2, 'both busy → stop after two calls, the app shows the on-device mirror');
+  assert.deepEqual(hbb.state, { bumps: 1, releases: 1, used: 0 });
+  const lateBusy = harness([{ status: 200, json: { error: { code: 429, message: 'x', metadata: { provider_name: 'NVIDIA' } } } }, completion(goodContent)]);
+  assert.equal((await lateBusy.post(body())).status, 200, 'a busy host reported inside a 200 body is treated the same');
+  const noBackup = harness([hostBusy], {}, { OPENROUTER_API_KEY: KEY, LLM_FALLBACK_MODEL: 'none' });
+  assert.equal((await noBackup.post(body())).status, 503);
+  assert.equal(noBackup.calls.length, 1, 'no backup configured → no switch');
+
+  // Our own free allowance is used up: honoured, never dodged by switching models.
+  const perDay: Reply = { status: 429, json: { error: { code: 429, message: 'Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day', metadata: { provider_name: 'Google AI Studio' } } } };
+  const hd = harness([perDay, completion(goodContent)]);
+  const rd = await hd.post(body());
+  assert.equal(rd.status, 503);
+  assert.equal(hd.calls.length, 1, 'the account’s free-tier limit is not worked around');
+  assert.equal(hd.logs.at(-1)!.provider_code, 'free_tier_limit');
+  const perMin: Reply = { status: 429, json: { error: { code: 429, message: 'Rate limit exceeded: free-models-per-min.' } } };
+  const hm = harness([perMin, completion(goodContent)]);
+  assert.equal((await hm.post(body())).status, 503);
+  assert.equal(hm.calls.length, 1);
   pass('provider rate limits (429) are respected and reported without burning quota');
+  pass('a busy upstream host gets one try on the free backup model; our own limits are never dodged');
 }
 
 // ── 10. AI unavailable ───────────────────────────────────────────────────────────────────────
@@ -327,7 +362,7 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
 // ── 12. Configuration ────────────────────────────────────────────────────────────────────────
 {
   const d = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY } as Record<string, string>)[n]);
-  assert.deepEqual([d.baseUrl, d.model, d.fallbackModel, d.timeoutMs], [OPENROUTER_BASE_URL, 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-super-vl:free', 15000]);
+  assert.deepEqual([d.baseUrl, d.model, d.fallbackModel, d.timeoutMs], [OPENROUTER_BASE_URL, 'google/gemma-4-31b-it:free', 'openrouter/free', 15000]);
   assert.ok(d.freeOnly && isFreeModel(d.model) && isFreeModel(d.fallbackModel), 'free models and free-only by default');
   const q = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b', LLM_FALLBACK_MODEL: 'none' } as Record<string, string>)[n]);
   assert.deepEqual([q.model, q.fallbackModel], ['qwen/qwen3.8-27b', '']);
@@ -354,7 +389,7 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   await hz.post(body());
   assert.deepEqual(hz.calls[0].body.provider, { data_collection: 'deny', zdr: true });
   assert.equal(cfg({ LLM_API_KEY: KEY }).apiKey, KEY, 'LLM_API_KEY also works for OpenRouter');
-  const same = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'nvidia/nemotron-3.5-super-vl:free' } as Record<string, string>)[n]);
+  const same = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'openrouter/free' } as Record<string, string>)[n]);
   assert.equal(same.fallbackModel, '', 'fallback is dropped when it equals the primary');
   const other = readProviderConfig(n => ({ LLM_BASE_URL: 'https://llm.example.com/v1/', LLM_MODEL: 'some-model', LLM_API_KEY: 'k' } as Record<string, string>)[n]);
   assert.deepEqual([other.baseUrl, other.model, other.fallbackModel, other.apiKey], ['https://llm.example.com/v1', 'some-model', '', 'k']);
@@ -381,6 +416,11 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   assert.ok(!cfg({ OPENROUTER_API_KEY: KEY, OPENROUTER_FREE_ONLY: ' FALSE ' }).freeOnly);
   assert.ok(cfg({ OPENROUTER_API_KEY: KEY, OPENROUTER_FREE_ONLY: 'no' }).freeOnly, 'anything but "false" keeps free-only on');
   assert.ok(!cfg(env2).freeOnly, 'free-only applies to OpenRouter only');
+  // The free router is the one no-cost ID without the suffix; every other suffix-less ID counts as paid.
+  assert.ok(isFreeModel('openrouter/free') && isFreeModel(' OpenRouter/Free '));
+  assert.ok(!isFreeModel('openrouter/auto') && !isFreeModel('openrouter/free-beta') && !isFreeModel('vendor/openrouter/free'), 'exact ID only');
+  assert.equal(cfg({ OPENROUTER_API_KEY: KEY, LLM_FALLBACK_MODEL: 'openrouter/auto' }).fallbackModel, '', 'the paid auto router is dropped in free-only mode');
+  assert.ok(isConfigured(cfg({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'openrouter/free' })), 'the free router can also be the main model');
   const fbFree = harness([{ status: 503, json: { error: { code: 503, message: 'x' } } }, completion(goodContent)]);
   assert.equal((await fbFree.post(body())).status, 200);
   assert.ok(fbFree.calls.every(c => isFreeModel(c.body.model)), 'every call, fallback included, uses a free model');

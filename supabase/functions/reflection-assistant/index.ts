@@ -9,7 +9,8 @@
  *                        Default: allow for :free models (no free host offers more), deny for paid ones
  *   OPENROUTER_FREE_ONLY optional — default true: only `:free` models are ever called, so there is no fee
  *   LLM_MODEL            optional — default google/gemma-4-31b-it:free
- *   LLM_FALLBACK_MODEL   optional — default nvidia/nemotron-3.5-super-vl:free ("none" to disable)
+ *   LLM_FALLBACK_MODEL   optional — default openrouter/free, the free models router ("none" to disable).
+ *                        Tried once when the main model is busy upstream, times out or is withdrawn.
  *   AI_DAILY_LIMIT       optional — summaries per signed-in person per day, default 5
  *   AI_ANON_DAILY_LIMIT  optional — summaries per anonymous (signed-out) person per day, default 2
  *   AI_GLOBAL_DAILY_LIMIT optional — summaries per day across everyone; default 40 on a free model
