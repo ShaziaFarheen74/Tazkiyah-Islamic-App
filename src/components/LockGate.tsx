@@ -25,7 +25,10 @@ export function LockGate({ children }: { children: React.ReactNode }) {
     } finally { busy.current = false; }
   }, []);
 
-  useEffect(() => { if (enabled) { setLocked(true); unlock(); } else setLocked(false); }, [enabled, unlock]);
+  // Turning the lock on or off in settings takes effect straight away.
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+  if (enabled !== wasEnabled) { setWasEnabled(enabled); setLocked(enabled); }
+  useEffect(() => { if (enabled) unlock(); }, [enabled, unlock]);
   useEffect(() => {
     if (!enabled) return;
     const sub = AppState.addEventListener('change', st => { if (st === 'background') setLocked(true); else if (st === 'active') unlock(); });

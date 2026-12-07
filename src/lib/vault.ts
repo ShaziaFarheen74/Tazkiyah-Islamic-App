@@ -55,7 +55,10 @@ export async function wipeDevice(): Promise<void> {
 
 /* Small secret values (e.g. the recovery phrase) go straight into SecureStore. */
 export async function setSecret(name: string, value: string | null) {
-  if (Platform.OS === 'web') { value === null ? globalThis.localStorage?.removeItem(name) : globalThis.localStorage?.setItem(name, value); return; }
+  if (Platform.OS === 'web') {
+    if (value === null) globalThis.localStorage?.removeItem(name); else globalThis.localStorage?.setItem(name, value);
+    return;
+  }
   if (value === null) await SecureStore.deleteItemAsync(name); else await SecureStore.setItemAsync(name, value);
 }
 export async function getSecret(name: string): Promise<string | null> {

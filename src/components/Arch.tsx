@@ -8,7 +8,7 @@ export function Arch({ width = 52, height = 68, double = false, color, children 
   const { c } = useTheme();
   const stroke = color ?? c.gold;
   const path = (inset: number) => {
-    const w = width - inset * 2, h = height - inset, r = w / 2;
+    const w = width - inset * 2, r = w / 2;
     return `M ${inset} ${height} L ${inset} ${inset + r} A ${r} ${r} 0 0 1 ${inset + w} ${inset + r} L ${inset + w} ${height} Z`;
   };
   return (

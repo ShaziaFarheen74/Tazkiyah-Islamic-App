@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
@@ -28,7 +28,9 @@ export function Weekly() {
   const [nextAreas, setNextAreas] = useState<string[]>(saved?.nextAreas ?? []);
   const [nextInt, setNextInt] = useState(saved?.nextInt ?? '');
   // Reload when the saved review changes underneath us (e.g. a restored backup) or the week rolls over.
-  useEffect(() => { setObs(saved?.obs ?? ''); setAch(saved?.ach ?? []); setNextAreas(saved?.nextAreas ?? []); setNextInt(saved?.nextInt ?? ''); }, [ws, saved?.savedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const loadedKey = `${ws}|${saved?.savedAt ?? ''}`;
+  const [loaded, setLoaded] = useState(loadedKey);
+  if (loaded !== loadedKey) { setLoaded(loadedKey); setObs(saved?.obs ?? ''); setAch(saved?.ach ?? []); setNextAreas(saved?.nextAreas ?? []); setNextInt(saved?.nextInt ?? ''); }
 
   const reflected = days.map(k => entries.some(e => e.type === 'muhasaba' && e.date === k));
   const count = reflected.filter(Boolean).length;

@@ -15,7 +15,6 @@ import { addDays, fmtHijri, fmtMinutes, fmtShort, fromKey, MONTHS, toHijri, week
 import { exportPdf, exportText } from '@/lib/exporter';
 import { ensureNotificationPermission } from '@/lib/notifications';
 import { detectLocation } from '@/lib/prayerTimes';
-import { backendConfigured } from '@/lib/supabase';
 import { promptInstall, useInstall } from '@/lib/pwa';
 import { wipeDevice } from '@/lib/vault';
 import type { Settings, ThemePref } from '@/store/types';

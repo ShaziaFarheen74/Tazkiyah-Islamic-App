@@ -1,10 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { Icon } from './Icon';
+import { useAnimatedValue } from '@/lib/animatedValue';
 
 /* Toasts auto-dismiss at 3s; destructive actions always offer Undo. */
 type ToastState = { text: string | null; undo: (() => void) | null; show: (text: string, undo?: () => void) => void; hide: () => void };
@@ -19,7 +20,7 @@ export const toast = (text: string, undo?: () => void) => useToast.getState().sh
 export function ToastHost() {
   const { text, undo, hide } = useToast();
   const insets = useSafeAreaInsets();
-  const a = useRef(new Animated.Value(0)).current;
+  const a = useAnimatedValue(0);
   useEffect(() => { Animated.timing(a, { toValue: text ? 1 : 0, duration: 240, useNativeDriver: true }).start(); }, [text, a]);
   if (!text) return null;
   return (

@@ -9,6 +9,7 @@ import { deviceLanguage, type DictationAvailability, type DictationProblem, type
 import { appendDictation, insertPromptHeader } from '@/lib/writing';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
+import { useAnimatedValue } from '@/lib/animatedValue';
 
 /** A functional setter, so dictated words land on the latest text even if the person kept typing. */
 export type TextSetter = (fn: (prev: string) => string) => void;
@@ -38,7 +39,7 @@ function useDictation(setValue: TextSetter) {
   const pending = useRef('');
   const mounted = useRef(true);
   const setter = useRef(setValue);
-  setter.current = setValue;
+  useEffect(() => { setter.current = setValue; }, [setValue]);
 
   useEffect(() => {
     mounted.current = true;
@@ -82,7 +83,7 @@ function useDictation(setValue: TextSetter) {
 
 function PulseDot() {
   const { c } = useTheme();
-  const a = useRef(new Animated.Value(0.35)).current;
+  const a = useAnimatedValue(0.35);
   useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(a, { toValue: 1, duration: 800, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
@@ -100,7 +101,9 @@ function HelpMeBeginSheet({ visible, onClose, onUse }: { visible: boolean; onClo
   const { c } = useTheme();
   const [state, setState] = useState<InnerState | null>(null);
   const [i, setI] = useState(0);
-  useEffect(() => { if (!visible) { setState(null); setI(0); } }, [visible]);
+  // Each opening starts from the inner-state list again.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) { setWasVisible(visible); if (!visible) { setState(null); setI(0); } }
 
   return (
     <Sheet visible={visible} onClose={onClose}>

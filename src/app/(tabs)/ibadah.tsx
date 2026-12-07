@@ -21,7 +21,8 @@ export default function IbadahScreen() {
   const scrollRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
 
   // Deep links such as /ibadah?section=quran switch the section when the param changes.
-  useEffect(() => { if (isSection(params.section)) setSection(params.section); }, [params.section]);
+  const [seenParam, setSeenParam] = useState(params.section);
+  if (params.section !== seenParam) { setSeenParam(params.section); if (isSection(params.section)) setSection(params.section); }
   useEffect(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [section]);
 
   return (

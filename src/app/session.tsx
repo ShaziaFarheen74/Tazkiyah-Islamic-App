@@ -13,6 +13,7 @@ import type { Mend, ReflectionDraft } from '@/store/types';
 import { uid, useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
+import { useAnimatedValue } from '@/lib/animatedValue';
 
 const SLIP_CHIPS = ['Yes, I think so', 'I struggled', 'I fell short', 'I struggled today', 'Quite a lot'];
 type Summary = { id: string | null; answered: number; skipped: number; total: number; sums: { label: string; icon: string; v: string }[]; tawbah: boolean; apologise: boolean; apologyText: string; intention: string };
@@ -50,8 +51,8 @@ export default function Session() {
   const settings = useStore(s => s.settings);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [mendAdded, setMendAdded] = useState(false);
-  const slide = useRef(new Animated.Value(1)).current;
-  const dir = useRef(1);
+  const slide = useAnimatedValue(1);
+  const [dir, setDir] = useState(1);
   const closed = useRef(false); // set once we are leaving or finishing, so no new draft is created
 
   // Make sure there is always a draft for tonight while this screen is open.
@@ -65,10 +66,10 @@ export default function Session() {
   }, [draft, summary]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const animate = (d: number) => {
-    dir.current = d; slide.setValue(0);
+    setDir(d); slide.setValue(0);
     Animated.timing(slide, { toValue: 1, duration: 340, easing: Easing.bezier(0.2, 0, 0, 1), useNativeDriver: true }).start();
   };
-  const slideStyle = { opacity: slide, transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [24 * dir.current, 0] }) }] };
+  const slideStyle = { opacity: slide, transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [24 * dir, 0] }) }] };
 
   if (summary) return <Done summary={summary} mendAdded={mendAdded} onAddMend={() => addMend(summary.apologyText)} />;
   if (!draft) return <Screen><View /></Screen>;
@@ -199,7 +200,7 @@ export default function Session() {
 
 function Done({ summary, mendAdded, onAddMend }: { summary: Summary; mendAdded: boolean; onAddMend: () => void }) {
   const { c } = useTheme();
-  const pop = useRef(new Animated.Value(0)).current;
+  const pop = useAnimatedValue(0);
   useEffect(() => { Animated.timing(pop, { toValue: 1, duration: 420, easing: Easing.bezier(0.2, 0, 0, 1), useNativeDriver: true }).start(); }, [pop]);
   return (
     <Screen>

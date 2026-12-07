@@ -21,7 +21,9 @@ export default function GrowTab() {
   const params = useLocalSearchParams<{ section?: string }>();
   const [sec, setSec] = useState<Sec>(asSec(params.section) ?? 'akhlaq');
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  useEffect(() => { const s = asSec(params.section); if (s) setSec(s); }, [params.section]);
+  // Deep links such as /grow?section=deeds switch the section when the param changes.
+  const [seenParam, setSeenParam] = useState(params.section);
+  if (params.section !== seenParam) { setSeenParam(params.section); const s = asSec(params.section); if (s) setSec(s); }
   useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [sec]);
 
   return (

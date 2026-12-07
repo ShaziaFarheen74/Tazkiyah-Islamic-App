@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
@@ -13,6 +13,19 @@ import { Grid, HALF, InlineAdd } from './shared';
 
 const SUGGEST_QUOTE: Record<number, string> = { 0: '“Your smiling in the face of your brother is charity.”' };
 const dayOfYear = (d = new Date()) => Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 86400000);
+
+/** The last seven days of deeds, newest first: what the person wrote, and the suggested deeds they ticked. */
+type WeekRow = { key: string; text: string; date: string; own?: Dated };
+function weekRows(deedLog: Dated[], deeds: Record<string, Record<number, boolean>>, today: string): WeekRow[] {
+  const from = addDays(today, -6);
+  const rows: WeekRow[] = [];
+  deedLog.forEach((l, i) => { if (l.date >= from && l.date <= today) rows.push({ key: `l${i}`, text: l.text, date: l.date, own: l }); });
+  for (const [day, map] of Object.entries(deeds)) {
+    if (day < from || day > today) continue;
+    for (const [idx, on] of Object.entries(map)) if (on && DEEDS[Number(idx)]) rows.push({ key: `d${day}-${idx}`, text: DEEDS[Number(idx)].t, date: day });
+  }
+  return rows.sort((a, b) => b.date.localeCompare(a.date));
+}
 
 export function Deeds() {
   const { c } = useTheme();
@@ -33,16 +46,7 @@ export function Deeds() {
     toast('Removed', () => edit(['deedLog'], (v: Dated[]) => { const a = v.slice(); a.splice(Math.min(idx, a.length), 0, item); return a; }));
   };
 
-  const week = useMemo(() => {
-    const from = addDays(today, -6);
-    const rows: { key: string; text: string; date: string; own?: Dated }[] = [];
-    deedLog.forEach((l, i) => { if (l.date >= from && l.date <= today) rows.push({ key: `l${i}`, text: l.text, date: l.date, own: l }); });
-    for (const [day, map] of Object.entries(deeds)) {
-      if (day < from || day > today) continue;
-      for (const [idx, on] of Object.entries(map)) if (on && DEEDS[Number(idx)]) rows.push({ key: `d${day}-${idx}`, text: DEEDS[Number(idx)].t, date: day });
-    }
-    return rows.sort((a, b) => b.date.localeCompare(a.date));
-  }, [deedLog, deeds, today]);
+  const week = weekRows(deedLog, deeds, today);
   const dayLabel = (k: string) => (k === today ? 'Today' : WEEKDAYS_SHORT[fromKey(k).getDay()]);
 
   return (

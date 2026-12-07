@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { IconBadge, Row, T } from '@/components/ui';
 import { JOURNEYS } from '@/content/library';
 import { daysBetween, todayKey } from '@/lib/dates';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, shadow } from '@/theme/tokens';
-import { Text } from 'react-native';
 
 export function Journeys() {
   const { c } = useTheme();

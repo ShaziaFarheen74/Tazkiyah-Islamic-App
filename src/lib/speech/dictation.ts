@@ -17,6 +17,8 @@ function speech(): SpeechModule | null {
   try {
     // Load the JS wrapper only when the native side is in this build, so Expo Go never crashes.
     cached = requireOptionalNativeModule('ExpoSpeechRecognition')
+      // A lazy require on purpose: a static import would load the wrapper in Expo Go too.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       ? (require('expo-speech-recognition') as typeof import('expo-speech-recognition')).ExpoSpeechRecognitionModule
       : null;
   } catch {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Sheet, toast } from '@/components/Feedback';
 import { Button, Chip, Field, Gap, Overline, PrivateLine, Row, T } from '@/components/ui';
@@ -15,7 +15,9 @@ export function IntentionSheet({ visible, onClose }: { visible: boolean; onClose
   const areas = useStore(s => s.settings.areas);
   const setIntention = useStore(s => s.setIntention);
   const [text, setText] = useState(current);
-  useEffect(() => { if (visible) setText(current); }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Start from today's saved intention each time the sheet opens.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) { setWasVisible(visible); if (visible) setText(current); }
 
   const suggestions = AREAS.filter(a => areas.includes(a.id)).slice(0, 3);
   const save = () => {

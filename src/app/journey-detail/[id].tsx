@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { BackPill, Button, Card, Check, Chip, EmptyState, FadeUp, Field, Gap, IconBadge, ListRow, Group, PrivateLine, Row, Screen, T } from '@/components/ui';
@@ -10,7 +10,6 @@ import { addDays, daysBetween, fmtShort, todayKey } from '@/lib/dates';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
-import { Text } from 'react-native';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/grow?section=journeys'));
 const PATH_DAYS = 14;

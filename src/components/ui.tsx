@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import {
   Animated, Easing, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle,
 } from 'react-native';
@@ -7,6 +7,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, screenPadding, shadow, type as typeScale } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { Arch } from './Arch';
+import { useAnimatedValue } from '@/lib/animatedValue';
 
 /* ------------------------------ Text ------------------------------ */
 type TV = keyof typeof typeScale;
@@ -115,7 +116,7 @@ export function PillTabs<K extends string>({ items, value, onChange, small }: { 
 }
 export function Toggle({ value, onChange, a11y }: { value: boolean; onChange: (v: boolean) => void; a11y: string }) {
   const { c } = useTheme();
-  const x = useRef(new Animated.Value(value ? 1 : 0)).current;
+  const x = useAnimatedValue(value ? 1 : 0);
   useEffect(() => { Animated.spring(x, { toValue: value ? 1 : 0, useNativeDriver: false, friction: 7, tension: 90 }).start(); }, [value, x]);
   return (
     <Pressable onPress={() => onChange(!value)} accessibilityRole="switch" accessibilityLabel={a11y} accessibilityState={{ checked: value }} hitSlop={8}
@@ -215,7 +216,7 @@ export function EmptyState({ icon = 'bedtime', title, body, action }: { icon?: s
 }
 export function Skeleton({ height = 18, width = '100%', r = 12, style }: { height?: number; width?: number | `${number}%`; r?: number; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
-  const a = useRef(new Animated.Value(0.55)).current;
+  const a = useAnimatedValue(0.55);
   useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(a, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
@@ -227,7 +228,7 @@ export function Skeleton({ height = 18, width = '100%', r = 12, style }: { heigh
 }
 /** Soft fade-and-rise used when a screen or card appears. Motion is slow and soft; nothing bounces. */
 export function FadeUp({ children, delay = 0, style }: { children: React.ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
-  const a = useRef(new Animated.Value(0)).current;
+  const a = useAnimatedValue(0);
   useEffect(() => { Animated.timing(a, { toValue: 1, duration: 440, delay, easing: Easing.bezier(0.2, 0, 0, 1), useNativeDriver: true }).start(); }, [a, delay]);
   return <Animated.View style={[{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }, style]}>{children}</Animated.View>;
 }

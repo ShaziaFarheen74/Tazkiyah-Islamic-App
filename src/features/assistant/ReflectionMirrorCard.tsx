@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
@@ -55,7 +55,9 @@ export function ReflectionMirrorCard({ weekStart }: { weekStart: string }) {
   const [added, setAdded] = useState(false);
 
   // This week's evening check-ins start ticked (up to 7); the person can change any of them.
-  useEffect(() => {
+  const [seenEntries, setSeenEntries] = useState<typeof weekEntries | null>(null);
+  if (seenEntries !== weekEntries) {
+    setSeenEntries(weekEntries);
     setSel(prev => {
       const next: Record<string, boolean> = {};
       let n = 0;
@@ -66,7 +68,7 @@ export function ReflectionMirrorCard({ weekStart }: { weekStart: string }) {
       }
       return next;
     });
-  }, [weekEntries]);
+  }
 
   const chosen = weekEntries.filter(e => sel[e.id]);
   const full = chosen.length >= MIRROR_MAX_ENTRIES;

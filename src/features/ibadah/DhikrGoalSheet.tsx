@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Sheet } from '@/components/Feedback';
 import { Button, Chip, Field, Gap, Row, T } from '@/components/ui';
 import { fmtCount, GoalInput, MAX_ARABIC, MAX_TITLE, parseCount, TARGET_PRESETS } from '@/store/dhikr';
@@ -18,14 +18,17 @@ export function DhikrGoalSheet({ visible, goal, onClose, onSave }: { visible: bo
   const [custom, setCustom] = useState('');
 
   // Start from the goal being edited (or a blank form) each time the sheet opens.
-  useEffect(() => {
-    if (!visible) return;
-    const t = goal?.targetCount ?? null;
-    setTitle(goal?.title ?? '');
-    setArabic(goal?.arabicText ?? '');
-    setTarget(t === null ? 'open' : isPreset(t) ? t : 'custom');
-    setCustom(t !== null && !isPreset(t) ? String(t) : '');
-  }, [visible, goal]);
+  const [opened, setOpened] = useState<{ visible: boolean; goal?: DhikrGoal | null }>({ visible: false });
+  if (visible !== opened.visible || goal !== opened.goal) {
+    setOpened({ visible, goal });
+    if (visible) {
+      const t = goal?.targetCount ?? null;
+      setTitle(goal?.title ?? '');
+      setArabic(goal?.arabicText ?? '');
+      setTarget(t === null ? 'open' : isPreset(t) ? t : 'custom');
+      setCustom(t !== null && !isPreset(t) ? String(t) : '');
+    }
+  }
 
   const customCount = parseCount(custom);
   const targetCount = target === 'open' ? null : target === 'custom' ? customCount : target;
