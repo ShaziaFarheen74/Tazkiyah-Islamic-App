@@ -77,3 +77,25 @@ export async function ensureSession(): Promise<Result> {
 }
 
 export async function signOut() { await supabase?.auth.signOut(); }
+
+/**
+ * The admin dashboard signs in with a phone number and password. Supabase's phone sign-in needs an SMS
+ * provider, so the number is mapped to a private address that never receives mail; the account is
+ * created by the app owner in the database (see docs/ANALYTICS.md).
+ */
+export const ADMIN_DOMAIN = 'admin.rah-e-tazkiyah.app';
+export const adminDigits = (phone: string) => { const d = phone.replace(/\D/g, ''); return d.length > 10 ? d.slice(-10) : d; };
+export const adminEmail = (phone: string) => `p${adminDigits(phone)}@${ADMIN_DOMAIN}`;
+export const adminPhoneFromEmail = (email?: string | null) => (email?.endsWith(`@${ADMIN_DOMAIN}`) ? email.slice(1, email.indexOf('@')) : email ?? '');
+
+export async function signInAdmin(phone: string, password: string): Promise<Result> {
+  if (!supabase) return notConfigured;
+  const { error } = await supabase.auth.signInWithPassword({ email: adminEmail(phone), password });
+  if (error) return { ok: false, error: /invalid/i.test(error.message) ? 'That number and password don’t match.' : error.message };
+  return { ok: true };
+}
+export async function changePassword(password: string): Promise<Result> {
+  if (!supabase) return notConfigured;
+  const { error } = await supabase.auth.updateUser({ password });
+  return error ? fail(error) : { ok: true };
+}

@@ -30,20 +30,33 @@ minute counts once.
    `public.ingest_usage` in Supabase with `USAGE_INGEST_KEY`.
 3. `ingest_usage` checks the key, limits each install to 500 events per 10 minutes, and writes to
    `private.app_installs` and `private.usage_events`. The `private` schema is not exposed by the API.
-4. `/admin` signs in with an email code. `public.admin_overview` and `public.admin_person` return data only
-   when the signed-in email is in `private.admins`.
+4. `/admin` signs in with a phone number and password. `public.admin_overview` and `public.admin_person`
+   return data only when the signed-in account is in `private.admins`.
 
 ## Setup
 
 - Vercel environment variables: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
   `USAGE_INGEST_KEY` (sensitive; equals `select value from private.settings where key = 'ingest_key'`).
 - Migration: `supabase/migrations/20261207100000_usage_analytics.sql`.
-- Add an admin (Supabase SQL editor):
+- Admin accounts. Supabase phone sign-in needs an SMS provider, so the dashboard maps a number to a private
+  address that never receives mail: `p<last 10 digits>@admin.rah-e-tazkiyah.app` (`adminEmail` in
+  `src/lib/auth.ts`). Create one in the Supabase SQL editor, replacing the number and password:
 
   ```sql
-  insert into private.admins (email) values ('you@example.com');
+  -- creates the sign-in (password stored as a bcrypt hash) and adds it to the admin list
+  do $$ declare uid uuid := gen_random_uuid(); em text := 'p0000000000@admin.rah-e-tazkiyah.app'; begin
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, email_change, email_change_token_new, recovery_token)
+    values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', em,
+      extensions.crypt('choose-a-password', extensions.gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '');
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at)
+    values (gen_random_uuid(), uid, uid::text, jsonb_build_object('sub', uid::text, 'email', em, 'email_verified', true), 'email', now(), now());
+    insert into private.admins (email) values (em);
+  end $$;
   ```
 
+  Once signed in, **Change password** on the dashboard sets a new one.
 - To rotate the ingest key, update `private.settings` and the Vercel variable together, then redeploy.
 
 ## Notes
@@ -51,4 +64,3 @@ minute counts once.
 - "Active today" uses the UTC day.
 - Turning sharing off stops sending at once; what was already sent stays until deleted. To delete one
   person: `delete from private.app_installs where install_id = '…';` (their events go with it).
-- Sign-in emails use Supabase's built-in sender, which is rate-limited. Add custom SMTP if codes are slow.

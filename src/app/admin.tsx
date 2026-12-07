@@ -5,14 +5,14 @@ import Svg, { Rect } from 'react-native-svg';
 import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { BackPill, Button, Card, Chip, Field, Gap, IconBadge, Notice, ProgressBar, Row, Screen, T } from '@/components/ui';
-import { isAnonymous, sendEmailCode, signOut, useAuth, verifyEmailCode } from '@/lib/auth';
+import { adminDigits, adminPhoneFromEmail, changePassword, isAnonymous, signInAdmin, signOut, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 
 /**
  * The app owner's dashboard: who uses Rah-e-Tazkiyah, from where, when, and which parts.
- * Sign-in is by email code; only emails on the private admin list see any data (checked in the database).
+ * Sign-in is by phone number and password; only accounts on the private admin list see any data (checked in the database).
  * It shows usage counts only — nothing anyone wrote is ever sent, so it can't appear here.
  */
 
@@ -83,6 +83,7 @@ export default function Admin() {
   const [person, setPerson] = useState<Person | null>(null);
   const [personEvents, setPersonEvents] = useState<PersonEvent[] | null>(null);
   const [query, setQuery] = useState('');
+  const [pwOpen, setPwOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -121,12 +122,15 @@ export default function Admin() {
     <Screen>
       <Row justify="space-between">
         <BackPill label="Back" onPress={leave} />
-        <Button label="Sign out" variant="text" small onPress={async () => { await signOut(); setData(null); }} />
+        <Row gap={4}>
+          <Button label="Change password" variant="text" small onPress={() => setPwOpen(true)} />
+          <Button label="Sign out" variant="text" small onPress={async () => { await signOut(); setData(null); }} />
+        </Row>
       </Row>
       <Gap h={16} />
       <T v="overline">Rah-e-Tazkiyah · Admin</T>
       <T v="title" style={{ marginTop: 4 }}>Who is using the app</T>
-      <T v="caption" style={{ marginTop: 4 }}>Signed in as {session?.user.email}. Usage counts only: nobody’s reflections are ever sent.</T>
+      <T v="caption" style={{ marginTop: 4 }}>Signed in as {adminPhoneFromEmail(session?.user.email)}. Usage counts only: nobody’s reflections are ever sent.</T>
       <Gap h={14} />
       <Row gap={8} wrap>
         {[7, 30, 90].map(d => <Chip key={d} small label={`Last ${d} days`} selected={days === d} onPress={() => setDays(d)} />)}
@@ -136,7 +140,7 @@ export default function Admin() {
       {state === 'denied' ? (
         <>
           <Gap h={20} />
-          <Notice icon="block">This email isn’t on the admin list, so no data is shown. Sign out and use the admin email.</Notice>
+          <Notice icon="block">This account isn’t on the admin list, so no data is shown. Sign out and use the admin number.</Notice>
         </>
       ) : state === 'error' && !data ? (
         <>
@@ -205,6 +209,10 @@ export default function Admin() {
         </>
       )}
 
+      <Sheet visible={pwOpen} onClose={() => setPwOpen(false)}>
+        {pwOpen ? <ChangePassword onDone={() => setPwOpen(false)} /> : null}
+      </Sheet>
+
       <Sheet visible={!!person} onClose={() => setPerson(null)}>
         {person ? (
           <View>
@@ -237,51 +245,64 @@ export default function Admin() {
 }
 
 function SignIn({ onBack }: { onBack: () => void }) {
-  const { c } = useTheme();
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [sent, setSent] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const send = async () => {
+  const ok = adminDigits(phone).length >= 10 && password.length >= 6;
+  const submit = async () => {
+    if (!ok || busy) return;
     setBusy(true); setError('');
-    const r = await sendEmailCode(email);
-    setBusy(false);
-    if (r.ok) setSent(true); else setError(r.error);
-  };
-  const verify = async () => {
-    setBusy(true); setError('');
-    const r = await verifyEmailCode(email, code);
+    const r = await signInAdmin(phone, password);
     setBusy(false);
     if (!r.ok) setError(r.error);
   };
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   return (
     <Screen>
       <BackPill label="Back" onPress={onBack} />
       <Gap h={24} />
       <IconBadge name="insights" size={52} />
       <T v="title" style={{ marginTop: 16 }}>Admin dashboard</T>
-      <T style={{ marginTop: 8 }}>For the app’s maker. Sign in with your admin email and we’ll send you a 6-digit code.</T>
+      <T style={{ marginTop: 8 }}>For the app’s maker. Sign in with your admin number and password.</T>
       <Gap h={20} />
-      {!sent ? (
-        <>
-          <Field value={email} onChangeText={setEmail} serif={false} placeholder="Admin email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" accessibilityLabel="Admin email" onSubmitEditing={() => emailOk && send()} />
-          <Gap h={12} />
-          <Button label={busy ? 'Sending…' : 'Send code'} full disabled={!emailOk || busy} onPress={send} />
-        </>
-      ) : (
-        <>
-          <T v="caption" color={c.ink}>We sent a code to {email.trim()}.</T>
-          <Gap h={8} />
-          <Field value={code} onChangeText={v => setCode(v.replace(/\D/g, '').slice(0, 6))} serif={false} placeholder="6-digit code" keyboardType="number-pad" autoComplete="one-time-code" accessibilityLabel="6-digit code" onSubmitEditing={() => code.length === 6 && verify()} />
-          <Gap h={12} />
-          <Button label={busy ? 'Checking…' : 'Sign in'} full disabled={code.length !== 6 || busy} onPress={verify} />
-          <Button label="Use a different email" variant="text" full onPress={() => { setSent(false); setCode(''); setError(''); }} />
-        </>
-      )}
+      <Field value={phone} onChangeText={setPhone} serif={false} placeholder="Phone number" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" accessibilityLabel="Admin phone number" />
+      <Gap h={10} />
+      <Field value={password} onChangeText={setPassword} serif={false} placeholder="Password" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password" accessibilityLabel="Password" onSubmitEditing={submit} />
+      <Gap h={14} />
+      <Button label={busy ? 'Signing in…' : 'Sign in'} full disabled={!ok || busy} onPress={submit} />
       {error ? <><Gap h={12} /><Notice icon="info">{error}</Notice></> : null}
     </Screen>
+  );
+}
+
+function ChangePassword({ onDone }: { onDone: () => void }) {
+  const [a, setA] = useState('');
+  const [b, setB] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const strong = a.length >= 8;
+  const save = async () => {
+    if (!strong || a !== b) { setError(!strong ? 'Use at least 8 characters.' : 'The two passwords don’t match.'); return; }
+    setBusy(true); setError('');
+    const r = await changePassword(a);
+    setBusy(false);
+    if (!r.ok) { setError(r.error); return; }
+    toast('Password changed');
+    onDone();
+  };
+  return (
+    <View>
+      <T v="section">Change password</T>
+      <T style={{ marginTop: 6, marginBottom: 14 }}>Use something only you know, at least 8 characters.</T>
+      <Field value={a} onChangeText={setA} serif={false} placeholder="New password" secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" accessibilityLabel="New password" />
+      <Gap h={10} />
+      <Field value={b} onChangeText={setB} serif={false} placeholder="New password again" secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" accessibilityLabel="New password again" onSubmitEditing={save} />
+      {error ? <><Gap h={10} /><Notice icon="info">{error}</Notice></> : null}
+      <Gap h={14} />
+      <Button label={busy ? 'Saving…' : 'Save new password'} full disabled={busy || !a || !b} onPress={save} />
+      <Gap h={8} />
+      <Button label="Cancel" variant="secondary" full disabled={busy} onPress={onDone} />
+    </View>
   );
 }
 
@@ -351,7 +372,7 @@ function Daily({ rows, days, now }: { rows: Overview['daily']; days: number; now
     <View onLayout={e => setW(e.nativeEvent.layout.width)} accessibilityLabel={`Daily active people. Peak ${peak.people} on ${peak.day}.`}>
       <Row justify="space-between" style={{ marginBottom: 6 }}>
         <T v="caption" color={c.ink3}>max {max}</T>
-        <T v="caption" color={c.ink3}>busiest: {peak.people} on {new Date(`${peak.day}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</T>
+        <T v="caption" color={c.ink3}>{peak.people ? `busiest: ${peak.people} on ${new Date(`${peak.day}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'No activity yet'}</T>
       </Row>
       {w ? (
         <Svg width={w} height={H}>
