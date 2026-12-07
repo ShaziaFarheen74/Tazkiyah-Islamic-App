@@ -6,9 +6,10 @@ import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function TabsLayout() {
-  const onboarded = useStore(s => s.settings.onboarded);
+  // People who set up the app before names and PINs existed go through onboarding once more.
+  const ready = useStore(s => s.settings.onboarded && s.settings.pinSet);
   const { c } = useTheme();
-  if (!onboarded) return <Redirect href="/onboarding" />;
+  if (!ready) return <Redirect href="/onboarding" />;
   return (
     <Tabs screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg } }} tabBar={props => <TabBar {...props} />}>
       <Tabs.Screen name="index" />

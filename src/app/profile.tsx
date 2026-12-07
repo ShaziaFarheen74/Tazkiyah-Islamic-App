@@ -13,7 +13,7 @@ import { addDays, fmtHijri, fmtMinutes, fmtShort, fromKey, MONTHS, toHijri, week
 import { exportPdf, exportText } from '@/lib/exporter';
 import { ensureNotificationPermission } from '@/lib/notifications';
 import { detectLocation } from '@/lib/prayerTimes';
-import { clearPin, setPin } from '@/lib/pin';
+import { setPin } from '@/lib/pin';
 import { promptInstall, useInstall } from '@/lib/pwa';
 import { resetDevice } from '@/lib/reset';
 import type { Settings, ThemePref } from '@/store/types';
@@ -114,11 +114,6 @@ export default function Profile() {
     try { await setPin(pin); setSettings({ pinSet: true, pinLength: length }); toast(s.pinSet ? 'Your PIN has been changed' : 'PIN set · asked each time you open the app'); setSheet(null); }
     catch { toast('The PIN couldn’t be saved. Please try again.'); }
     setBusy('');
-  };
-  const removePin = async () => {
-    await clearPin();
-    setSettings({ pinSet: false, lock: false });
-    toast('PIN removed'); setSheet(null);
   };
   const deleteEverything = async () => {
     setBusy('delete');
@@ -341,7 +336,6 @@ export default function Profile() {
         <T v="section">{s.pinSet ? 'Change your PIN' : 'Set a PIN'}</T>
         <T style={{ marginTop: 6, marginBottom: 18 }}>Your PIN never leaves this phone, so it can’t be recovered. If you forget it, you can reset the app and start again.</T>
         {sheet === 'pin' ? <PinCreate onDone={savePin} /> : null}
-        {s.pinSet ? <><Gap h={6} /><Button label="Remove PIN" variant="text" full onPress={removePin} /></> : null}
         <Gap h={6} />
         <Button label="Cancel" variant="secondary" full disabled={busy === 'pin'} onPress={close} />
       </Sheet>

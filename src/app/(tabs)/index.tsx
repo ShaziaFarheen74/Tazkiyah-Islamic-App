@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { toast } from '@/components/Feedback';
 import { Button, Card, Divider, FadeUp, Gap, Overline, ProgressBar, Row, Screen, T } from '@/components/ui';
 import { ADHKAR, DEEDS, DIMS, JOURNEYS, PRAYERS, REM } from '@/content/library';
@@ -106,6 +107,7 @@ export default function Home() {
           {greeting(now)}{name ? ', ' : ''}{name ? <T v="title" italic>{name}</T> : null}
         </T>
       </View>
+      <ThemeToggle />
       <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profile and settings" hitSlop={4}
         style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: c.sageTint, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}>
         {name ? <Text style={{ fontFamily: fonts.sansSemi, fontSize: 16, color: c.forest }}>{name.charAt(0).toUpperCase()}</Text> : <Icon name="person" size={20} color={c.forest} />}

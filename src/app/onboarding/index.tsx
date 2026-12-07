@@ -4,6 +4,7 @@ import { BackHandler, Platform, Text, View } from 'react-native';
 import { Arch } from '@/components/Arch';
 import { Icon } from '@/components/Icon';
 import { PinCreate } from '@/components/PinCreate';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button, Card, FadeUp, Field, Gap, IconBadge, IconButton, Row, Screen, SourceCard, T, Toggle } from '@/components/ui';
 import { AreaGrid, canEnableLock, lockLabel, ReminderEditor } from '@/features/onboarding/shared';
 import { todayKey } from '@/lib/dates';
@@ -57,7 +58,7 @@ export default function Onboarding() {
     setSaving(true);
     try {
       await setPin(chosen.pin);
-      setSettings({ onboarded: true, name, pinSet: true, pinLength: chosen.length, since: hasEntries ? settings.since : todayKey() });
+      setSettings({ onboarded: true, name, pinSet: true, pinLength: chosen.length, since: settings.onboarded || hasEntries ? settings.since : todayKey() });
       track('onboarding_completed');
       router.replace('/');
     } finally { setSaving(false); }
@@ -78,7 +79,8 @@ export default function Onboarding() {
           <T v="caption" center color={c.ink3} style={{ marginTop: 14 }}>Takes about two minutes. No account, no email: just a name and a PIN.</T>
           <T v="caption" center italic color={c.ink3} style={{ marginTop: 6, fontFamily: fonts.serifItalic, fontSize: 13 }}>Developed with care by Shazia Farheen · Remember me in your duʿāʾ (prayers)</T>
         </View>}>
-        <FadeUp style={{ alignItems: 'center', paddingTop: 28 }}>
+        <Row justify="flex-end"><ThemeToggle /></Row>
+        <FadeUp style={{ alignItems: 'center', paddingTop: 4 }}>
           <Arch width={188} height={242} double>
             <View style={{ height: '100%', alignItems: 'center', justifyContent: 'center', paddingTop: 44 }}>
               <Text accessibilityLabel="Tazkiyah, in Arabic" style={{ fontFamily: fonts.arabic, fontSize: 46, lineHeight: 80, color: c.goldInk }}>تزكية</Text>

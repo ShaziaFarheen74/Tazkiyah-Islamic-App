@@ -45,6 +45,7 @@ const ACTIONS: Record<string, string> = {
   help_me_begin_opened: 'Opened “Help me begin”',
   assistant_used: 'Used the online assistant',
   journal_exported: 'Exported their journal',
+  theme_changed: 'Switched light / dark mode',
 };
 const SCREENS: Record<string, string> = {
   '/': 'Home', '/ibadah': 'ʿIbādah', '/reflect': 'Reflect', '/grow': 'Grow', '/journey': 'My Journey', '/profile': 'Profile',
