@@ -3,7 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 import { View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** The mihrab arch — Rah-e-Tazkiyah's only Islamic motif. A thin gold outline, at most once per screen. */
+/** The mihrab arch — Rah-e-Tazkiyah's only Islamic motif. A thin gold outline. */
 export function Arch({ width = 52, height = 68, double = false, color, children }: { width?: number; height?: number; double?: boolean; color?: string; children?: React.ReactNode }) {
   const { c } = useTheme();
   const stroke = color ?? c.gold;
@@ -15,7 +15,7 @@ export function Arch({ width = 52, height = 68, double = false, color, children 
     <View style={{ width, height, alignItems: 'center', justifyContent: 'flex-end' }}>
       <Svg width={width} height={height} style={{ position: 'absolute', top: 0, left: 0 }}>
         <Path d={path(0.75)} stroke={stroke} strokeWidth={1.2} fill="none" />
-        {double && <Path d={path(Math.max(8, width * 0.065))} stroke={stroke} strokeWidth={0.8} fill="none" opacity={0.75} />}
+        {double && <Path d={path(width < 120 ? width * 0.08 : Math.max(8, width * 0.065))} stroke={stroke} strokeWidth={0.8} fill="none" opacity={0.75} />}
       </Svg>
       {children}
     </View>

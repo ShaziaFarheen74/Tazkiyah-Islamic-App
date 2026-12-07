@@ -100,7 +100,7 @@ Upload the `dist/` folder to any static host. The host must:
 | --- | --- |
 | `public/manifest.json` | Name, colours and icons the browser uses when installing |
 | `public/index.html` | Page template: manifest link, theme colour, iOS home-screen tags |
-| `public/icons/` | App icons (192, 512, maskable 512, Apple touch icon) and their `icon.svg` source |
+| `public/icons/` | App icons (192, 512, maskable 512, Apple touch icon), drawn by `node scripts/make-icons.mjs` |
 | `scripts/sw.template.js` + `scripts/build-pwa.mjs` | The service worker and the step that lists every exported file in it |
 | `src/lib/pwa.ts` | Registers the worker (production builds only) and powers *Profile → Install Rah-e-Tazkiyah* |
 

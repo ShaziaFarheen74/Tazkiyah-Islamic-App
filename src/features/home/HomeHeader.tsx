@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Arch } from '@/components/Arch';
 import { Icon } from '@/components/Icon';
+import { Logo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Row, T } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -37,9 +38,12 @@ export function HomeHeader({ name, greeting, date, hijri, morning, reminder, onP
   return (
     <View onLayout={e => setW(e.nativeEvent.layout.width)}>
       <Row gap={10} style={{ marginTop: 4 }}>
-        <Row gap={8} style={{ flex: 1 }}>
-          <Arch width={18} height={24} />
-          <Text style={{ fontFamily: fonts.sansSemi, fontSize: 11, letterSpacing: 2.4, color: c.goldInk }}>RAH-E-TAZKIYAH</Text>
+        <Row gap={10} style={{ flex: 1 }} >
+          <Logo width={46} label={false} />
+          <View style={{ flexShrink: 1 }} accessible accessibilityRole="header" accessibilityLabel="Rah-e-Tazkiyah">
+            <Text style={{ fontFamily: fonts.serif, fontSize: 21, lineHeight: 26, color: c.ink }} numberOfLines={1}>Rah-e-Tazkiyah</Text>
+            <Text style={{ fontFamily: fonts.serifItalic, fontSize: 13, lineHeight: 17, color: c.goldInk }} numberOfLines={1}>Become better, from within</Text>
+          </View>
         </Row>
         <ThemeToggle />
         <Pressable onPress={onProfile} accessibilityRole="button" accessibilityLabel="Profile and settings" hitSlop={4}

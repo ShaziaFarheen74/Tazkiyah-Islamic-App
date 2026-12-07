@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { BackHandler, Platform, Text, View } from 'react-native';
-import { Arch } from '@/components/Arch';
+import { BackHandler, Platform, View } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { Logo } from '@/components/Logo';
 import { PinCreate } from '@/components/PinCreate';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button, Card, FadeUp, Field, Gap, IconBadge, IconButton, Row, Screen, SourceCard, T, Toggle } from '@/components/ui';
@@ -81,12 +81,7 @@ export default function Onboarding() {
         </View>}>
         <Row justify="flex-end"><ThemeToggle /></Row>
         <FadeUp style={{ alignItems: 'center', paddingTop: 4 }}>
-          <Arch width={188} height={242} double>
-            <View style={{ height: '100%', alignItems: 'center', justifyContent: 'center', paddingTop: 44 }}>
-              <Text accessibilityLabel="Tazkiyah, in Arabic" style={{ fontFamily: fonts.arabic, fontSize: 46, lineHeight: 80, color: c.goldInk }}>تزكية</Text>
-              <Text style={{ fontFamily: fonts.sansSemi, fontSize: 10.5, letterSpacing: 3, color: c.ink3, marginTop: 6 }}>TAZKIYAH</Text>
-            </View>
-          </Arch>
+          <Logo width={188} />
           <T v="display" center style={{ marginTop: 28 }}>Rah-e-Tazkiyah</T>
           <T center color={c.ink2} style={{ marginTop: 10, fontSize: 15 }}>The path of purifying the soul · Growth of character</T>
           <T v="section" italic center color={c.goldInk} style={{ marginTop: 14 }}>“Become better, from within.”</T>
