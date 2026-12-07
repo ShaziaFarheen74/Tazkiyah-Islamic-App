@@ -6,7 +6,7 @@ const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anon = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 /**
- * Tazkiyah is local-first. Supabase is optional and only used for:
+ * Rah-e-Tazkiyah is local-first. Supabase is optional and only used for:
  *   1. sign-in (Apple / Google / email code)      2. the end-to-end encrypted backup
  *   3. account deletion                           4. the opt-in Reflection assistant
  * When the env vars are missing the app runs fully offline and these features are hidden.

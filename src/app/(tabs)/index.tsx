@@ -157,7 +157,7 @@ export default function Home() {
   const morningHero = (
     <Card tone="hero" pad={24} r={radius.hero}>
       {heroOverline('wb_twilight', 'This morning')}
-      <T v="question" color={c.onHero} style={{ marginTop: 12 }}>Begin with bismillāh. What do you intend for today?</T>
+      <T v="question" color={c.onHero} style={{ marginTop: 12 }}>Begin with bismillāh (in the name of Allah). What do you intend for today?</T>
       {intention ? <T v="writing" italic color={c.onHero} style={{ marginTop: 10 }}>“{intention.text}”</T> : null}
       <T v="caption" color={c.onHeroMuted} style={{ marginTop: 10 }}>“Actions are only by intentions.” · Ṣaḥīḥ al-Bukhārī 1</T>
       <Gap h={18} />
@@ -222,7 +222,7 @@ export default function Home() {
         <Button variant="text" small label="Open Ibādah" onPress={() => router.push('/ibadah')} />
       </Row>
       <Row justify="space-between" style={{ marginTop: 10, marginBottom: 10 }}>
-        <Overline color={c.ink3}>Salah</Overline>
+        <Overline color={c.ink3}>Salah (namaz)</Overline>
         <T v="caption">{logged} of 5 logged</T>
       </Row>
       <Row gap={4} align="flex-start">{PRAYERS.map(p => salahDot(p.id, p.name))}</Row>
@@ -238,6 +238,7 @@ export default function Home() {
       <Gap h={10} />
       <ProgressBar value={quran.goal ? read / quran.goal : 0} />
       <Divider style={{ marginVertical: 14 }} />
+      <Overline color={c.ink3} style={{ marginBottom: 10 }}>Adhkār (remembrance of Allah)</Overline>
       <View style={{ gap: 8 }}>
         {adhkarPill('light_mode', 'Morning', morningDone)}
         {adhkarPill('dark_mode', 'Evening', eveningDone)}

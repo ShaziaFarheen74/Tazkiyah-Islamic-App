@@ -1,6 +1,6 @@
 # Reflection assistant — how the AI is integrated, step by step
 
-Tazkiyah's optional Reflection assistant uses an **open-weight model hosted by [Groq](https://groq.com)**,
+Rah-e-Tazkiyah's optional Reflection assistant uses an **open-weight model hosted by [Groq](https://groq.com)**,
 called only from a Supabase Edge Function. The app never talks to Groq and never holds a key.
 Provider and model are server settings, so they can change without an app release.
 
@@ -22,7 +22,7 @@ It is **off by default**. The person turns it on in *Profile → Reflection assi
 
 ```
 ┌────────────────┐ 1. Supabase JWT + ticked entries     ┌───────────────────────────────────┐
-│  Tazkiyah app  │    + consent: true  (HTTPS)          │ Edge Function: reflection-assistant│
+│ Rah-e-Tazkiyah │    + consent: true  (HTTPS)          │ Edge Function: reflection-assistant│
 │ src/lib/ai.ts  │ ───────────────────────────────────▶ │  1. verify the user (JWT)          │
 │ aiPayload.ts   │                                      │  2. require consent: true          │
 └────────────────┘ ◀─────────────────────────────────── │  3. validate + size-limit          │

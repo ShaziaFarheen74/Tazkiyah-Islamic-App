@@ -1,4 +1,4 @@
-# Tazkiyah — full app context
+# Rah-e-Tazkiyah — full app context
 
 A single briefing on what the app is, what is built, how it is put together and where it stands.
 Written on 7 December 2026 from the code on branch `claude/eloquent-volta-o83inq`. Sections 9 and 10
@@ -6,11 +6,15 @@ describe the state on that date and will go out of date; the rest describes the 
 
 ## 1. What the app is
 
-Tazkiyah is a private Islamic self-reflection companion. Its core habit is *muḥāsabah*: a few quiet
+Rah-e-Tazkiyah is a private Islamic self-reflection companion. Its core habit is *muḥāsabah*: a few quiet
 minutes each evening to look honestly at the day and set one intention for tomorrow. Worship,
 character and learning are kept alongside so the reflection has something to draw on.
 
-- **Tazkiyah (تزكية)** means purifying and growing the soul. Tagline: "Become better, from within."
+- **Rah-e-Tazkiyah** means "the path of tazkiyah": *rah* is Urdu for a path, *tazkiyah* (تزكية) is
+  Arabic for purifying and growing the soul. Tagline: "Become better, from within."
+- **Plain meanings in brackets.** Arabic and Urdu terms carry a short meaning where a screen first
+  introduces them, for example "Salah (namaz)", "adhkār (remembrance of Allah)", "Akhlāq (good
+  character)". Tab pills and small badges stay unbracketed.
 - **Muḥāsabah (مُحاسَبة)** means taking account of yourself. It is the name of the daily practice.
 - The welcome screens explain both words.
 
@@ -41,7 +45,7 @@ English only today. Arabic, Urdu, Malay, Indonesian, Turkish and French are list
 | Backend | Supabase (optional): auth, one backup table, two Edge Functions |
 | AI | Groq-hosted open-weight model, reached only through an Edge Function |
 | Prayer times | `adhan` library, calculated on the device |
-| App identifiers | iOS bundle and Android package `com.uniqbotz.tazkiyah`, URL scheme `tazkiyah://` |
+| App identifiers | Display name `Rah-e-Tazkiyah`. Unchanged from before the rename: iOS bundle and Android package `com.uniqbotz.tazkiyah`, URL scheme `tazkiyah://`, Expo slug `tazkiyah`, storage keys `muhasaba.*` |
 
 About 8,800 lines of TypeScript in `src/`.
 
@@ -161,7 +165,7 @@ backup and the assistant are hidden.
 - After one visit the app opens with no connection. Only the app's own files are cached, never
   Supabase requests or anything a person writes.
 - Updates download in the background and take over when the app is fully closed and reopened.
-- Profile has an "Install Tazkiyah" row on the web.
+- Profile has an "Install Rah-e-Tazkiyah" row on the web.
 - Not available on the web: reminders, prayer notifications and the biometric lock.
 - Hosting needs HTTPS, the domain root, a single-page rewrite to `index.html`, and an uncached `sw.js`.
 
@@ -222,10 +226,12 @@ migration has not been applied there. All tables are empty.
 
 ## 10. Open decisions
 
-- **App name.** Both "Tazkiyah" and "Muhasabah" are already used by similar apps on the App Store
-  and Google Play. The suggestion on the table is a distinctive brand name with both words kept in
-  the store subtitle. Candidates raised, none yet checked for availability: Awwāb, Mir'āh, Qalb
-  Salīm, Inābah, Zakkāhā. A rename touches the app name, bundle ID, PWA manifest and welcome screens.
+- **App identifiers after the rename.** The display name is now Rah-e-Tazkiyah ("Tazkiyah" and
+  "Muhasabah" alone were both taken on the App Store and Google Play). The bundle ID, Android
+  package, URL scheme, Expo slug and storage keys still use the old words, on purpose: changing the
+  scheme breaks the Supabase redirect URL until the dashboard is updated, and changing the storage
+  keys would orphan saved data. Decide on the bundle ID before the first store submission, because
+  it cannot be changed afterwards. Store availability of "Rah-e-Tazkiyah" has not been checked.
 - **PWA or store apps first.** If the PWA is the main way people use the app, the weaker web
   storage privacy should be improved first.
 - **Where to host the web app.**

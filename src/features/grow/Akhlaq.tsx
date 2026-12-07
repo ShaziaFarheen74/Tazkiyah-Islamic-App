@@ -34,9 +34,9 @@ export function Akhlaq() {
 
   return (
     <View>
-      <Overline>Character</Overline>
+      <Overline>Akhlāq (good character)</Overline>
       <T v="title" style={{ marginTop: 4 }}>Qualities to grow into</T>
-      <T style={{ marginTop: 8 }}>Fourteen qualities from the Qur’an and Sunnah — each with its meaning, sources, a practical example and small ways to practise it. Nothing here measures your faith; only Allah knows the heart.</T>
+      <T style={{ marginTop: 8 }}>Fourteen qualities from the Qur’an and Sunnah (the Prophet’s ﷺ practice) — each with its meaning, sources, a practical example and small ways to practise it. Nothing here measures your faith; only Allah knows the heart.</T>
       <Gap h={20} />
 
       <View style={{ borderWidth: 1.2, borderColor: c.forest, borderRadius: radius.card, padding: 18, backgroundColor: c.surface }}>
@@ -91,7 +91,7 @@ export function Akhlaq() {
       </Grid>
       <Gap h={18} />
       <Card tone="quiet" pad={14} r={radius.tile}>
-        <Notice icon="verified">Every Qur’an and ḥadīth reference carries its full citation and is reviewed by qualified scholars before publishing. Qur’an translations: Sahih International.</Notice>
+        <Notice icon="verified">Every Qur’an and ḥadīth (saying of the Prophet ﷺ) reference carries its full citation and is reviewed by qualified scholars before publishing. Qur’an translations: Sahih International.</Notice>
       </Card>
     </View>
   );

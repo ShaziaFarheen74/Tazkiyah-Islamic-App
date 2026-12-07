@@ -61,7 +61,7 @@ export function Quran() {
 
   const startMemo = () => {
     const total = parseInt(memoDraft.total, 10);
-    if (!memoDraft.surah.trim() || !total || total < 1) { toast('Add the sūrah and how many āyāt it has'); return; }
+    if (!memoDraft.surah.trim() || !total || total < 1) { toast('Add the sūrah (chapter) and how many āyāt (verses) it has'); return; }
     edit(['quran', 'memo'], () => ({ surah: memoDraft.surah.trim(), total, done: 0 }));
     setMemoDraft({ surah: '', total: '' });
   };
@@ -70,7 +70,7 @@ export function Quran() {
   return (
     <View>
       <T v="title">Qur’an</T>
-      <T style={{ marginTop: 6 }}>Read a little, understand a little more, and carry one verse into your day.</T>
+      <T style={{ marginTop: 6 }}>Read a little, understand a little more, and carry one verse into your day. Count in pages, āyāt (verses) or minutes.</T>
       <Gap h={18} />
 
       <Card tone="hero" r={24}>
@@ -148,9 +148,9 @@ export function Quran() {
           <>
             <T v="section" style={{ fontSize: 19 }}>Memorisation</T>
             <T v="caption" color={c.ink3} style={{ marginBottom: 12 }}>Memorising something? Keep a quiet note of where you are.</T>
-            <Field serif={false} value={memoDraft.surah} onChangeText={v => setMemoDraft(m => ({ ...m, surah: v }))} placeholder="Sūrah — e.g. Sūrat al-Mulk" accessibilityLabel="Sūrah I am memorising" />
+            <Field serif={false} value={memoDraft.surah} onChangeText={v => setMemoDraft(m => ({ ...m, surah: v }))} placeholder="Sūrah (chapter) — e.g. Sūrat al-Mulk" accessibilityLabel="Sūrah I am memorising" />
             <Row gap={8} style={{ marginTop: 8 }}>
-              <Field serif={false} value={memoDraft.total} onChangeText={v => setMemoDraft(m => ({ ...m, total: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder="Number of āyāt" accessibilityLabel="Number of āyāt in the sūrah" style={{ flex: 1 }} />
+              <Field serif={false} value={memoDraft.total} onChangeText={v => setMemoDraft(m => ({ ...m, total: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder="Number of āyāt (verses)" accessibilityLabel="Number of āyāt in the sūrah" style={{ flex: 1 }} />
               <Button small variant="secondary" label="Begin" onPress={startMemo} style={{ minHeight: 46 }} />
             </Row>
           </>

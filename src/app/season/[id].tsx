@@ -15,7 +15,7 @@ const RAMADAN_FIELDS: [string, string, string][] = [
   ['fast', 'Fasting intention', 'What do I hope this fast does for me?'],
   ['quran', 'Qur’an reflection', 'A verse from today and what it asked of me'],
   ['charity', 'Charity intention', 'Who will I give to, and how?'],
-  ['night', 'Night worship intention', 'Tarāwīḥ, tahajjud, duʿāʾ before suḥūr…'],
+  ['night', 'Night worship intention', 'Tarāwīḥ, tahajjud (late-night prayer), duʿāʾ before suḥūr (sehri)…'],
   ['gratitude', 'Gratitude & character', 'What went well today? Where did I fall short?'],
 ];
 

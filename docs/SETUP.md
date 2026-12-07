@@ -1,6 +1,6 @@
 # Setup guide
 
-Tazkiyah runs fully offline with no backend. Add Supabase when you want sign-in, the encrypted
+Rah-e-Tazkiyah runs fully offline with no backend. Add Supabase when you want sign-in, the encrypted
 backup, account deletion and the Reflection assistant.
 
 ## 1. Run the app
@@ -55,7 +55,7 @@ npx supabase functions deploy reflection-assistant     # see docs/AI_INTEGRATION
 | Phone (AsyncStorage) | Everything the person writes or logs | AES-256-GCM; key in the iOS Keychain / Android Keystore (`src/lib/vault.ts`) |
 | Supabase `backups` | One blob per account, only if backup is on | End-to-end encrypted with a key derived from the 12-word recovery phrase; row-level security; the server cannot read it |
 | Supabase `ai_usage` | A per-day request count | Server role only; no content |
-| Groq (only if the assistant is used) | The entries the person ticks, for one summary | Sent by the Edge Function; never stored or logged by Tazkiyah; enable Zero Data Retention at Groq |
+| Groq (only if the assistant is used) | The entries the person ticks, for one summary | Sent by the Edge Function; never stored or logged by Rah-e-Tazkiyah; enable Zero Data Retention at Groq |
 
 The recovery phrase is shown once at sign-up and is viewable later in *Profile → Encrypted backup*
 on a device that already has it. **If someone loses both their phone and their phrase, the backup
@@ -85,7 +85,7 @@ Upload the `dist/` folder to any static host. The host must:
 | `public/index.html` | Page template: manifest link, theme colour, iOS home-screen tags |
 | `public/icons/` | App icons (192, 512, maskable 512, Apple touch icon) and their `icon.svg` source |
 | `scripts/sw.template.js` + `scripts/build-pwa.mjs` | The service worker and the step that lists every exported file in it |
-| `src/lib/pwa.ts` | Registers the worker (production builds only) and powers *Profile → Install Tazkiyah* |
+| `src/lib/pwa.ts` | Registers the worker (production builds only) and powers *Profile → Install Rah-e-Tazkiyah* |
 
 How it behaves:
 
@@ -95,7 +95,7 @@ How it behaves:
 - **Updates** — a new deploy is downloaded in the background and takes over the next time the app is
   fully closed and reopened. A single reload keeps the old version.
 - **Installing** — Android and desktop Chrome/Edge show their own install dialog; on iPhone and iPad it
-  is Safari → Share → *Add to Home Screen*. *Profile → Install Tazkiyah* shows whichever applies.
+  is Safari → Share → *Add to Home Screen*. *Profile → Install Rah-e-Tazkiyah* shows whichever applies.
 - **Not available in the web app** — reminders, prayer-time notifications and the Face ID / fingerprint
   lock. Those need the iOS or Android app.
 - **Storage** — as noted above, on the web the device key sits in `localStorage` beside the data, so

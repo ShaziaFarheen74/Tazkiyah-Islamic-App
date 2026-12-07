@@ -3,7 +3,7 @@
  *
  * - The service worker (dist/sw.js, built by scripts/build-pwa.mjs) keeps the app shell offline.
  *   It is registered in production builds only, so it can never get in the way of development.
- * - `useInstall` powers the "Install Tazkiyah" row in Profile.
+ * - `useInstall` powers the "Install Rah-e-Tazkiyah" row in Profile.
  */
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';

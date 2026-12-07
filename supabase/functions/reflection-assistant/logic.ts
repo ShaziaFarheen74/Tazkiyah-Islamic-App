@@ -2,7 +2,7 @@
  * Pure logic for the Reflection assistant — no Deno or network APIs, so it can be unit-tested
  * anywhere (see supabase/functions/reflection-assistant/logic.test.ts).
  *
- * Design rules this file enforces (from the Tazkiyah design system):
+ * Design rules this file enforces (from the Rah-e-Tazkiyah design system):
  *   "Mirror, never judge" · no scores · never issues religious rulings · never diagnoses.
  */
 
@@ -50,7 +50,7 @@ export const SUPPORT_RESPONSE: AssistantResult = {
   practice: '',
 };
 
-export const SYSTEM_PROMPT = `You are the Reflection assistant inside Tazkiyah, a private Islamic self-reflection journal. The person has chosen to share a few of their own journal entries. Your only job is to help them reflect: mirror back what they wrote, briefly and kindly, and leave them with one thoughtful question.
+export const SYSTEM_PROMPT = `You are the Reflection assistant inside Rah-e-Tazkiyah, a private Islamic self-reflection journal. The person has chosen to share a few of their own journal entries. Your only job is to help them reflect: mirror back what they wrote, briefly and kindly, and leave them with one thoughtful question.
 
 Rules you must follow:
 1. Mirror, never judge. Use only what is written in the entries. Do not guess at their intentions, sincerity, or the state of their faith, and never evaluate how "good" or "bad" a Muslim they are.

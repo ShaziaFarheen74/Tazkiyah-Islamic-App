@@ -17,7 +17,7 @@ import { EMPTY_OBJ, lastSevenDays } from './shared';
 
 const STATUS_LABEL: Record<SalahStatus, string> = { '': 'Not logged yet', prayed: 'Prayed', later: 'Made up later', excused: 'Excused' };
 const OPTIONS: { id: Exclude<SalahStatus, ''>; label: string }[] = [{ id: 'prayed', label: 'Prayed' }, { id: 'later', label: 'Made up later' }, { id: 'excused', label: 'Excused' }];
-const SUNNAH: [string, string][] = [['fajr2', '2 before Fajr'], ['dhuhr4', 'Sunnah of Dhuhr'], ['duha', 'Ḍuḥā'], ['witr', 'Witr']];
+const SUNNAH: [string, string][] = [['fajr2', '2 before Fajr'], ['dhuhr4', 'Sunnah of Dhuhr'], ['duha', 'Ḍuḥā (mid-morning)'], ['witr', 'Witr (after ʿIshāʾ)']];
 
 export function Salah() {
   const { c } = useTheme();
@@ -50,7 +50,7 @@ export function Salah() {
     if (!on) { setSettings({ prayerRemind: false }); return; }
     if (!settings.location) { toast('Set your location first, so reminders follow the prayer times'); return; }
     const granted = await ensureNotificationPermission();
-    if (!granted) { toast('Notifications are off for Tazkiyah in your phone’s settings'); return; }
+    if (!granted) { toast('Notifications are off for Rah-e-Tazkiyah in your phone’s settings'); return; }
     setSettings({ prayerRemind: true });
   };
 
@@ -75,8 +75,8 @@ export function Salah() {
 
   return (
     <View>
-      <T v="title">Salah</T>
-      <T style={{ marginTop: 6 }}>A quiet record for you — not a score. Log what helps you notice, skip what doesn’t.</T>
+      <T v="title">Salah (namaz)</T>
+      <T style={{ marginTop: 6 }}>A quiet record of your five daily prayers — for you, not a score. Log what helps you notice, skip what doesn’t.</T>
       <Gap h={18} />
 
       <Card pad={0}>
@@ -114,7 +114,7 @@ export function Salah() {
           );
         })}
         <View style={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 18, borderTopWidth: 1, borderTopColor: c.line }}>
-          <Overline color={c.ink3}>Sunnah & voluntary intentions</Overline>
+          <Overline color={c.ink3}>Sunnah (the Prophet’s ﷺ way) & voluntary intentions</Overline>
           <Row gap={8} wrap style={{ marginTop: 10 }}>
             {SUNNAH.map(([id, label]) => (
               <Chip key={id} small label={label} icon={sunnah[id] ? 'check' : 'add'} selected={!!sunnah[id]} onPress={() => edit(['sunnah', today, id], (v: boolean) => !v)} />
@@ -161,8 +161,8 @@ export function Salah() {
 
       <Gap />
       <Card>
-        <T v="section" style={{ fontSize: 19 }}>Qaḍāʾ notes</T>
-        <T v="caption" color={c.ink3}>Prayers you intend to make up. Private and optional.</T>
+        <T v="section" style={{ fontSize: 19 }}>Qaḍāʾ (make-up prayers)</T>
+        <T v="caption" color={c.ink3}>Notes on missed prayers you intend to make up. Private and optional.</T>
         <View style={{ marginTop: 8 }}>
           {qada.map((q, i) => (
             <Row key={`${q}-${i}`} gap={10} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.line }}>

@@ -16,7 +16,7 @@ export function Journeys() {
   return (
     <View>
       <T v="title">Growth journeys</T>
-      <T style={{ marginTop: 8, marginBottom: 18 }}>Tazkiyah, one small step at a time. A journey is a structure for practice — not an obligation, and not a promise of any spiritual outcome.</T>
+      <T style={{ marginTop: 8, marginBottom: 18 }}>Tazkiyah (purifying and growing the soul), one small step at a time. A journey is a structure for practice — not an obligation, and not a promise of any spiritual outcome.</T>
       <View style={{ gap: 10 }}>
         {JOURNEYS.map(j => {
           const cur = journeys.current === j.id;

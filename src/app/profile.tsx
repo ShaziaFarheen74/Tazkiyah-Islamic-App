@@ -82,7 +82,7 @@ export default function Profile() {
   // Where the browser offers its own install dialog, use it; otherwise show the steps.
   const onInstall = async () => {
     if (install !== 'prompt') { setSheet('install'); return; }
-    if (await promptInstall()) toast('Tazkiyah is installed');
+    if (await promptInstall()) toast('Rah-e-Tazkiyah is installed');
   };
   const flow = useAccountFlow({ onDone: () => { refreshBackup(); setAccountView('main'); } });
 
@@ -104,7 +104,7 @@ export default function Profile() {
     if (!v) { setSettings({ [key]: false }); return; }
     if (key === 'prayerRemind' && !s.location) { toast('Set your location first, so prayer times can be calculated'); setSheet('location'); return; }
     if (Platform.OS === 'web') { toast('Reminders arrive in the phone app'); return; }
-    if (!(await ensureNotificationPermission())) { toast('Allow notifications for Tazkiyah in your phone’s settings'); return; }
+    if (!(await ensureNotificationPermission())) { toast('Allow notifications for Rah-e-Tazkiyah in your phone’s settings'); return; }
     setSettings({ [key]: true });
   };
   const locate = async () => {
@@ -172,7 +172,7 @@ export default function Profile() {
       <Group>
         <ListRow icon="notifications" title="Evening reminder" sub="One gentle nudge, never more" right={<Toggle value={s.remind} a11y="Evening reminder" onChange={v => setReminder('remind', v)} />} />
         <ListRow icon="schedule" title="Reminder time" sub={`${fmtMinutes(s.reminderMinutes)} · ${presetLabel(s.reminderPreset).toLowerCase()}`} onPress={() => setSheet('reminder')} />
-        <ListRow icon="event_repeat" title="Weekly reflection" sub="Saturdays, after ʿIshāʾ" right={<Toggle value={s.weeklyRemind} a11y="Weekly reflection reminder" onChange={v => setReminder('weeklyRemind', v)} />} />
+        <ListRow icon="event_repeat" title="Weekly reflection" sub="Saturdays, after ʿIshāʾ (night prayer)" right={<Toggle value={s.weeklyRemind} a11y="Weekly reflection reminder" onChange={v => setReminder('weeklyRemind', v)} />} />
         <ListRow icon="alarm" title="Gentle prayer reminders" sub={s.location ? 'A quiet nudge at the start of each time' : 'Needs your location for prayer times'} right={<Toggle value={s.prayerRemind && !!s.location} a11y="Gentle prayer reminders" onChange={v => setReminder('prayerRemind', v)} />} last />
       </Group>
 
@@ -198,12 +198,12 @@ export default function Profile() {
       <SectionLabel>How your data is treated</SectionLabel>
       <Card pad={16}>
         <Row gap={10}><Icon name="lock" size={18} color={c.forest} filled /><T v="label">Sensitive reflections</T></Row>
-        <T v="caption" style={{ marginTop: 6 }}>Muhasaba answers, journal, Between Me & Allah, duʿāʾs, Rights notes. Kept on this device and hidden from notifications; backups are end-to-end encrypted. Nothing leaves your phone unless you back up, or choose entries to share with the optional assistant.</T>
+        <T v="caption" style={{ marginTop: 6 }}>Muhasaba (self-reflection) answers, journal, Between Me & Allah, duʿāʾs (personal prayers), Rights notes. Kept on this device and hidden from notifications; backups are end-to-end encrypted. Nothing leaves your phone unless you back up, or choose entries to share with the optional assistant.</T>
       </Card>
       <Gap h={10} />
       <Card pad={16}>
         <Row gap={10}><Icon name="checklist" size={18} color={c.forest} /><T v="label">Habit records</T></Row>
-        <T v="caption" style={{ marginTop: 6 }}>Salah, Qur’an pages, adhkār ticks, good deeds. Private and encrypted at rest, never shared or compared with anyone.</T>
+        <T v="caption" style={{ marginTop: 6 }}>Salah (namaz), Qur’an pages, adhkār (remembrance) ticks, good deeds. Private and encrypted at rest, never shared or compared with anyone.</T>
       </Card>
       <Gap h={10} />
       <Group>
@@ -220,7 +220,7 @@ export default function Profile() {
         <>
           <SectionLabel>Install</SectionLabel>
           <Group>
-            <ListRow icon="install_mobile" title="Install Tazkiyah" sub="Add it to your home screen · opens without a connection" onPress={onInstall} last />
+            <ListRow icon="install_mobile" title="Install Rah-e-Tazkiyah" sub="Add it to your home screen · opens without a connection" onPress={onInstall} last />
           </Group>
         </>
       ) : null}
@@ -234,13 +234,13 @@ export default function Profile() {
 
       <Gap h={28} />
       <T v="writing" italic center color={c.ink2}>Reflect sincerely. Remember Allah. Fulfil your responsibilities. Keep growing.</T>
-      <T v="caption" center color={c.ink3} style={{ marginTop: 12 }}>Tazkiyah · No public profiles · No ads · No comparison</T>
-      <T v="caption" center color={c.ink3} style={{ marginTop: 4, fontFamily: fonts.serifItalic, fontSize: 13 }}>Developed with care by Shazia Farheen · Remember me in your duʿāʾ</T>
+      <T v="caption" center color={c.ink3} style={{ marginTop: 12 }}>Rah-e-Tazkiyah · No public profiles · No ads · No comparison</T>
+      <T v="caption" center color={c.ink3} style={{ marginTop: 4, fontFamily: fonts.serifItalic, fontSize: 13 }}>Developed with care by Shazia Farheen · Remember me in your duʿāʾ (prayers)</T>
       <Button label="Replay onboarding" variant="text" small style={{ alignSelf: 'center', marginTop: 6 }} onPress={() => { setSettings({ onboarded: false }); router.replace('/onboarding'); }} />
 
       {/* ------------------------------- Sheets ------------------------------- */}
       <Sheet visible={sheet === 'install'} onClose={close}>
-        <T v="section">Install Tazkiyah</T>
+        <T v="section">Install Rah-e-Tazkiyah</T>
         <T style={{ marginTop: 6 }}>It opens from your home screen like any other app, and works without a connection.</T>
         <Gap h={14} />
         {install === 'ios' ? (
@@ -298,7 +298,7 @@ export default function Profile() {
       <Sheet visible={sheet === 'calc'} onClose={close}>
         <T v="section">Prayer time calculation</T>
         <T style={{ marginTop: 6, marginBottom: 12 }}>Choose the method your local masjid follows. If you’re unsure, ask them — times can differ by a few minutes.</T>
-        <T v="overline" color={c.ink3} style={{ marginBottom: 8 }}>ʿAṣr time</T>
+        <T v="overline" color={c.ink3} style={{ marginBottom: 8 }}>ʿAṣr (afternoon prayer) time</T>
         <Row gap={8} wrap>
           <Chip label="Shāfiʿī · Mālikī · Ḥanbalī" selected={s.madhab === 'shafi'} onPress={() => setSettings({ madhab: 'shafi' })} />
           <Chip label="Ḥanafī" selected={s.madhab === 'hanafi'} onPress={() => setSettings({ madhab: 'hanafi' })} />

@@ -63,7 +63,7 @@ export function DhikrGoals() {
   return (
     <View>
       <T v="section">My dhikr goals</T>
-      <T style={{ marginTop: 4 }}>For remembrance you gather over weeks or months. Your count is kept until you finish. There is no deadline and no daily amount.</T>
+      <T style={{ marginTop: 4 }}>For dhikr (remembrance of Allah) you gather over weeks or months. Your count is kept until you finish. There is no deadline and no daily amount.</T>
       <Gap h={14} />
 
       {active.length ? (

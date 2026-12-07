@@ -38,7 +38,7 @@ export function DhikrGoalSheet({ visible, goal, onClose, onSave }: { visible: bo
       <T style={{ marginTop: 6 }}>{goal ? 'Your count stays exactly as it is.' : 'Something you would like to recite many times, over as long as it takes.'}</T>
       <Gap h={14} />
       <T v="label" style={{ marginBottom: 8 }}>Name</T>
-      <Field serif={false} value={title} onChangeText={setTitle} maxLength={MAX_TITLE} placeholder="e.g. Istighfār" accessibilityLabel="Name of the dhikr" returnKeyType="done" autoFocus={!goal} />
+      <Field serif={false} value={title} onChangeText={setTitle} maxLength={MAX_TITLE} placeholder="e.g. Istighfār (seeking forgiveness)" accessibilityLabel="Name of the dhikr" returnKeyType="done" autoFocus={!goal} />
       <Gap h={14} />
       <T v="label" style={{ marginBottom: 8 }}>Arabic text <T v="caption" color={c.ink3}>· optional</T></T>
       <Field serif={false} value={arabic} onChangeText={setArabic} maxLength={MAX_ARABIC} multiline minHeight={56} placeholder="Type or paste the words, if you’d like to see them as you count" accessibilityLabel="Arabic text, optional"

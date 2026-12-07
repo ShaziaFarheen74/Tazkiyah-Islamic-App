@@ -34,7 +34,7 @@ export async function syncNotifications(s: Settings): Promise<void> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('reminders', { name: 'Gentle reminders', importance: Notifications.AndroidImportance.DEFAULT, sound: null });
   }
-  const title = 'Tazkiyah';
+  const title = 'Rah-e-Tazkiyah';
   const quiet = (detail: string) => (s.hidePreview ? 'Time to reflect' : detail);
   const today = todayKey();
 
@@ -63,7 +63,7 @@ export async function syncNotifications(s: Settings): Promise<void> {
   }
   if (s.zikrRemind) {
     // Morning and evening adhkār — two fixed, quiet nudges.
-    for (const [hour, minute, body] of [[6, 30, 'Morning adhkār, when you have a moment.'], [17, 0, 'Evening adhkār, when you have a moment.']] as const) {
+    for (const [hour, minute, body] of [[6, 30, 'Morning adhkār (remembrance of Allah), when you have a moment.'], [17, 0, 'Evening adhkār (remembrance of Allah), when you have a moment.']] as const) {
       await Notifications.scheduleNotificationAsync({ content: { title, body: quiet(body) }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: 'reminders' } });
     }
   }

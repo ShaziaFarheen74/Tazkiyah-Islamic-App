@@ -77,7 +77,7 @@ export function buildTimeline(d: Source): TLItem[] {
   const firstM = d.entries.filter(e => e.type === 'muhasaba').reduce<Entry | null>((a, e) => (!a || e.date < a.date ? e : a), null);
   if (firstM) {
     const words = excerpt(firstM);
-    items.push({ key: 'ms-first', date: firstM.date, sort: `${firstM.date}T00:01`, type: 'growth', icon: 'flag', kind: 'Milestone', title: 'Your first muhasaba', body: words ? `“${words}”` : '' });
+    items.push({ key: 'ms-first', date: firstM.date, sort: `${firstM.date}T00:01`, type: 'growth', icon: 'flag', kind: 'Milestone', title: 'Your first muhasaba (self-reflection)', body: words ? `“${words}”` : '' });
     const month = addDays(firstM.date, 30);
     if (month <= today) {
       const f = fromKey(firstM.date);

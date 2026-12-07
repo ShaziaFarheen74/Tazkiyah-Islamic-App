@@ -27,10 +27,10 @@ export function Ilm() {
 
   return (
     <View>
-      <T v="title">ʿIlm library</T>
+      <T v="title">ʿIlm (knowledge) library</T>
       <T style={{ marginTop: 8, marginBottom: 14 }}>Short, sourced lessons with a reflection to carry with you.</T>
       <Card tone="outline" pad={12} r={radius.input} style={{ marginBottom: 14 }}>
-        <Notice icon="fact_check">Every reference is real and traceable. Scholarly review is noted on each lesson. Tazkiyah never generates rulings.</Notice>
+        <Notice icon="fact_check">Every reference is real and traceable. Scholarly review is noted on each lesson. Rah-e-Tazkiyah never generates rulings.</Notice>
       </Card>
       <SearchField value={query} onChangeText={setQuery} placeholder="Search lessons, sources, names" />
       <Gap h={12} />

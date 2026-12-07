@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Tazkiyah",
+    "name": "Rah-e-Tazkiyah",
     "slug": "tazkiyah",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,7 +11,7 @@
       "bundleIdentifier": "com.uniqbotz.tazkiyah",
       "usesAppleSignIn": true,
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Tazkiyah uses Face ID so only you can open your reflections."
+        "NSFaceIDUsageDescription": "Rah-e-Tazkiyah uses Face ID so only you can open your reflections."
       }
     },
     "android": {
@@ -49,7 +49,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Tazkiyah uses Face ID so only you can open your reflections."
+          "faceIDPermission": "Rah-e-Tazkiyah uses Face ID so only you can open your reflections."
         }
       ],
       [
@@ -61,7 +61,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Tazkiyah uses your approximate location only to calculate prayer times on this device."
+          "locationWhenInUsePermission": "Rah-e-Tazkiyah uses your approximate location only to calculate prayer times on this device."
         }
       ],
       "expo-apple-authentication"

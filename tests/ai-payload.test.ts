@@ -12,7 +12,7 @@ const entries: Entry[] = [
   mk('e4', '2026-12-01', { type: 'note', body: 'Called Khala Rukhsana like I said I would and we talked for an hour.' }),
   mk('e5', '2026-11-30', { qa: [{ qid: 's3', q: 'Did I waste my time?', chip: 'A lot', text: 'Two hours of scrolling after Isha that I will not get back at all.' }] }),
 ];
-// Everything else a person keeps in Tazkiyah. None of it may ever appear in a request.
+// Everything else a person keeps in Rah-e-Tazkiyah. None of it may ever appear in a request.
 const data: Record<string, unknown> = {
   entries,
   heart: { heart: [{ text: 'Worried about the test results and rehearsing bad news in my head.', date: '2026-12-03' }], struggle: [{ text: 'I keep delaying Fajr and I am ashamed of it.', date: '2026-12-01' }] },

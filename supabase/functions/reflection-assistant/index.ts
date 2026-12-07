@@ -1,7 +1,7 @@
 /**
  * Reflection assistant — Supabase Edge Function.
  *
- *   Tazkiyah app ──(Supabase JWT)──▶ this function ──(GROQ_API_KEY)──▶ Groq API (open-weight model)
+ *   Rah-e-Tazkiyah app ──(Supabase JWT)──▶ this function ──(GROQ_API_KEY)──▶ Groq API (open-weight model)
  *
  * The app never talks to Groq and never sees the key. Configure with Supabase secrets:
  *   GROQ_API_KEY         required — created in the Groq console, set with `supabase secrets set`

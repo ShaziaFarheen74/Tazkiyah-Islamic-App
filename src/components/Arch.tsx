@@ -3,7 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 import { View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** The mihrab arch — Tazkiyah's only Islamic motif. A thin gold outline, at most once per screen. */
+/** The mihrab arch — Rah-e-Tazkiyah's only Islamic motif. A thin gold outline, at most once per screen. */
 export function Arch({ width = 52, height = 68, double = false, color, children }: { width?: number; height?: number; double?: boolean; color?: string; children?: React.ReactNode }) {
   const { c } = useTheme();
   const stroke = color ?? c.gold;

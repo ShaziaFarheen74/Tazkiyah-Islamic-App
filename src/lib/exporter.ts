@@ -18,7 +18,7 @@ function entryText(e: Entry): string {
 
 export function journalAsText(): string {
   const d = snapshot();
-  const out = ['TAZKIYAH — MY JOURNAL', `Exported ${new Date().toDateString()}`, '', '========================================', ''];
+  const out = ['RAH-E-TAZKIYAH — MY JOURNAL', `Exported ${new Date().toDateString()}`, '', '========================================', ''];
   for (const e of d.entries) out.push(entryText(e), '----------------------------------------', '');
   const heart = Object.entries(d.heart).filter(([, v]) => v.length);
   if (heart.length) { out.push('BETWEEN ME & ALLAH', ''); for (const [, notes] of heart) for (const n of notes) out.push(`${n.date}: ${n.text}`, ''); }
@@ -37,20 +37,20 @@ export function journalAsHtml(): string {
       ${e.qa.filter(q => q.chip || q.text).map(q => `<div class="q">${esc(q.q)}</div>${q.chip ? `<span class="chip">${esc(q.chip)}</span>` : ''}${q.text ? `<p class="w">${esc(q.text)}</p>` : ''}`).join('')}
       ${e.intention ? `<div class="int"><div class="over">Intention for the next day</div><p class="w">${esc(e.intention)}</p></div>` : ''}
     </article>`).join('');
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Tazkiyah — My journal</title><style>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Rah-e-Tazkiyah — My journal</title><style>
     @page{margin:22mm 18mm} body{font-family:Georgia,'Times New Roman',serif;color:#252923;line-height:1.55}
     h1{font-weight:400;font-size:34px;margin:0} h2{font-weight:400;font-size:22px;margin:2px 0 0}
     .sub{font-style:italic;color:#565B51;margin-bottom:12px} .over{font:600 10px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#86683A}
     article{padding:22px 0;border-bottom:1px solid #E9E2D4;page-break-inside:avoid} .q{font-size:17px;margin-top:14px}
     .chip{display:inline-block;font:500 11px Helvetica,Arial,sans-serif;background:#E4EBE0;color:#173D32;border-radius:99px;padding:2px 9px;margin:4px 0}
     .w{margin:4px 0 0;font-size:15px} .int{background:#F2EEE4;border-radius:10px;padding:12px 14px;margin-top:16px} footer{margin-top:28px;font:11px Helvetica,Arial,sans-serif;color:#6A6F64}
-  </style></head><body><div class="over">My journal</div><h1>Tazkiyah</h1><p class="sub">Exported ${esc(new Date().toDateString())} · ${d.entries.length} entries</p>${entries}<footer>Private — written by you, for you.</footer></body></html>`;
+  </style></head><body><div class="over">My journal</div><h1>Rah-e-Tazkiyah</h1><p class="sub">Exported ${esc(new Date().toDateString())} · ${d.entries.length} entries</p>${entries}<footer>Private — written by you, for you.</footer></body></html>`;
 }
 
 export async function exportText(): Promise<void> {
   const text = journalAsText();
-  if (Platform.OS === 'web') { downloadWeb(text, 'tazkiyah-journal.txt', 'text/plain'); return; }
-  const file = new File(Paths.cache, 'tazkiyah-journal.txt');
+  if (Platform.OS === 'web') { downloadWeb(text, 'rah-e-tazkiyah-journal.txt', 'text/plain'); return; }
+  const file = new File(Paths.cache, 'rah-e-tazkiyah-journal.txt');
   if (file.exists) file.delete();
   file.create(); file.write(text);
   await Sharing.shareAsync(file.uri, { mimeType: 'text/plain', dialogTitle: 'Export your journal' });

@@ -12,14 +12,14 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 const DOES = ['Summarise entries you select; notice recurring themes; suggest one small practice'];
 const NEVER = [
-  'Never assesses īmān, sincerity or your relationship with Allah',
+  'Never assesses īmān (faith), sincerity or your relationship with Allah',
   'Never diagnoses mental health or issues religious rulings',
-  'Never reads Between Me & Allah, your duʿāʾs or your Rights notes',
-  'Tazkiyah never stores, logs or analyses what you share with it',
+  'Never reads Between Me & Allah, your duʿāʾs (personal prayers) or your Rights notes',
+  'Rah-e-Tazkiyah never stores, logs or analyses what you share with it',
 ];
 const HOW = [
   { icon: 'checklist', title: 'You choose every entry', body: 'Each time, you tick the journal entries it may read. Only those leave your device, and only for that one summary.' },
-  { icon: 'cloud_lock', title: 'Where your words go', body: `The entries you tick travel through Tazkiyah’s server to ${ASSISTANT_PROVIDER}, a company that runs open-weight AI models, and the summary comes straight back. Tazkiyah keeps no copy and logs none of it. ${ASSISTANT_PROVIDER} processes the text to write the summary and handles it under its own data policy.` },
+  { icon: 'cloud_lock', title: 'Where your words go', body: `The entries you tick travel through Rah-e-Tazkiyah’s server to ${ASSISTANT_PROVIDER}, a company that runs open-weight AI models, and the summary comes straight back. Rah-e-Tazkiyah keeps no copy and logs none of it. ${ASSISTANT_PROVIDER} processes the text to write the summary and handles it under its own data policy.` },
   { icon: 'auto_stories', title: 'It reflects back, it doesn’t advise', body: 'It can only mirror what you wrote — a recurring theme, a gentle question, one small practice. For rulings or personal guidance, please ask a scholar you trust.' },
   { icon: 'favorite', title: 'If things feel heavy', body: 'The assistant is not a counsellor. If you are struggling, please reach out to someone you trust or a qualified professional.' },
 ];
@@ -60,7 +60,7 @@ export default function Assistant() {
           <Toggle value={on} a11y="Reflection assistant" onChange={change} />
         </Row>
       </Card>
-      {!backendConfigured ? <><Gap h={10} /><Notice icon="cloud" tone="card">The assistant isn’t connected in this build, so it can’t be turned on yet. Everything else in Tazkiyah works without it.</Notice></> : null}
+      {!backendConfigured ? <><Gap h={10} /><Notice icon="cloud" tone="card">The assistant isn’t connected in this build, so it can’t be turned on yet. Everything else in Rah-e-Tazkiyah works without it.</Notice></> : null}
 
       <View style={{ marginTop: 22, gap: 12 }}>
         {DOES.map(t => <Row key={t} gap={12} align="flex-start"><Icon name="check" size={18} color={c.forest} /><T color={c.ink} style={{ flex: 1 }}>{t}</T></Row>)}

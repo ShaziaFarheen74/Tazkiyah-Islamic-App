@@ -48,7 +48,7 @@ export function Deeds() {
   return (
     <View>
       <T v="title">Sunnah & good deeds</T>
-      <T style={{ marginTop: 8, marginBottom: 16 }}>Small acts, recorded only for you. Not points — just remembrance.</T>
+      <T style={{ marginTop: 8, marginBottom: 16 }}>Small acts from the Sunnah (the Prophet’s ﷺ practice), recorded only for you. Not points — just remembrance.</T>
 
       <Card tone="hero" pad={22} r={radius.hero}>
         <Overline color={c.gold}>Today’s suggestion</Overline>

@@ -1,5 +1,5 @@
 /*
- * Tazkiyah service worker — makes the web app work offline once it has been opened.
+ * Rah-e-Tazkiyah service worker — makes the web app work offline once it has been opened.
  *
  * This file is a template: scripts/build-pwa.mjs fills in the two placeholders below and writes
  * the result to dist/sw.js after every web export.

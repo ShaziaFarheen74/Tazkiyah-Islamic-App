@@ -130,7 +130,7 @@ export function Weekly() {
 
       <AssistantCard weekStart={ws} />
       <Gap h={16} />
-      <Notice>Tazkiyah only reflects back what you have written. It never judges your faith.</Notice>
+      <Notice>Rah-e-Tazkiyah only reflects back what you have written. It never judges your faith.</Notice>
       <Gap h={16} />
       <Button label="Save weekly reflection" full onPress={save} />
     </FadeUp>

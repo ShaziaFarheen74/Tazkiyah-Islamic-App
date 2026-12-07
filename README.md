@@ -1,13 +1,15 @@
-# Tazkiyah
+# Rah-e-Tazkiyah
 
 A private Islamic self-reflection companion: a few quiet minutes each evening to look honestly at
 the day, with worship, character and learning kept alongside. Built from the Muhasaba prototype
 and design system with Expo (iOS, Android and web from one codebase).
 
-**Tazkiyah (تزكية)** — *Purification of the soul · Growth of character.* “Become better, from within.”
-Tazkiyah is an Arabic term referring to the purification and development of the soul. Its daily
+**Rah-e-Tazkiyah** — *The path of purifying the soul · Growth of character.* “Become better, from within.”
+The name means “the path of tazkiyah”: *rah* is the Urdu word for a path, and *tazkiyah* (تزكية) is the
+Arabic word for purifying and growing the soul. Its daily
 practice is **Muhasaba (مُحاسَبة)**: taking account of yourself each evening, honestly and gently,
-so you can begin again tomorrow. The app explains both words on its welcome screens.
+so you can begin again tomorrow. The app explains both words on its welcome screens, and gives a
+short plain-English meaning in brackets wherever an Arabic or Urdu term is introduced.
 
 **Mirror, never judge. Mercy over metrics. Private by default. Sources you can trust.**
 No scores, no streaks, no feeds, no ads, no analytics.

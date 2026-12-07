@@ -84,7 +84,7 @@ export const AREAS: Area[] = [
  },
  {
   "id": "zikr",
-  "label": "Dhikr",
+  "label": "Dhikr (remembrance)",
   "icon": "light_mode",
   "v": "shukr",
   "sug": "Say the morning adhkār before checking my phone",
@@ -139,7 +139,7 @@ export const Q14: Question[] = [
  {
   "id": "a4",
   "dim": "allah",
-  "q": "Did I make time for sincere duʿāʾ?",
+  "q": "Did I make time for sincere duʿāʾ (personal prayer)?",
   "help": "What did you ask for? What do you wish you had asked for?",
   "chips": [
    "Yes",
@@ -184,7 +184,7 @@ export const Q14: Question[] = [
   "id": "s4",
   "dim": "self",
   "q": "Did I recognise my mistakes?",
-  "help": "Noticing is the beginning of tawbah.",
+  "help": "Noticing is the beginning of tawbah (returning to Allah).",
   "chips": [
    "Yes",
    "I think so",
@@ -295,12 +295,12 @@ export const REM: Reminder[] = [
  {
   "text": "“Every son of Adam errs, and the best of those who err are those who repent.”",
   "who": "The Prophet Muḥammad ﷺ",
-  "src": "Jāmiʿ al-Tirmidhī 2499 · graded ḥasan"
+  "src": "Jāmiʿ al-Tirmidhī 2499 · graded ḥasan (good)"
  },
  {
   "text": "“The best of you are those who are best to their families.”",
   "who": "The Prophet Muḥammad ﷺ",
-  "src": "Jāmiʿ al-Tirmidhī 3895 · graded ṣaḥīḥ"
+  "src": "Jāmiʿ al-Tirmidhī 3895 · graded ṣaḥīḥ (authentic)"
  }
 ];
 
@@ -335,7 +335,7 @@ export const PRAYERS: PrayerDef[] = [
 export const ADHKAR: Dhikr[] = [
  {
   "id": "m1",
-  "title": "Āyat al-Kursī",
+  "title": "Āyat al-Kursī (the Verse of the Throne)",
   "meaning": "“Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence…”",
   "times": "Once",
   "count": 1,
@@ -344,7 +344,7 @@ export const ADHKAR: Dhikr[] = [
  {
   "id": "m2",
   "title": "Al-Ikhlāṣ, al-Falaq and al-Nās",
-  "meaning": "The last three sūrahs of the Qur’an.",
+  "meaning": "The last three sūrahs (chapters) of the Qur’an.",
   "times": "3 times",
   "count": 3,
   "cite": "Sunan Abī Dāwūd 5082 · Jāmiʿ al-Tirmidhī 3575"
@@ -402,14 +402,14 @@ export const ADUA: QuranDua[] = [
   "ar": "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
   "en": "“O Allah, You are Pardoning and love to pardon, so pardon me.”",
   "cite": "Jāmiʿ al-Tirmidhī 3513",
-  "grade": "Graded ḥasan ṣaḥīḥ by al-Tirmidhī"
+  "grade": "Graded ḥasan ṣaḥīḥ (good and authentic) by al-Tirmidhī"
  },
  {
   "id": "t2140",
   "ar": "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
   "en": "“O Turner of hearts, keep my heart firm upon Your religion.”",
   "cite": "Jāmiʿ al-Tirmidhī 2140",
-  "grade": "Graded ḥasan by al-Tirmidhī"
+  "grade": "Graded ḥasan (good) by al-Tirmidhī"
  }
 ];
 
@@ -418,13 +418,13 @@ export const EXTRA: ExtraDef[] = [
   "id": "tahajjud",
   "label": "Tahajjud",
   "icon": "bedtime",
-  "sub": "Night prayer — even two rakʿahs"
+  "sub": "Late-night prayer — even two rakʿahs (units of prayer)"
  },
  {
   "id": "fast",
   "label": "Voluntary fast",
   "icon": "no_meals",
-  "sub": "Mondays and Thursdays, or the white days"
+  "sub": "Mondays and Thursdays, or the white days (13th–15th of the lunar month)"
  },
  {
   "id": "charity",
@@ -436,7 +436,7 @@ export const EXTRA: ExtraDef[] = [
   "id": "sunnah",
   "label": "Sunnah practices",
   "icon": "spa",
-  "sub": "Miswāk, spreading salām, beginning with the right"
+  "sub": "Miswāk (tooth-stick), spreading salām (the greeting of peace), beginning with the right"
  },
  {
   "id": "other",
@@ -455,7 +455,7 @@ export const JOURNEYS: Journey[] = [
   "objective": "Respond calmly when things don’t go your way — especially with the people closest to you.",
   "actions": [
    "Pause for one breath before replying when irritated",
-   "Say “lā ḥawla wa lā quwwata illā billāh” when something goes wrong",
+   "Say “lā ḥawla wa lā quwwata illā billāh” (there is no power or strength except through Allah) when something goes wrong",
    "Notice one moment of patience tonight — yours or someone else’s"
   ],
   "challenge": "This week: wait until you are calm before raising one frustration.",
@@ -472,7 +472,7 @@ export const JOURNEYS: Journey[] = [
   "objective": "Pray each prayer a little closer to its time, with a little more presence.",
   "actions": [
    "Stop what you’re doing when the time comes in",
-   "Make wuḍūʾ slowly and attentively",
+   "Make wuḍūʾ (wuzu, washing before prayer) slowly and attentively",
    "Sit for one minute of dhikr after one prayer"
   ],
   "challenge": "This week: pray ʿAṣr within 15 minutes of its time on three days.",
@@ -657,7 +657,7 @@ export const ILM: Lesson[] = [
   "body": "After being rejected and stoned at Ṭāʾif, the Prophet ﷺ was offered the chance to have the town destroyed. He refused, hoping their descendants would worship Allah.",
   "quote": "Narrated by ʿĀʾishah (raḍiya Allāhu ʿanhā) as the hardest day he faced.",
   "cite": "Ṣaḥīḥ al-Bukhārī 3231 · Ṣaḥīḥ Muslim 1795",
-  "grade": "Ṣaḥīḥ",
+  "grade": "Ṣaḥīḥ (authentic)",
   "prompt": "How do I respond to people who have rejected me?"
  },
  {
@@ -667,27 +667,27 @@ export const ILM: Lesson[] = [
   "body": "The opening ḥadīth of Ṣaḥīḥ al-Bukhārī. The same outward act can carry very different worth depending on why it is done.",
   "quote": "“Actions are only by intentions, and every person will have only what they intended.”",
   "cite": "Ṣaḥīḥ al-Bukhārī 1 · Ṣaḥīḥ Muslim 1907",
-  "grade": "Ṣaḥīḥ",
+  "grade": "Ṣaḥīḥ (authentic)",
   "prompt": "What intention could I bring to something ordinary tomorrow?"
  },
  {
   "id": "salam",
   "cat": "Islamic manners",
-  "title": "Spreading salām",
+  "title": "Spreading salām (the greeting of peace)",
   "body": "The Prophet ﷺ connected faith, love between people, and the simple act of greeting with peace.",
   "quote": "“Shall I not tell you of something which, if you do it, you will love one another? Spread salām among yourselves.”",
   "cite": "Ṣaḥīḥ Muslim 54",
-  "grade": "Ṣaḥīḥ",
+  "grade": "Ṣaḥīḥ (authentic)",
   "prompt": "Who could I greet first tomorrow?"
  },
  {
   "id": "smile",
   "cat": "Daily Sunnah",
   "title": "A smile is charity",
-  "body": "Charity is not only money. Small acts of warmth are counted as ṣadaqah.",
+  "body": "Charity is not only money. Small acts of warmth are counted as ṣadaqah (charity).",
   "quote": "“Your smiling in the face of your brother is charity for you.”",
   "cite": "Jāmiʿ al-Tirmidhī 1956",
-  "grade": "Graded ḥasan by al-Tirmidhī",
+  "grade": "Graded ḥasan (good) by al-Tirmidhī",
   "prompt": "Whose day could I soften with warmth tomorrow?"
  },
  {
@@ -697,7 +697,7 @@ export const ILM: Lesson[] = [
   "body": "The Prophet ﷺ described Allah’s joy at a servant’s repentance as greater than that of a traveller who finds his lost camel, carrying all his provisions, in the desert.",
   "quote": "“Allah is more pleased with the repentance of His servant than one of you would be…”",
   "cite": "Ṣaḥīḥ al-Bukhārī 6309 · Ṣaḥīḥ Muslim 2747",
-  "grade": "Ṣaḥīḥ",
+  "grade": "Ṣaḥīḥ (authentic)",
   "prompt": "What would I turn back to Allah about, if I knew He was waiting?"
  },
  {
@@ -717,7 +717,7 @@ export const ILM: Lesson[] = [
   "body": "Returning the greeting, accepting invitations, giving sincere advice, responding when someone sneezes, visiting the sick, and attending funerals.",
   "quote": "“The rights of a Muslim upon a Muslim are six…”",
   "cite": "Ṣaḥīḥ Muslim 2162",
-  "grade": "Ṣaḥīḥ",
+  "grade": "Ṣaḥīḥ (authentic)",
   "prompt": "Which of these rights have I neglected lately?"
  },
  {
@@ -878,7 +878,7 @@ export const HEARTP: HeartPage[] = [
  },
  {
   "id": "people",
-  "label": "People I want to make duʿāʾ for",
+  "label": "People I want to make duʿāʾ (pray) for",
   "icon": "group"
  },
  {
@@ -934,7 +934,7 @@ export const SEASONS: Season[] = [
   "cite": "Ṣaḥīḥ al-Bukhārī 969",
   "prompts": [
    "Which good deed will I add on each of these days?",
-   "Will I fast the Day of ʿArafah?",
+   "Will I fast the Day of ʿArafah (9th of Dhul Ḥijjah)?",
    "How will I mark ʿĪd with family?"
   ]
  },
@@ -982,7 +982,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“The strong one is not the one who overcomes people by strength, but the strong one is the one who controls himself when angry.”",
     "cite": "Ṣaḥīḥ al-Bukhārī 6114 · Ṣaḥīḥ Muslim 2609",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1023,7 +1023,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“Truthfulness leads to righteousness, and righteousness leads to Paradise.”",
     "cite": "Ṣaḥīḥ al-Bukhārī 6094 · Ṣaḥīḥ Muslim 2607",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1059,7 +1059,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“The signs of a hypocrite are three: when he speaks, he lies; when he promises, he breaks it; and when he is entrusted, he betrays.”",
     "cite": "Ṣaḥīḥ al-Bukhārī 33 · Ṣaḥīḥ Muslim 59",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1095,7 +1095,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“The merciful are shown mercy by the Most Merciful. Be merciful to those on the earth, and the One above the heavens will have mercy upon you.”",
     "cite": "Jāmiʿ al-Tirmidhī 1924 · Sunan Abī Dāwūd 4941",
-    "tr": "Graded ḥasan ṣaḥīḥ by al-Tirmidhī · English adapted"
+    "tr": "Graded ḥasan ṣaḥīḥ (good and authentic) by al-Tirmidhī · English adapted"
    }
   ],
   "prompts": [
@@ -1131,7 +1131,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“Whoever does not thank people has not thanked Allah.”",
     "cite": "Sunan Abī Dāwūd 4811 · Jāmiʿ al-Tirmidhī 1954",
-    "tr": "Graded ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Graded ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1161,13 +1161,13 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“Ḥayāʾ is a branch of faith.”",
     "cite": "Ṣaḥīḥ al-Bukhārī 9 · Ṣaḥīḥ Muslim 35",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    },
    {
     "kind": "Ḥadīth",
     "text": "“Ḥayāʾ brings nothing but good.”",
     "cite": "Ṣaḥīḥ al-Bukhārī 6117 · Ṣaḥīḥ Muslim 37",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1203,7 +1203,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“The best of you are those with the best character.”",
     "cite": "Ṣaḥīḥ al-Bukhārī 3559 · Ṣaḥīḥ Muslim 2321",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1240,7 +1240,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“Charity does not decrease wealth, Allah increases a servant in honour when he forgives, and no one humbles himself for Allah except that Allah raises him.”",
     "cite": "Ṣaḥīḥ Muslim 2588",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1276,7 +1276,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“A man said to the Prophet ﷺ, ‘Advise me.’ He said, ‘Do not become angry.’ The man asked again several times, and each time he said, ‘Do not become angry.’”",
     "cite": "Ṣaḥīḥ al-Bukhārī 6116",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1312,7 +1312,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“Whoever guarantees me what is between his jaws and what is between his legs, I guarantee him Paradise.”",
     "cite": "Ṣaḥīḥ al-Bukhārī 6474",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1348,7 +1348,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“No one who has an atom’s weight of arrogance in his heart will enter Paradise.”",
     "cite": "Ṣaḥīḥ Muslim 91",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1384,7 +1384,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“Whoever would like his provision to be increased and his life to be extended, let him maintain the ties of kinship.”",
     "cite": "Ṣaḥīḥ al-Bukhārī 5986 · Ṣaḥīḥ Muslim 2557",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [
@@ -1456,7 +1456,7 @@ export const VIRTUES: Virtue[] = [
     "kind": "Ḥadīth",
     "text": "“Do you know what backbiting is? … It is mentioning your brother in a way he dislikes.”",
     "cite": "Ṣaḥīḥ Muslim 2589",
-    "tr": "Ṣaḥīḥ · English adapted from standard translations"
+    "tr": "Ṣaḥīḥ (authentic) · English adapted from standard translations"
    }
   ],
   "prompts": [

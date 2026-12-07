@@ -16,8 +16,8 @@ import { DhikrGoals } from './DhikrGoals';
 import { EMPTY_OBJ, lastSevenDays, useTodayKey } from './shared';
 
 const SETS: { id: AdhkarSet; label: string; icon: string; after: string }[] = [
-  { id: 'morning', label: 'Morning', icon: 'light_mode', after: 'after Fajr' },
-  { id: 'evening', label: 'Evening', icon: 'bedtime', after: 'after ʿAṣr' },
+  { id: 'morning', label: 'Morning', icon: 'light_mode', after: 'after Fajr (dawn prayer)' },
+  { id: 'evening', label: 'Evening', icon: 'bedtime', after: 'after ʿAṣr (afternoon prayer)' },
 ];
 const N = ADHKAR.length;
 const countDone = (m: Record<string, boolean> | undefined) => ADHKAR.filter(a => m?.[a.id]).length;
@@ -41,14 +41,14 @@ export function Dhikr() {
   const meta = SETS.find(s => s.id === set)!;
 
   const toggleRemind = async (on: boolean) => {
-    if (on && !(await ensureNotificationPermission())) { toast('Notifications are off for Tazkiyah in your phone’s settings'); return; }
+    if (on && !(await ensureNotificationPermission())) { toast('Notifications are off for Rah-e-Tazkiyah in your phone’s settings'); return; }
     setSettings({ zikrRemind: on });
   };
 
   return (
     <View>
       <T v="title">Dhikr & adhkār</T>
-      <T style={{ marginTop: 6 }}>Remembrance for the morning and evening, each with its source, and your own longer goals below. Count if it helps you, at whatever pace you like.</T>
+      <T style={{ marginTop: 6 }}>Dhikr (remembrance of Allah): the adhkār (set words of remembrance) for morning and evening, each with its source, and your own longer goals below. Count if it helps you, at whatever pace you like.</T>
       <Gap h={22} />
 
       <T v="section">Morning & evening</T>
@@ -106,7 +106,7 @@ export function Dhikr() {
           );
         })}
       </View>
-      {done === N ? <T v="caption" center color={c.forest} style={{ marginTop: 12 }}>Recited for this {set}. Alḥamdulillāh.</T> : null}
+      {done === N ? <T v="caption" center color={c.forest} style={{ marginTop: 12 }}>Recited for this {set}. Alḥamdulillāh (all praise is for Allah).</T> : null}
 
       <Gap />
       <Card>
@@ -133,7 +133,7 @@ export function Dhikr() {
 
       <Gap h={12} />
       <Group>
-        <ListRow last icon="alarm" title="Adhkār reminders" sub="A quiet nudge in the morning and after ʿAṣr" right={<Toggle value={zikrRemind} onChange={toggleRemind} a11y="Adhkār reminders" />} />
+        <ListRow last icon="alarm" title="Adhkār reminders" sub="A quiet nudge in the morning and after ʿAṣr (afternoon prayer)" right={<Toggle value={zikrRemind} onChange={toggleRemind} a11y="Adhkār reminders" />} />
       </Group>
 
       <Gap h={32} />

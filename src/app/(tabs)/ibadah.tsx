@@ -26,7 +26,7 @@ export default function IbadahScreen() {
 
   return (
     <Screen tabbed scrollRef={scrollRef}>
-      <Overline color={c.ink3}>Ibādah · Strengthen your connection with Allah</Overline>
+      <Overline color={c.ink3}>Ibādah (worship) · Strengthen your connection with Allah</Overline>
       <Gap h={10} />
       <PillTabs items={SECTIONS} value={section} onChange={setSection} />
       <Gap h={22} />

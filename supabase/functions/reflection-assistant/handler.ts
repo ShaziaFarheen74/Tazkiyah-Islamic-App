@@ -37,7 +37,7 @@ const respond = (body: unknown, status = 200, extra: Record<string, string> = {}
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
 
 export const MESSAGES = {
-  notConnected: 'The assistant isn’t connected yet. Everything else in Tazkiyah works without it.',
+  notConnected: 'The assistant isn’t connected yet. Everything else in Rah-e-Tazkiyah works without it.',
   resting: 'The assistant is resting right now. Your reflection is saved either way.',
   busy: 'The assistant is busy right now. Please try again in a few minutes — your reflection is saved either way.',
   slow: 'The assistant took too long to answer. Your reflection is saved either way.',

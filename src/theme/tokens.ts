@@ -1,5 +1,5 @@
 /**
- * Tazkiyah design tokens — mirrored 1:1 from "Muhasaba Design System v1.0".
+ * Rah-e-Tazkiyah design tokens — mirrored 1:1 from "Muhasaba Design System v1.0".
  * Forest, paper and a little gold. Gold is an accent for sacred text and
  * source marks — never a button fill. Danger is for destructive actions only.
  */

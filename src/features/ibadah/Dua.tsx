@@ -45,8 +45,8 @@ export function Dua() {
 
   return (
     <View>
-      <T v="title">Duʿāʾ</T>
-      <T style={{ marginTop: 6 }}>Your own words to Allah, and supplications from the Qur’an and Sunnah.</T>
+      <T v="title">Duʿāʾ (personal prayer)</T>
+      <T style={{ marginTop: 6 }}>Your own words to Allah, and prayers from the Qur’an and Sunnah (the Prophet’s ﷺ practice).</T>
       <Button small variant="secondary" iconLeft="add" label="New duʿāʾ" style={{ marginTop: 14 }} onPress={() => setDraft({ id: null, title: '', cat: cat === 'All' ? 'Family' : cat, text: '' })} />
       <Gap h={16} />
 

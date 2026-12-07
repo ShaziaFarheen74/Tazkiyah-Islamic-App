@@ -170,7 +170,7 @@ export default function Session() {
         <Animated.View style={slideStyle}>
           <Overline>Tomorrow’s intention</Overline>
           <T v="question" style={{ marginTop: 10 }}>What do you intend for tomorrow?</T>
-          <T v="writing" color={c.ink2} style={{ marginTop: 14, fontFamily: fonts.sans, fontSize: 16, lineHeight: 24 }}>One small, specific intention is enough. Begin it with bismillāh.</T>
+          <T v="writing" color={c.ink2} style={{ marginTop: 14, fontFamily: fonts.sans, fontSize: 16, lineHeight: 24 }}>One small, specific intention is enough. Begin it with bismillāh (in the name of Allah).</T>
           {suggestions.length ? (
             <View style={{ gap: 10, marginTop: 20, alignItems: 'flex-start' }}>
               {suggestions.map(s => <WrapChip key={s} label={s} selected={draft.intText === s} onPress={() => patch({ intText: draft.intText === s ? '' : s })} />)}
@@ -244,9 +244,9 @@ function Done({ summary, mendAdded, onAddMend }: { summary: Summary; mendAdded: 
             <Card tone="sage">
               <T v="section">A door that is always open</T>
               <T v="writing" italic style={{ marginTop: 8 }}>“Do not despair of the mercy of Allah. Indeed, Allah forgives all sins.” · Sūrat al-Zumar 39:53</T>
-              <T style={{ marginTop: 10 }}>You noticed something tonight. Scholars describe tawbah as: stopping, sincere regret, resolving not to return — and, where someone else was wronged, putting it right. (al-Nawawī, Riyāḍ al-Ṣāliḥīn, chapter on repentance)</T>
+              <T style={{ marginTop: 10 }}>You noticed something tonight. Scholars describe tawbah (repentance, returning to Allah) as: stopping, sincere regret, resolving not to return — and, where someone else was wronged, putting it right. (al-Nawawī, Riyāḍ al-Ṣāliḥīn, chapter on repentance)</T>
               <Row gap={8} wrap style={{ marginTop: 14 }}>
-                <Button label="Sayyid al-Istighfār" small onPress={() => router.replace('/ibadah?section=zikr')} />
+                <Button label="Sayyid al-Istighfār (duʿāʾ for forgiveness)" small onPress={() => router.replace('/ibadah?section=zikr')} />
                 <Button label="Make things right" small variant="secondary" onPress={() => router.replace('/grow?section=rights')} />
               </Row>
               {summary.apologise ? (
