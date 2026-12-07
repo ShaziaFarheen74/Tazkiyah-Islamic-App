@@ -1,49 +1,103 @@
 import * as LocalAuthentication from 'expo-local-authentication';
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
+import { verifyPin } from '@/lib/pin';
+import { resetDevice } from '@/lib/reset';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Arch } from './Arch';
 import { Icon } from './Icon';
+import { PinDots, PinPad } from './PinPad';
 import { Button, T } from './ui';
 
-/** "Lock with Face ID — asked each time you open Rah-e-Tazkiyah." Covers the app until unlocked. */
+const waitText = (s: number) => (s >= 60 ? `${Math.ceil(s / 60)} minute${s >= 120 ? 's' : ''}` : `${s} seconds`);
+
+/**
+ * Asks for the PIN each time Rah-e-Tazkiyah is opened (and when it comes back from the background on
+ * a phone). Face ID / fingerprint can be used instead when switched on. Covers the app until unlocked.
+ */
 export function LockGate({ children }: { children: React.ReactNode }) {
-  const lock = useStore(s => s.settings.lock && s.settings.onboarded);
+  const pinOn = useStore(s => s.settings.pinSet && s.settings.onboarded);
+  const pinLength = useStore(s => s.settings.pinLength);
+  const bio = useStore(s => s.settings.lock) && Platform.OS !== 'web';
   const { c } = useTheme();
-  const enabled = lock && Platform.OS !== 'web';
-  const [locked, setLocked] = useState(enabled);
+  const [locked, setLocked] = useState(pinOn);
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [forgot, setForgot] = useState(false);
   const busy = useRef(false);
 
-  const unlock = useCallback(async () => {
+  // Setting a PIN doesn't lock the person out straight away; removing it unlocks.
+  const [wasOn, setWasOn] = useState(pinOn);
+  if (pinOn !== wasOn) { setWasOn(pinOn); if (!pinOn) setLocked(false); }
+
+  const biometric = useCallback(async () => {
     if (busy.current) return; busy.current = true;
     try {
       const canUse = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
-      if (!canUse) { setLocked(false); return; } // nothing enrolled on this phone — don't lock the person out
-      const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Rah-e-Tazkiyah', cancelLabel: 'Cancel' });
-      if (res.success) setLocked(false);
-    } finally { busy.current = false; }
+      if (!canUse) return;
+      const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Rah-e-Tazkiyah', cancelLabel: 'Use PIN' });
+      if (res.success) { setLocked(false); setPin(''); setError(''); }
+    } catch { /* the PIN still works */ } finally { busy.current = false; }
   }, []);
 
-  // Turning the lock on or off in settings takes effect straight away.
-  const [wasEnabled, setWasEnabled] = useState(enabled);
-  if (enabled !== wasEnabled) { setWasEnabled(enabled); setLocked(enabled); }
-  useEffect(() => { if (enabled) unlock(); }, [enabled, unlock]);
   useEffect(() => {
-    if (!enabled) return;
-    const sub = AppState.addEventListener('change', st => { if (st === 'background') setLocked(true); else if (st === 'active') unlock(); });
+    if (!locked || !bio) return;
+    const t = setTimeout(biometric, 0); // after the lock screen has drawn
+    return () => clearTimeout(t);
+  }, [locked, bio, biometric]);
+  useEffect(() => {
+    if (!pinOn || Platform.OS === 'web') return;
+    const sub = AppState.addEventListener('change', st => { if (st === 'background') { setLocked(true); setPin(''); setForgot(false); } });
     return () => sub.remove();
-  }, [enabled, unlock]);
+  }, [pinOn]);
+
+  const enter = async (v: string) => {
+    setPin(v); setError('');
+    if (v.length < pinLength) return;
+    setChecking(true);
+    const res = await verifyPin(v);
+    setChecking(false);
+    if (res.ok) { setLocked(false); setPin(''); return; }
+    setPin('');
+    setError(res.waitS ? `Too many tries. Please wait ${waitText(res.waitS)}.` : 'That PIN didn’t match. Try again.');
+  };
+
+  const reset = async () => {
+    await resetDevice();
+    setForgot(false); setLocked(false); setPin('');
+    router.replace('/onboarding');
+  };
 
   return (
     <View style={{ flex: 1 }}>
       {children}
       {locked ? (
-        <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-          <Arch width={84} height={110} double><View style={{ marginBottom: 26 }}><Icon name="lock" size={26} color={c.goldInk} /></View></Arch>
-          <T v="title" center style={{ marginTop: 24 }}>Rah-e-Tazkiyah is locked</T>
-          <T center style={{ marginTop: 8, marginBottom: 28 }}>What you write here is yours alone.</T>
-          <Button label="Unlock" onPress={unlock} iconLeft="face" />
+        <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+          {forgot ? (
+            <View style={{ maxWidth: 380, width: '100%' }}>
+              <T v="title" center>Forgot your PIN?</T>
+              <T center style={{ marginTop: 10 }}>Your PIN never leaves this device, so it can’t be recovered. Resetting deletes everything in Rah-e-Tazkiyah on this device and starts again.</T>
+              <View style={{ height: 24 }} />
+              <Button label="Delete everything and start again" variant="danger" full onPress={reset} />
+              <View style={{ height: 10 }} />
+              <Button label="Back to PIN" variant="secondary" full onPress={() => setForgot(false)} />
+            </View>
+          ) : (
+            <>
+              <Arch width={72} height={94} double><View style={{ marginBottom: 22 }}><Icon name="lock" size={22} color={c.goldInk} /></View></Arch>
+              <T v="title" center style={{ marginTop: 18 }}>Enter your PIN</T>
+              <T center color={error ? c.danger : c.ink2} style={{ marginTop: 6, marginBottom: 22, minHeight: 22 }}>{error || 'What you write here is yours alone.'}</T>
+              <PinDots length={pinLength} filled={pin.length} error={!!error} />
+              <View style={{ height: 28 }} />
+              <PinPad value={pin} onChange={enter} max={pinLength} disabled={checking} />
+              <View style={{ height: 18 }} />
+              {bio ? <Button label="Use Face ID or fingerprint" variant="text" iconLeft="fingerprint" onPress={biometric} /> : null}
+              <Button label="Forgot PIN?" variant="text" onPress={() => setForgot(true)} />
+            </>
+          )}
         </View>
       ) : null}
     </View>

@@ -13,7 +13,7 @@ export const defaultSettings: Settings = {
   onboarded: false, name: '', areas: ['patience', 'speech', 'family'],
   reminderPreset: 'bed', reminderMinutes: 21 * 60 + 30, reminderDays: [1, 1, 1, 1, 1, 1, 1],
   remind: true, weeklyRemind: true, prayerRemind: false, zikrRemind: false, hidePreview: true,
-  lock: false, backup: false, theme: 'system', lang: 'English', dims: ['allah', 'self', 'others'],
+  lock: false, pinSet: false, pinLength: 4, shareUsage: true, installId: '', backup: false, theme: 'system', lang: 'English', dims: ['allah', 'self', 'others'],
   aiOn: false, hijriOffset: 0, location: null, calcMethod: 'MuslimWorldLeague', madhab: 'shafi',
   since: todayKey(),
 };

@@ -16,7 +16,15 @@ export type Settings = {
   prayerRemind: boolean;
   zikrRemind: boolean;
   hidePreview: boolean;
+  /** Also unlock with Face ID / fingerprint (native only). The PIN always works. */
   lock: boolean;
+  /** A PIN is set on this device: the app asks for it when opened. The PIN itself is only kept hashed, in secure storage. */
+  pinSet: boolean;
+  pinLength: number;
+  /** Share usage (username, approximate place, screens opened, never anything written) with the app's owner. */
+  shareUsage: boolean;
+  /** Random ID for this install, used only to group usage events. */
+  installId: string;
   backup: boolean;
   theme: ThemePref;
   lang: string;
