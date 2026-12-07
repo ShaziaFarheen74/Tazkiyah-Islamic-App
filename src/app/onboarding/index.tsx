@@ -80,10 +80,6 @@ export default function Onboarding() {
           <T v="display" center style={{ marginTop: 28 }}>Rah-e-Tazkiyah</T>
           <T center color={c.ink2} style={{ marginTop: 10, fontSize: 15 }}>The path of purifying the soul · Growth of character</T>
           <T v="section" italic center color={c.goldInk} style={{ marginTop: 14 }}>“Become better, from within.”</T>
-          <View style={{ marginTop: 24, maxWidth: 380, alignSelf: 'stretch', backgroundColor: c.surface2, borderRadius: 20, padding: 18 }}>
-            <T v="label">What does Rah-e-Tazkiyah mean?</T>
-            <T style={{ marginTop: 6, fontSize: 15.5, lineHeight: 24 }}>Rah-e-Tazkiyah means “the path of tazkiyah”. Rah is the Urdu word for a path, and tazkiyah (تزكية) is the Arabic word for purifying and growing the soul.</T>
-          </View>
         </FadeUp>
       </Screen>
     );
@@ -98,7 +94,7 @@ export default function Onboarding() {
           <T v="title" style={{ marginTop: 6 }}>Taking account of yourself — gently, and honestly.</T>
           <T style={{ marginTop: 12, fontSize: 16, lineHeight: 25 }}>Muhasaba (مُحاسَبة) means taking account of yourself: looking honestly at your day — what went well and where you fell short — so you can begin again tomorrow. In Rah-e-Tazkiyah it is a short, private reflection each evening.</T>
           <Gap h={22} />
-          <SourceCard quote="“Take account of yourselves before you are taken to account.”" cite="ʿUmar ibn al-Khaṭṭāb (raḍiya Allāhu ʿanhu) · reported in Jāmiʿ al-Tirmidhī, following ḥadīth 2459" />
+          <SourceCard quote="“Today there is action and no reckoning, and tomorrow there is reckoning and no action.”" cite="ʿAlī ibn Abī Ṭālib (raḍiya Allāhu ʿanhu) · reported by al-Bukhārī in Kitāb al-Riqāq, before ḥadīth 6417" />
           <Gap h={26} />
           <View style={{ gap: 20 }}>
             {PILLARS.map(p => (
@@ -129,7 +125,7 @@ export default function Onboarding() {
           <T v="title">What would you like to grow in?</T>
           <T style={{ marginTop: 10, fontSize: 16 }}>Choose a few to begin with. You can change these any time.</T>
           <Gap h={20} />
-          <SourceCard quote="“Today there is action and no reckoning, and tomorrow there is reckoning and no action.”" cite="ʿAlī ibn Abī Ṭālib (raḍiya Allāhu ʿanhu) · reported by al-Bukhārī in Kitāb al-Riqāq, before ḥadīth 6417" />
+          <SourceCard quote="“Take account of yourselves before you are taken to account.”" cite="ʿUmar ibn al-Khaṭṭāb (raḍiya Allāhu ʿanhu) · reported in Jāmiʿ al-Tirmidhī, following ḥadīth 2459" />
           <Gap h={16} />
           <AreaGrid value={settings.areas} onChange={areas => setSettings({ areas })} />
         </FadeUp>

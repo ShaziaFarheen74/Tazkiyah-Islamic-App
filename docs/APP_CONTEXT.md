@@ -16,7 +16,8 @@ character and learning are kept alongside so the reflection has something to dra
   introduces them, for example "Salah (namaz)", "adhkār (remembrance of Allah)", "Akhlāq (good
   character)". Tab pills and small badges stay unbracketed.
 - **Muḥāsabah (مُحاسَبة)** means taking account of yourself. It is the name of the daily practice.
-- The welcome screens explain both words.
+- The welcome screen shows the name, the subtitle "The path of purifying the soul · Growth of character"
+  and the tagline, with no separate meaning card. The next screen explains Muḥāsabah.
 
 ### Design principles
 
@@ -55,7 +56,7 @@ Five tabs (Home, ʿIbādah, Reflect, Grow, My Journey) plus onboarding, Profile 
 
 ### Onboarding
 
-Welcome and the meaning of the two words, how it works, choosing focus areas (12 options such as
+Welcome (name, subtitle and tagline), what Muḥāsabah means and how it works, choosing focus areas (12 options such as
 Patience, Honesty, Controlling speech, Salah), setting the evening reminder, a privacy explanation,
 and an optional account with a 12-word recovery phrase. No account is needed to start.
 
@@ -155,7 +156,7 @@ to PDF or text, install as a web app, load sample data (development only) and de
   it points religious questions to a qualified scholar.
 - The Edge Function pipeline: verify login, require consent, validate and size-limit, screen for
   crisis language before any model call, apply usage limits, send a guarded prompt, filter the output.
-- Model: `google/gemma-4-31b-it:free` through OpenRouter, falling back to `nvidia/nemotron-3.5-super-vl:free`. Free models only (`OPENROUTER_FREE_ONLY`), so it costs nothing; free hosts may keep prompts, and the consent screen says so.
+- Model: `google/gemma-4-31b-it:free` through OpenRouter, falling back once to `openrouter/free` (OpenRouter's free models router) when the main host is busy, times out or is withdrawn. Free models only (`OPENROUTER_FREE_ONLY`), so it costs nothing; free hosts may keep prompts, and the consent screen says so.
 - The only secret to add is `OPENROUTER_API_KEY` (Supabase → Edge Functions → Secrets).
 - Default limits: 5 summaries a day when signed in, 2 when anonymous, 40 a day across everyone (inside OpenRouter's 50-a-day free allowance).
 
