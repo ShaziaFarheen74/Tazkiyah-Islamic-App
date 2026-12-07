@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   Animated, Easing, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, screenPadding, shadow, type as typeScale } from '@/theme/tokens';
 import { Icon } from './Icon';
@@ -28,23 +29,76 @@ export const Overline = ({ children, color, style }: { children: React.ReactNode
 
 /* ----------------------------- Layout ----------------------------- */
 export const TAB_BAR_SPACE = 96;
-export function Screen({ children, scroll = true, tabbed = false, padded = true, footer, scrollRef, style }: {
-  children: React.ReactNode; scroll?: boolean; tabbed?: boolean; padded?: boolean; footer?: React.ReactNode; scrollRef?: React.Ref<any>; style?: StyleProp<ViewStyle>;
+export function Screen({ children, scroll = true, tabbed = false, padded = true, footer, scrollRef, scrollHint, style }: {
+  children: React.ReactNode; scroll?: boolean; tabbed?: boolean; padded?: boolean; footer?: React.ReactNode; scrollRef?: React.Ref<any>;
+  /** Show "More below" while part of the page is hidden under the fold. On by default for screens with a footer button. */
+  scrollHint?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const pad = { paddingHorizontal: padded ? screenPadding : 0, paddingTop: insets.top + 12, paddingBottom: (tabbed ? TAB_BAR_SPACE : 24) + insets.bottom };
+  const hint = scroll && (scrollHint ?? !!footer);
+  const view = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  // Callers only ever scroll the page (back to the top when a section changes).
+  useImperativeHandle(scrollRef, () => ({ scrollTo: (o: { x?: number; y?: number; animated?: boolean }) => view.current?.scrollTo(o) }), []);
+  const sizes = useRef({ view: 0, content: 0, y: 0 });
+  const [more, setMore] = useState(false);
+  const fade = useAnimatedValue(0);
+  useEffect(() => { Animated.timing(fade, { toValue: more ? 1 : 0, duration: 220, useNativeDriver: true }).start(); }, [more, fade]);
+  const measure = (patch: Partial<typeof sizes.current>) => {
+    if (!hint) return;
+    const s = Object.assign(sizes.current, patch);
+    const hidden = s.content - s.view - s.y > 32; // more than a sliver is still below the fold
+    setMore(prev => (prev === hidden ? prev : hidden));
+  };
+  const scrollDown = () => {
+    const s = sizes.current;
+    view.current?.scrollTo({ y: Math.min(s.y + s.view * 0.7, s.content - s.view), animated: true });
+  };
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
         {scroll ? (
-          <ScrollView ref={scrollRef} contentContainerStyle={[pad, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+          <View style={{ flex: 1 }}>
+            <ScrollView ref={view} contentContainerStyle={[pad, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+              scrollEventThrottle={64}
+              onLayout={hint ? e => measure({ view: e.nativeEvent.layout.height }) : undefined}
+              onContentSizeChange={hint ? (_w, h) => measure({ content: h }) : undefined}
+              onScroll={hint ? e => measure({ y: e.nativeEvent.contentOffset.y, view: e.nativeEvent.layoutMeasurement.height, content: e.nativeEvent.contentSize.height }) : undefined}>
+              {children}
+            </ScrollView>
+            {hint ? <MoreBelow visible={more} opacity={fade} onPress={scrollDown} /> : null}
+          </View>
         ) : (
           <View style={[{ flex: 1 }, pad, style]}>{children}</View>
         )}
         {footer ? <View style={{ paddingHorizontal: screenPadding, paddingBottom: insets.bottom + 16, paddingTop: 8, backgroundColor: c.bg }}>{footer}</View> : null}
       </View>
     </View>
+  );
+}
+/** A soft fade over the last line of the page and a quiet "More below" pill that scrolls down when tapped. */
+function MoreBelow({ visible, opacity, onPress }: { visible: boolean; opacity: Animated.Value; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Animated.View pointerEvents={visible ? 'box-none' : 'none'} accessibilityElementsHidden={!visible} importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 64, opacity, alignItems: 'center', justifyContent: 'flex-end' }}>
+      <Svg pointerEvents="none" width="100%" height="64" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="more-below" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={c.bg} stopOpacity="0" />
+            <Stop offset="0.7" stopColor={c.bg} stopOpacity="0.92" />
+            <Stop offset="1" stopColor={c.bg} stopOpacity="1" />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="64" fill="url(#more-below)" />
+      </Svg>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="More below. Scroll down" hitSlop={8}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 6, paddingVertical: 6, paddingLeft: 12, paddingRight: 8, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, opacity: pressed ? 0.85 : 1, ...shadow.card })}>
+        <T v="caption" color={c.ink2}>More below</T>
+        <Icon name="keyboard_arrow_down" size={18} color={c.ink2} />
+      </Pressable>
+    </Animated.View>
   );
 }
 export const Row = ({ children, gap = 8, wrap, align = 'center', justify, style }: { children: React.ReactNode; gap?: number; wrap?: boolean; align?: ViewStyle['alignItems']; justify?: ViewStyle['justifyContent']; style?: StyleProp<ViewStyle> }) =>
