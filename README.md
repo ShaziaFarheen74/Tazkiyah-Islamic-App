@@ -56,7 +56,7 @@ src/lib/            Crypto, vault, backup, auth, prayer times, notifications, ex
 supabase/           Database migration and two Edge Functions
 public/             Web app manifest, page template and icons (PWA)
 scripts/            Smoke test for the deployed assistant; service-worker build step
-tests/              App-side privacy tests for the assistant
+tests/              App-side privacy tests, Reflection mirror, writing aids, dhikr counting
 docs/               Setup, AI integration, content review
 ```
 
@@ -67,8 +67,11 @@ docs/               Setup, AI integration, content review
 - **Prayer times** — calculated on the device with `adhan`; location never leaves the phone.
 - **Reminders** — local notifications only; there is no push server.
 - **Web app (PWA)** — the web build installs to the home screen and opens offline; see `docs/SETUP.md`.
-- **Reflection assistant (optional)** — an open-weight model reached through OpenRouter, and only from a
-  Supabase Edge Function that holds the key. Off by default; the person picks each entry it reads.
+- **Reflection mirror** — the weekly summary is written on the device: free, offline, no key.
+- **Help me begin & voice typing** — gentle starting questions, and on-device speech-to-text (no audio
+  saved or sent; hidden where only cloud recognition exists). Voice typing needs a development build.
+- **Online reflection assistant (optional)** — a free open-weight model reached through OpenRouter, and only
+  from a Supabase Edge Function that holds the key. Off by default; the person picks each entry it reads.
   See **[docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md)**.
 
 ## Documentation

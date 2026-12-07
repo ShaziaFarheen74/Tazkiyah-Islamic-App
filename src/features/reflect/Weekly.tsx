@@ -4,7 +4,8 @@ import { toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { Button, Card, Chip, Divider, FadeUp, Field, Gap, IconButton, Notice, Overline, Row, T } from '@/components/ui';
 import { AREAS } from '@/content/library';
-import { AssistantCard } from '@/features/assistant/AssistantCard';
+import { ReflectionMirrorCard } from '@/features/assistant/ReflectionMirrorCard';
+import { WritingAids } from '@/features/reflect/WritingAids';
 import { fromKey, MONTHS, todayKey, weekKeys, weekStartKey, WEEKDAYS_SHORT } from '@/lib/dates';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -98,6 +99,7 @@ export function Weekly() {
         <T v="section">What I noticed about myself</T>
         <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Patterns, moments, things that surprised you.</T>
         <Field multiline value={obs} onChangeText={setObs} placeholder="This week I noticed…" accessibilityLabel="What I noticed about myself" minHeight={110} />
+        <WritingAids value={obs} setValue={setObs} what="reflection" />
       </Card>
       <Gap h={16} />
 
@@ -128,7 +130,7 @@ export function Weekly() {
       </Card>
       <Gap h={16} />
 
-      <AssistantCard weekStart={ws} />
+      <ReflectionMirrorCard weekStart={ws} />
       <Gap h={16} />
       <Notice>Rah-e-Tazkiyah only reflects back what you have written. It never judges your faith.</Notice>
       <Gap h={16} />

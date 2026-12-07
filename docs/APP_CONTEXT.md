@@ -24,7 +24,7 @@ These decide what gets built and what does not.
 
 1. **Mirror, never judge.** The app shows a person their own words and records. It does not grade.
 2. **Mercy over metrics.** No scores, streaks, leaderboards, pace figures, deadlines or "missed" warnings.
-3. **Private by default.** Everything is on the device. Nothing leaves unless the person turns on backup or the assistant.
+3. **Private by default.** Everything is on the device, including the weekly Reflection mirror and voice typing. Nothing leaves unless the person turns on backup or the online assistant.
 4. **Sources you can trust.** Every Qur'an and ḥadīth reference shows its full citation and needs scholarly review before release.
 
 There are also no feeds, no ads, no analytics and no public profiles.
@@ -43,7 +43,7 @@ English only today. Arabic, Urdu, Malay, Indonesian, Turkish and French are list
 | Navigation | Expo Router (file-based routes in `src/app/`) |
 | State | One Zustand store, persisted and encrypted |
 | Backend | Supabase (optional): auth, one backup table, two Edge Functions |
-| AI | Open-weight model reached through OpenRouter, and only from an Edge Function |
+| AI | On-device Reflection mirror by default (no AI, no network). Optional: a free open-weight model through OpenRouter, only from an Edge Function |
 | Prayer times | `adhan` library, calculated on the device |
 | App identifiers | Display name `Rah-e-Tazkiyah`. iOS bundle and Android package `com.rahetazkiyah.app`. Unchanged from before the rename: URL scheme `tazkiyah://`, Expo slug `tazkiyah`, storage keys `muhasaba.*` |
 
@@ -93,7 +93,12 @@ reflection, a daily reminder (5 sourced quotes in rotation), journeys and upcomi
   make duʿāʾ for, hopes and intentions, private notes). Never sent anywhere.
 - **Journal:** every entry and free note, with search and filters.
 - **Weekly reflection:** what I noticed, what went well, focus areas and one intention for next
-  week. The optional assistant lives here.
+  week. The **Reflection mirror** lives here: tick up to 7 entries and get, on the device, a short
+  overview, up to three themes, one gentle question and one small practice from the app's own
+  content. The optional online assistant is a second button, only when switched on.
+- **Writing aids:** “Help me begin” (pick an inner state → one gentle question to start from) on
+  empty reflection fields, and on-device voice typing in evening check-ins, notes and the weekly
+  reflection. Neither appears in Between Me & Allah, duʿāʾs or Rights.
 
 ### Grow
 
@@ -135,19 +140,24 @@ to PDF or text, install as a web app, load sample data (development only) and de
 - Reminders are local notifications. There is no push server.
 - Losing both the phone and the recovery phrase means the backup cannot be recovered.
 
-## 5. Reflection assistant (optional, off by default)
+## 5. Reflection mirror and the online assistant
 
-- The person turns it on in Profile, then ticks entries in the weekly reflection and presses
-  "Summarise selected". At most 7 entries and 6,000 characters are sent.
+- **Default: the on-device Reflection mirror** (`src/services/localReflectionSummary.ts`). Free,
+  offline, deterministic, no account or key. It reads only the ticked check-ins and notes (at most 7)
+  and steps aside with a support message if anything written sounds like a crisis.
+- **Optional online assistant, off by default** (a stored setting counts as on only if exactly
+  `true`). The person turns it on in Profile, then in the weekly reflection presses "Ask the online
+  assistant instead". At most 7 entries and 6,000 characters are sent. If it can't be reached, the
+  on-device mirror is shown instead with a calm note.
 - It returns a 2–3 sentence summary, one gentle question, up to three themes and one small practice.
 - It never reads Between Me & Allah, duʿāʾs or Rights notes. No code path sends them.
 - It is instructed not to give rulings, quote or cite Qur'an or ḥadīth, or diagnose anything, and
   it points religious questions to a qualified scholar.
 - The Edge Function pipeline: verify login, require consent, validate and size-limit, screen for
   crisis language before any model call, apply usage limits, send a guarded prompt, filter the output.
-- Model: `openai/gpt-oss-120b` through OpenRouter, falling back to `openai/gpt-oss-20b`. Both are server settings.
+- Model: `google/gemma-4-31b-it:free` through OpenRouter, falling back to `nvidia/nemotron-3.5-super-vl:free`. Free models only (`OPENROUTER_FREE_ONLY`), so it costs nothing; free hosts may keep prompts, and the consent screen says so.
 - The only secret to add is `OPENROUTER_API_KEY` (Supabase → Edge Functions → Secrets).
-- Default limits: 5 summaries a day when signed in, 2 when anonymous, 300 a day across everyone.
+- Default limits: 5 summaries a day when signed in, 2 when anonymous, 40 a day across everyone (inside OpenRouter's 50-a-day free allowance).
 
 ## 6. Backend (Supabase)
 
@@ -179,18 +189,19 @@ src/components/     Design-system components, icons, tab bar, lock screen
 src/theme/          Colour, type and spacing tokens (light and dark)
 src/content/        The reviewed content library and sample data
 src/store/          The encrypted Zustand store, its types and the dhikr counting rules
-src/lib/            Crypto, vault, backup, auth, prayer times, notifications, export, haptics, PWA, assistant client
+src/lib/            Crypto, vault, backup, auth, prayer times, notifications, export, haptics, PWA, assistant client, on-device voice typing (speech/)
+src/services/       The on-device Reflection mirror
 public/             Web manifest, page template and icons
 supabase/           Migrations and Edge Functions
 scripts/            Assistant smoke test, service-worker build step
-tests/              Assistant privacy tests, dhikr counting tests
+tests/              Assistant privacy, Reflection mirror, writing aids and dhikr counting tests
 docs/               Setup, AI integration, content review, this file
 ```
 
 ```bash
 npx expo start          # run the app (press w for web)
 npm run typecheck       # TypeScript
-npm test                # assistant safety and privacy, dhikr counting
+npm test                # assistant safety and privacy, Reflection mirror, writing aids, dhikr counting
 npm run export:web      # production web app (PWA) in dist/
 ```
 

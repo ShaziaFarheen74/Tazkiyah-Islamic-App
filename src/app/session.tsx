@@ -7,6 +7,7 @@ import { Button, Card, Chip, Divider, FadeUp, Field, Gap, IconButton, Overline, 
 import { AREAS, DIMS } from '@/content/library';
 import type { Question } from '@/content/types';
 import { answeredCount, GENTLE_IDS, isGentle, newDraft, questionsFor } from '@/features/reflect/shared';
+import { type TextSetter, WritingAids } from '@/features/reflect/WritingAids';
 import { todayKey } from '@/lib/dates';
 import type { Mend, ReflectionDraft } from '@/store/types';
 import { uid, useStore } from '@/store/useStore';
@@ -78,6 +79,10 @@ export default function Session() {
   const idx = Math.min(draft.idx, Math.max(0, nQ - 1));
   const q = qs[idx];
   const patch = (p: Partial<ReflectionDraft>) => setDraft({ ...draft, ...p });
+  // Voice typing and "Help me begin" add to the latest draft, even if it changed while listening.
+  const latest = () => useStore.getState().draft;
+  const setAnswer = (qid: string): TextSetter => fn => { const d = latest(); if (d) setDraft({ ...d, ans: { ...d.ans, [qid]: fn(d.ans[qid] ?? '') } }); };
+  const setIntentionText: TextSetter = fn => { const d = latest(); if (d) setDraft({ ...d, intText: fn(d.intText) }); };
   const answered = answeredCount(draft, qs);
 
   function addMend(text: string) {
@@ -147,6 +152,7 @@ export default function Session() {
           ) : null}
           <Gap h={20} />
           <Field multiline value={draft.ans[q.id] ?? ''} onChangeText={v => patch({ ans: { ...draft.ans, [q.id]: v } })} placeholder="Write privately…" accessibilityLabel={q.q} minHeight={190} style={{ borderRadius: radius.tile, paddingHorizontal: 18, paddingVertical: 16 }} />
+          <WritingAids key={q.id} value={draft.ans[q.id] ?? ''} setValue={setAnswer(q.id)} what="answer" />
           <PrivateLine />
           {showMend ? (
             <View style={{ marginTop: 14 }}>
@@ -178,6 +184,7 @@ export default function Session() {
           ) : null}
           <Gap h={20} />
           <Field multiline value={draft.intText} onChangeText={v => patch({ intText: v })} placeholder="Tomorrow, in shāʾ Allāh, I will…" accessibilityLabel="Tomorrow’s intention" minHeight={130} style={{ borderRadius: radius.tile, paddingHorizontal: 18, paddingVertical: 16 }} />
+          <WritingAids value={draft.intText} setValue={setIntentionText} begin={false} what="intention" />
           <PrivateLine />
           <Gap h={28} />
           <Row gap={10}>

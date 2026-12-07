@@ -19,7 +19,7 @@ const NEVER = [
 ];
 const HOW = [
   { icon: 'checklist', title: 'You choose every entry', body: 'Each time, you tick the journal entries it may read. Only those leave your device, and only for that one summary.' },
-  { icon: 'cloud_lock', title: 'Where your words go', body: `The entries you tick travel through Rah-e-Tazkiyah’s server to ${ASSISTANT_PROVIDER}, a service that passes them to a company running an open-weight AI model, and the summary comes straight back. Rah-e-Tazkiyah keeps no copy and logs none of it. ${ASSISTANT_PROVIDER} and the model’s host process the text to write the summary, each under its own data policy.` },
+  { icon: 'cloud_lock', title: 'Where your words go', body: `The entries you tick travel through Rah-e-Tazkiyah’s server to ${ASSISTANT_PROVIDER}, a service that passes them to a company running a free, open-weight AI model, and the summary comes straight back. Rah-e-Tazkiyah keeps no copy and logs none of it. Because the model is free to use, the company running it may keep what you share and use it to improve AI models. Please tick only entries you are comfortable sharing on those terms.` },
   { icon: 'auto_stories', title: 'It reflects back, it doesn’t advise', body: 'It can only mirror what you wrote — a recurring theme, a gentle question, one small practice. For rulings or personal guidance, please ask a scholar you trust.' },
   { icon: 'favorite', title: 'If things feel heavy', body: 'The assistant is not a counsellor. If you are struggling, please reach out to someone you trust or a qualified professional.' },
 ];
@@ -33,14 +33,14 @@ export default function Assistant() {
 
   const change = async (v: boolean) => {
     if (busy) return;
-    if (!v) { setSettings({ aiOn: false }); toast('Reflection assistant is off'); return; }
+    if (!v) { setSettings({ aiOn: false }); toast('Online reflection assistant is off'); return; }
     if (!backendConfigured) { toast('The assistant isn’t connected in this build'); return; }
     setBusy(true);
     const res = await ensureSession(); // signed-out people get an anonymous session, used only for fair-use limits
     setBusy(false);
     if (!res.ok) { toast(res.error); return; }
     setSettings({ aiOn: true });
-    toast('Reflection assistant is on — it reads only what you choose');
+    toast('Online reflection assistant is on — it reads only what you choose');
   };
 
   return (
@@ -48,7 +48,7 @@ export default function Assistant() {
       <BackPill label="Profile" onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))} />
       <Gap h={22} />
       <IconBadge name="auto_awesome" size={52} />
-      <T v="title" style={{ marginTop: 16 }}>Reflection assistant</T>
+      <T v="title" style={{ marginTop: 16 }}>Online reflection assistant</T>
       <T style={{ marginTop: 8, fontSize: 16 }}>Optional help organising your own words. You choose every entry it reads.</T>
 
       <Card pad={16} style={{ marginTop: 20 }}>
@@ -57,9 +57,11 @@ export default function Assistant() {
             <T v="label">{on ? 'On' : 'Off'}</T>
             <T v="caption" style={{ marginTop: 2 }}>{busy ? 'Connecting…' : on ? 'Reads only the entries you select, each time' : 'Off by default. Nothing is read unless you turn this on.'}</T>
           </View>
-          <Toggle value={on} a11y="Reflection assistant" onChange={change} />
+          <Toggle value={on} a11y="Online reflection assistant" onChange={change} />
         </Row>
       </Card>
+      <Gap h={10} />
+      <Notice icon="lock" tone="card">You don’t need this to reflect. The Reflection mirror in your weekly reflection is written on your device — free, offline, and nothing is sent. This online assistant is an optional extra.</Notice>
       {!backendConfigured ? <><Gap h={10} /><Notice icon="cloud" tone="card">The assistant isn’t connected in this build, so it can’t be turned on yet. Everything else in Rah-e-Tazkiyah works without it.</Notice></> : null}
 
       <View style={{ marginTop: 22, gap: 12 }}>

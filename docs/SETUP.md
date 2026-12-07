@@ -34,7 +34,7 @@ npx supabase login
 npx supabase link --project-ref <ref>
 npx supabase db push
 npx supabase functions deploy delete-account
-npx supabase secrets set OPENROUTER_API_KEY=<your-openrouter-key> LLM_MODEL=openai/gpt-oss-120b AI_DAILY_LIMIT=5
+npx supabase secrets set OPENROUTER_API_KEY=<your-openrouter-key> AI_DAILY_LIMIT=5   # defaults to a free :free model
 npx supabase functions deploy reflection-assistant     # see docs/AI_INTEGRATION.md
 ```
 
@@ -47,7 +47,7 @@ project. What is still added by hand:
 | Where | Name | Needed for |
 | --- | --- | --- |
 | App build environment (`.env.local`, EAS, or your web host) | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Everything online. Both are public values; without them the app runs offline only. |
-| Supabase → Edge Functions → Secrets | `OPENROUTER_API_KEY` | The Reflection assistant. An API key from openrouter.ai, with credits on the account. Without it the assistant says it isn't connected; nothing else is affected. |
+| Supabase → Edge Functions → Secrets | `OPENROUTER_API_KEY` | The optional online reflection assistant. An API key from openrouter.ai — no credit needed: only free `:free` models are ever called. Without it the weekly screen uses the on-device Reflection mirror; nothing else is affected. |
 | Supabase → Authentication | The provider settings in the table below | Sign-in, and therefore the encrypted backup |
 
 The functions read Supabase's own keys from the environment Supabase provides
@@ -71,7 +71,8 @@ Supabase key is ever added as a secret by hand.
 | Phone (AsyncStorage) | Everything the person writes or logs | AES-256-GCM; key in the iOS Keychain / Android Keystore (`src/lib/vault.ts`) |
 | Supabase `backups` | One blob per account, only if backup is on | End-to-end encrypted with a key derived from the 12-word recovery phrase; row-level security; the server cannot read it |
 | Supabase `ai_usage` | A per-day request count | Server role only; no content |
-| OpenRouter and the model host it routes to (only if the assistant is used) | The entries the person ticks, for one summary | Sent by the Edge Function; never stored or logged by Rah-e-Tazkiyah; the function asks OpenRouter to use only hosts that do not keep or train on the text (`OPENROUTER_DATA_POLICY`) |
+| OpenRouter and the model host it routes to (only if the person switches the online assistant on) | The entries the person ticks, for one summary | Sent by the Edge Function; never stored or logged by Rah-e-Tazkiyah. Free-model hosts may keep or train on the text, and the consent screen says so |
+| Nowhere (voice typing) | Speech is turned into text by the phone's or browser's on-device recogniser | No audio file is written or uploaded; the mic is hidden where only cloud recognition exists |
 
 The recovery phrase is shown once at sign-up and is viewable later in *Profile → Encrypted backup*
 on a device that already has it. **If someone loses both their phone and their phrase, the backup
@@ -130,3 +131,31 @@ four PNGs (keeping names and sizes) and `assets/favicon.png`.
 - [ ] Web app: final icons in `public/icons/`; host serves HTTPS, the single-page rewrite and an uncached `sw.js`; install and offline tested on a real iPhone and Android phone.
 - [ ] `EXPO_PUBLIC_DEMO` unset in production.
 - [ ] Test on a real device: lock screen, reminders at the chosen time, backup → wipe → restore.
+
+## Voice typing (native builds)
+
+Voice typing uses `expo-speech-recognition`, which has native code, so it is **not in Expo Go** (the
+mic simply doesn't appear there). To try it on a phone, make a development build:
+
+```bash
+npx expo prebuild --clean
+```
+```bash
+npx expo run:ios
+```
+```bash
+npx expo run:android
+```
+
+or in the cloud:
+
+```bash
+npx eas-cli@latest build --profile development --platform all
+```
+
+The permission texts are set in `app.json` (`expo-speech-recognition` plugin). Recognition always
+runs with `requiresOnDeviceRecognition: true`: on Android the phone may first need the offline
+speech pack for its language (Settings → Google → Voice / On-device speech recognition); the app
+offers the download dialog when that is missing. On the web it works only in browsers with on-device
+Web Speech (`processLocally`, e.g. recent Chrome and Edge) and is hidden elsewhere.
+

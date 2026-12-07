@@ -18,6 +18,15 @@ export const defaultSettings: Settings = {
   since: todayKey(),
 };
 
+/**
+ * Settings read from storage or a backup. The online assistant stays off unless it was explicitly
+ * switched on (a stored `true`); anything else — missing, corrupted, "yes" — reads as off.
+ */
+export const normaliseSettings = (s: unknown): Settings => {
+  const raw = (s && typeof s === 'object' ? s : {}) as Partial<Settings>;
+  return { ...defaultSettings, ...raw, aiOn: raw.aiOn === true };
+};
+
 export const emptyData = (): Data => ({
   entries: [], draft: null, intentions: {}, salah: {}, sunnah: {}, salahNote: '', qada: [],
   quran: { goal: 4, unit: 'Pages', log: {}, position: '', memo: null }, verses: [],
@@ -195,7 +204,7 @@ export const useStore = create<Store>()(
 
       saveWeekly: (ws, r) => set(s => ({ weekly: { ...s.weekly, [ws]: r } })),
       markOpened: () => set(s => ({ previousOpen: s.lastOpened, lastOpened: dayKey() })),
-      replaceAll: d => set(s => ({ ...emptyData(), ...upgradeData(d, uid, new Date().toISOString()), settings: d.settings ?? s.settings })),
+      replaceAll: d => set(s => ({ ...emptyData(), ...upgradeData(d, uid, new Date().toISOString()), settings: d.settings ? normaliseSettings(d.settings) : s.settings })),
       resetAll: () => set({ ...emptyData(), settings: { ...defaultSettings, since: todayKey() }, previousOpen: null }),
     }),
     {
@@ -210,7 +219,7 @@ export const useStore = create<Store>()(
         for (const [k, v] of Object.entries(rest)) if (typeof v !== 'function') out[k] = v;
         return out as any;
       },
-      merge: (persisted, current) => ({ ...current, ...(persisted as object), settings: { ...defaultSettings, ...((persisted as any)?.settings ?? {}) } }),
+      merge: (persisted, current) => ({ ...current, ...(persisted as object), settings: normaliseSettings((persisted as any)?.settings) }),
       onRehydrateStorage: () => state => {
         state?.markOpened();
         useStore.setState({ hydrated: true });

@@ -5,6 +5,7 @@ import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { BackPill, Button, Card, Chip, EmptyState, Field, Gap, Overline, PrivateLine, Row, Screen, T } from '@/components/ui';
 import { AREAS } from '@/content/library';
+import { WritingAids } from '@/features/reflect/WritingAids';
 import { fmtFull, fmtTime, todayKey } from '@/lib/dates';
 import type { Entry, QA } from '@/store/types';
 import { uid, useStore } from '@/store/useStore';
@@ -63,6 +64,7 @@ function NewNote({ date, initialTitle }: { date: string; initialTitle: string })
       <Field value={title} onChangeText={setTitle} placeholder="Title (optional)" accessibilityLabel="Note title" returnKeyType="next" />
       <Gap h={12} />
       <Field multiline value={body} onChangeText={setBody} placeholder="Write freely…" accessibilityLabel="Note" minHeight={220} autoFocus />
+      <WritingAids value={body} setValue={setBody} />
       <PrivateLine />
       <Gap h={22} />
       <T v="label" color={c.ink2}>Does this touch an area you’re working on?</T>
@@ -133,7 +135,10 @@ function EntryView({ entry }: { entry: Entry }) {
 
       {isNote ? (
         editing ? (
-          <Field multiline value={body} onChangeText={setBody} placeholder="Write freely…" accessibilityLabel="Note" minHeight={220} />
+          <>
+            <Field multiline value={body} onChangeText={setBody} placeholder="Write freely…" accessibilityLabel="Note" minHeight={220} />
+            <WritingAids value={body} setValue={setBody} />
+          </>
         ) : entry.body ? (
           <T v="writing" selectable>{entry.body}</T>
         ) : (
@@ -147,7 +152,10 @@ function EntryView({ entry }: { entry: Entry }) {
               <T v="section" style={{ marginTop: 4 }}>{x.q}</T>
               {x.chip ? <View style={{ marginTop: 8 }}><Chip tone="tag" label={x.chip} /></View> : null}
               {editing ? (
-                <Field multiline value={x.text} onChangeText={v => setQa(a => a.map((y, j) => (j === i ? { ...y, text: v } : y)))} placeholder="Write privately…" accessibilityLabel={x.q} style={{ marginTop: 10 }} />
+                <>
+                  <Field multiline value={x.text} onChangeText={v => setQa(a => a.map((y, j) => (j === i ? { ...y, text: v } : y)))} placeholder="Write privately…" accessibilityLabel={x.q} style={{ marginTop: 10 }} />
+                  <WritingAids value={x.text} setValue={fn => setQa(a => a.map((y, j) => (j === i ? { ...y, text: fn(y.text) } : y)))} begin={false} what="answer" />
+                </>
               ) : x.text ? (
                 <T v="writing" selectable style={{ marginTop: 8 }}>{x.text}</T>
               ) : x.chip ? null : (
@@ -168,7 +176,10 @@ function EntryView({ entry }: { entry: Entry }) {
               <Overline>Intention for the next day</Overline>
             </Row>
             {editing ? (
-              <Field multiline value={intention} onChangeText={setIntention} placeholder="Tomorrow, in shāʾ Allāh, I will…" accessibilityLabel="Intention for the next day" minHeight={80} style={{ marginTop: 10 }} />
+              <>
+                <Field multiline value={intention} onChangeText={setIntention} placeholder="Tomorrow, in shāʾ Allāh, I will…" accessibilityLabel="Intention for the next day" minHeight={80} style={{ marginTop: 10 }} />
+                <WritingAids value={intention} setValue={setIntention} begin={false} what="intention" />
+              </>
             ) : (
               <T v="writing" selectable style={{ marginTop: 8 }}>{entry.intention}</T>
             )}

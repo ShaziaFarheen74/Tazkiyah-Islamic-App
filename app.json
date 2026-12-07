@@ -64,7 +64,14 @@
           "locationWhenInUsePermission": "Rah-e-Tazkiyah uses your approximate location only to calculate prayer times on this device."
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Rah-e-Tazkiyah uses the microphone only while you tap to speak a reflection. Your voice is turned into text on this device; no audio is saved or sent anywhere.",
+          "speechRecognitionPermission": "Rah-e-Tazkiyah turns your spoken reflection into text on this device only. No audio is saved or sent anywhere."
+        }
+      ]
     ],
     "scheme": "tazkiyah",
     "experiments": {

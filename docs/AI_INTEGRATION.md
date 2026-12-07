@@ -1,5 +1,21 @@
 # Reflection assistant — how the AI is integrated, step by step
 
+## 0. Free and on-device first
+
+Rah-e-Tazkiyah works completely without AI, without an account and without any API key:
+
+| Feature | Where it runs | Cost | Network |
+| --- | --- | --- | --- |
+| **Reflection mirror** (weekly summary: overview, up to 3 themes, one question, one practice) — `src/services/localReflectionSummary.ts` | On the device, deterministic | Free | None |
+| **Help me begin** (gentle starting questions by inner state) — `src/content/innerStates.ts` | On the device | Free | None |
+| **Voice typing** in evening check-ins and notes — `src/lib/speech/` | On-device speech recognition only (iOS `SFSpeechRecognizer`, Android `SpeechRecognizer`, Chrome/Edge `processLocally`) | Free | None; hidden where only cloud recognition exists |
+| **Online reflection assistant** (this document) | Supabase Edge Function → OpenRouter → a free `:free` model | $0 (free models only) | Only the entries the person ticks, only when they switch it on |
+
+The online assistant is **off by default** for every user (a stored setting reads as *on* only if it
+is exactly `true`). If it is on but can't be reached — offline, not configured in this build, busy,
+or the free model's daily limit is used up — the weekly screen quietly shows the on-device mirror
+instead, with one calm line saying so.
+
 Rah-e-Tazkiyah's optional Reflection assistant uses an **open-weight model reached through
 [OpenRouter](https://openrouter.ai)**, called only from a Supabase Edge Function. OpenRouter is a
 single API in front of many model hosts: it passes each request to one of the companies running the
@@ -17,8 +33,9 @@ Provider and model are server settings, so they can change without an app releas
 | Points religious questions to a qualified scholar | Diagnose or label mental health; give medical advice |
 | | Score, rank, compare, store or analyse what it read |
 
-It is **off by default**. The person turns it on in *Profile → Reflection assistant*. Then, in the
-*Weekly reflection*, they tick the entries to share and press **Summarise selected**.
+It is **off by default**. The person turns it on in *Profile → Online reflection assistant*. Then, in
+the *Weekly reflection*, they tick the entries and press **Ask the online assistant instead** (the
+main button, **Show my reflection mirror**, always stays on the device).
 
 ## 2. Architecture
 
@@ -37,8 +54,8 @@ It is **off by default**. The person turns it on in *Profile → Reflection assi
         │                                                              ▼
         │                                               ┌───────────────────────────────────┐
         └── nothing reaches the app from OpenRouter ─── │ OpenRouter API (OpenAI-compatible) │
-            directly                                    │ openai/gpt-oss-120b → fallback     │
-                                                        │ openai/gpt-oss-20b                 │
+            directly                                    │ google/gemma-4-31b-it:free →       │
+                                                        │ nvidia/nemotron-3.5-super-vl:free  │
                                                         └──────────────┬────────────────────┘
                                                                        ▼
                                                         a model host that fits the data policy
@@ -49,52 +66,63 @@ It is **off by default**. The person turns it on in *Profile → Reflection assi
 | `src/lib/aiPayload.ts` | Builds the only request the app sends: ticked entries only, `consent: true`, size-bounded |
 | `src/lib/ai.ts` | Calls the Edge Function; turns every failure into a calm message |
 | `src/app/assistant.tsx` | The consent screen (on/off, what is shared, who processes it) |
-| `src/features/assistant/AssistantCard.tsx` | Entry picker and result card in the weekly reflection |
+| `src/features/assistant/ReflectionMirrorCard.tsx` | Entry picker and result card in the weekly reflection: on-device mirror by default, online assistant only when switched on, on-device fallback when it fails |
+| `src/services/localReflectionSummary.ts` | The free, on-device mirror (no network) |
 | `supabase/functions/reflection-assistant/index.ts` | Wires secrets, Supabase auth and the usage counter into the handler |
 | `.../handler.ts` | The request pipeline above |
 | `.../provider.ts` | OpenRouter client: timeout, one safe retry, fallback model, data policy, 429 and 402 handling |
 | `.../logic.ts` | Validation, crisis screen, system prompt, output filter |
 | `supabase/migrations/*.sql` | `ai_usage` and `ai_usage_total` tables, `claim_ai_use()` and `release_ai_use()` |
 
-## 3. Model choice
+## 3. Model choice — free models only
 
-Checked against openrouter.ai on **7 December 2026**:
+Checked against `openrouter.ai/api/v1/models` on **7 December 2026**:
 
 | Setting | Model | Why |
 | --- | --- | --- |
-| **Default** (`LLM_MODEL`) | `openai/gpt-oss-120b` | Open-weight, 131,072-token context, and it follows long instruction lists (our safety rules) well. Listed at roughly $0.03 per million input tokens and $0.17 per million output tokens, so one summary costs a small fraction of a cent. |
-| **Fallback** (`LLM_FALLBACK_MODEL`) | `openai/gpt-oss-20b` | The smaller model of the same family. Used only if the main model times out, is down, or has no host available. |
+| **Default** (`LLM_MODEL`) | `google/gemma-4-31b-it:free` | Open-weight, follows instructions well, supports JSON output. **$0** per token. |
+| **Fallback** (`LLM_FALLBACK_MODEL`) | `nvidia/nemotron-3.5-super-vl:free` | A free model from a different host, so one host being busy doesn't stop the assistant. **$0**. |
 
-Any other model on OpenRouter can be used by changing `LLM_MODEL`; the ID is the one shown on the
-model's page (for example `vendor/model-name`).
+**Free-only guard.** With OpenRouter, `OPENROUTER_FREE_ONLY` is on unless set to `false`. The function
+then refuses to call any model whose ID doesn't end in `:free` — a paid main model is never called
+(the assistant reports it isn't connected), and a paid fallback is silently dropped. So a typo in
+`LLM_MODEL` can't turn into a bill.
 
-**About `:free` variants.** OpenRouter lists a free `openai/gpt-oss-120b:free`. Free variants have
-low daily request limits, and they are often served by hosts that may keep or train on prompts. With
-this function's default data policy (§6) such a host is excluded, so a free variant can fail with a
-404. For a private journal the paid model is the better choice; it costs very little.
+**What "free" means on OpenRouter** (see openrouter.ai/pricing and the FAQ):
+- `:free` models cost nothing. Free use is limited to about **20 requests a minute and 50 a day per
+  account** (1,000 a day once an account has bought at least $10 of credit). Failed requests count too.
+- Free models are often busy. A `429` such as `upstream_provider_shared_pool` means the free host is
+  overloaded for everyone, not that you did anything wrong; the app then shows the on-device mirror.
+- Hosts of free models may **keep prompts and use them to train**. That is why the consent screen says
+  so, and why the on-device mirror is the default.
+- Free models are withdrawn from time to time (the `openai/gpt-oss-*:free` variants were, in late
+  2026). If the logs show `404` / `model_unavailable`, pick another `:free` ID from the list below.
 
-**Re-check before launch.** Models and prices change. Look at the model's page on openrouter.ai, or
-list every model ID (this endpoint needs no key):
+**No charge is possible** while the account holds no credit: OpenRouter can only charge prepaid
+credit, and the free-only guard never calls a paid model. To be doubly sure, don't add credit, or set
+the key's credit limit to 0.
+
+**Re-check before launch.** Models change. List every free model ID (this endpoint needs no key):
 
 ```bash
-curl -s https://openrouter.ai/api/v1/models | python3 -m json.tool | grep '"id"'
+curl -s https://openrouter.ai/api/v1/models | python3 -m json.tool | grep '"id": ".*:free"'
 ```
 
-The GPT-OSS models are reasoning models. The function sends `reasoning: { effort: "low", exclude: true }`,
-so their hidden reasoning stays short and never enters the response. For other model families it
-sends no reasoning parameters. Set `LLM_REASONING_EFFORT` (`minimal`, `low`, `medium`, `high`) to
-override this for any model, or `off` to send none.
+Reasoning models: for `gpt-oss` models the function sends `reasoning: { effort: "low", exclude: true }`;
+for other families it sends no reasoning parameters. `LLM_REASONING_EFFORT` (`minimal`, `low`,
+`medium`, `high`, or `off`) overrides this.
 
 ## 4. Step-by-step setup (on a new Supabase project)
 
 ### Step 1 — Create an OpenRouter API key
 1. Sign in at **openrouter.ai**, open **Keys** and create a key named, for example, `rah-e-tazkiyah-production`.
-   Give the key a **credit limit** so a mistake can never spend more than you chose.
-2. Add a small amount of credit to the account (**Credits**). Without credit, paid models answer
-   HTTP 402 and the assistant says it isn't connected.
+   Set its **credit limit to 0**. Free models still work; nothing can be charged.
+2. **Don't add credit** if you want a guaranteed $0 setup.
 3. Copy the key once into your password manager. Don't paste it into chat, code, `app.json` or any `EXPO_PUBLIC_` variable.
-4. Recommended: in OpenRouter's **privacy settings**, leave prompt logging off and don't allow hosts
-   that train on your data (see §6). The function also asks for this on every request.
+4. In OpenRouter's **privacy settings**, leave prompt logging off. Free models are only served by hosts
+   that may keep or train on prompts; if your account blocks those hosts, every free request fails with
+   `404` (`data_policy` in the function logs). Allow them only if you accept that — the consent
+   screen tells people this.
 
 ### Step 2 — Create and link the Supabase project
 Create a new project at supabase.com, then, from the repository root:
@@ -127,12 +155,13 @@ Tip: put a space before the command so most shells keep it out of history, or us
 | Secret | Required | Default | Meaning |
 | --- | --- | --- | --- |
 | `OPENROUTER_API_KEY` | **yes** | — | Your OpenRouter key. Read only inside the Edge Function, and sent only to OpenRouter. |
-| `OPENROUTER_DATA_POLICY` | no | `deny` | Which model hosts may handle the text: `deny` = only hosts that don't keep or train on it; `zdr` = only Zero Data Retention endpoints (strictest; fails if the model has none); `allow` = no restriction. See §6 |
-| `LLM_MODEL` | no | `openai/gpt-oss-120b` | Main model |
+| `OPENROUTER_FREE_ONLY` | no | on | Only models ending in `:free` are ever called. Set `false` only if you deliberately want paid models |
+| `OPENROUTER_DATA_POLICY` | no | `allow` for `:free` models, `deny` for paid | `deny` = only hosts that don't keep or train on the text (no free host qualifies); `zdr` = only Zero Data Retention endpoints; `allow` = no restriction. See §6 |
+| `LLM_MODEL` | no | `google/gemma-4-31b-it:free` | Main model |
 | `AI_DAILY_LIMIT` | no | `5` | Summaries per signed-in person per day (UTC) |
 | `AI_ANON_DAILY_LIMIT` | no | `2` | Summaries per anonymous (signed-out) person per day; never more than `AI_DAILY_LIMIT` |
-| `AI_GLOBAL_DAILY_LIMIT` | no | `300` | Summaries per day across everyone. Protects your OpenRouter credit if someone creates many anonymous accounts |
-| `LLM_FALLBACK_MODEL` | no | `openai/gpt-oss-20b` | Used once when the main model times out, is down or is retired. `none` turns it off |
+| `AI_GLOBAL_DAILY_LIMIT` | no | `40` with a free model (`300` otherwise) | Summaries per day across everyone. Keeps you inside OpenRouter's 50-a-day free allowance, retries included |
+| `LLM_FALLBACK_MODEL` | no | `nvidia/nemotron-3.5-super-vl:free` | Used once when the main model times out, is down or is retired. `none` turns it off |
 | `LLM_TIMEOUT_MS` | no | `15000` | Per-call timeout (1,000–60,000) |
 | `LLM_REASONING_EFFORT` | no | auto | `minimal` / `low` / `medium` / `high`, or `off`. An unknown value is ignored |
 | `LLM_BASE_URL` | no | OpenRouter | Any other OpenAI-compatible endpoint. If set, put its key in `LLM_API_KEY` and set `LLM_MODEL`; the OpenRouter key is never sent there. |
@@ -175,7 +204,7 @@ This uses one real request.
 Only secrets change, and no app release is needed:
 
 ```bash
-npx supabase secrets set LLM_MODEL=openai/gpt-oss-20b
+npx supabase secrets set LLM_MODEL=google/gemma-4-26b-a4b-it:free
 ```
 
 Secrets take effect on the function's next cold start; redeploy to apply them at once. To use a
@@ -189,31 +218,31 @@ different OpenAI-compatible provider instead of OpenRouter, set `LLM_BASE_URL`, 
 | --- | --- | --- |
 | No `OPENROUTER_API_KEY` set | No call is made, no quota is used | "The assistant isn't connected yet…" |
 | Invalid key (401/403) | No retry | "The assistant isn't connected yet…" |
-| Out of credit, or over the key's credit limit (**402**) | No retry. The log line shows `outcome: payment` and `openrouter_credits` or `openrouter_key_limit` | "The assistant isn't connected yet…" |
-| 402 because credit is only held by requests still running | One retry after 0.4 s | Usually nothing |
+| A paid model configured while free-only is on | No call at all | On-device mirror, with a calm note |
+| Out of credit, or over the key's credit limit (**402**) — only possible with a paid model | No retry. The log line shows `outcome: payment` | On-device mirror, with a calm note |
 | Timeout (15 s) | One try on the fallback model, then stop | "The assistant took too long to answer…" |
 | 5xx, a model host failing, or a network error | One retry after 0.4 s (fallback model if set) | "The assistant is resting right now…" |
 | **429** with `retry-after` ≤ 3 s | Waits once, then retries the **same** model | Usually nothing |
-| **429** otherwise | Stops; doesn't switch model, key or account | "The assistant is busy right now…" (HTTP 503 + `Retry-After`) |
+| **429** otherwise (free-tier limit, or the free host is overloaded: `upstream_provider_shared_pool`) | Stops; doesn't switch model, key or account | On-device mirror, with a calm note |
 | Model gone, or no host fits the data policy (**404**) | Fallback model, once | Nothing, or the "resting" message if the fallback has no host either |
 | Malformed JSON or an empty reply | One retry, then a calm error. A reply that parses but breaks a rule is replaced by a neutral reflection | A neutral reflection or the "resting" message |
 | Person's daily limit reached | No call | "You've reached today's limit…" |
 | Overall daily cap reached | No call | "The assistant has had a busy day…" |
 | Any provider-side failure | The day's use is **given back** (`release_ai_use`) | — |
-| Phone offline | The app catches it | "The assistant can't be reached right now…" |
+| Phone offline | The app catches it | On-device mirror, with a calm note |
 
 There are never more than two upstream calls per request. The rest of the app doesn't depend on the
 assistant: journal, reflection, backup and everything else work the same when it is off or down.
 
 **If the assistant keeps saying "resting".** Open *Supabase → Edge Functions → reflection-assistant →
-Logs* and read `provider_status` on the last line. `404` means no model host fits the data policy
-for that model: pick another model, or loosen `OPENROUTER_DATA_POLICY`. `402` means credit. `429`
-means a rate limit. The log never contains what the person wrote.
+Logs* and read `provider_status` / `provider_code` on the last line. `404` means the free model was
+withdrawn or your OpenRouter privacy settings block free hosts (`data_policy`). `429` means the free
+allowance or the free host is busy. The log never contains what the person wrote.
 
-**Cost and limits.** OpenRouter is pay-as-you-go. Each summary uses about 1,500–3,000 tokens, which
-on the default model is a small fraction of a cent. `AI_GLOBAL_DAILY_LIMIT` (default 300) is the
-most the function will ever send in a day, so it also caps the daily spend. Put a credit limit on
-the key as a second guard. Never spread traffic over extra accounts or keys to get past a limit.
+**Cost and limits.** With the defaults, every call is to a `:free` model: **$0**. The free allowance is
+about 50 requests a day per OpenRouter account, failed ones included; `AI_GLOBAL_DAILY_LIMIT`
+(default 40 for free models) keeps the function under it. Never spread traffic over extra accounts or
+keys to get past a limit.
 
 ## 6. Privacy
 
@@ -231,12 +260,14 @@ the key as a second guard. Never spread traffic over extra accounts or keys to g
 7. **At OpenRouter and the model host** — two companies handle the text: OpenRouter, and the host it
    routes the request to. OpenRouter's documentation says it does not store prompts or replies
    unless you opt in to logging; it keeps request metadata (times, token counts). Each model host
-   has its own policy, so every request carries `provider: { data_collection: "deny" }`, which tells
-   OpenRouter to use only hosts that do not keep or train on the text. Set
-   `OPENROUTER_DATA_POLICY=zdr` to require Zero Data Retention endpoints as well (the request fails
-   if the model has none), or `allow` to remove the restriction (then update the consent text; not
-   recommended). Read OpenRouter's current terms and name it, and the fact that it passes text to
-   model hosts, in your privacy policy.
+   has its own policy. **Free models are served by hosts that may keep and train on prompts**, so with
+   a `:free` model the function sends no host restriction (`allow`) and the consent screen says
+   plainly that the host may keep what is shared. With a paid model the default becomes
+   `provider: { data_collection: "deny" }` (only hosts that don't keep or train on text), and
+   `OPENROUTER_DATA_POLICY=zdr` requires Zero Data Retention endpoints. Read OpenRouter's current
+   terms and name it, and the fact that it passes text to model hosts, in your privacy policy.
+8. **The default never leaves the phone** — the Reflection mirror, Help me begin and voice typing all
+   run on the device. Voice typing uses on-device recognition only and saves no audio.
 
 ## 7. Safety layers
 
@@ -266,6 +297,8 @@ npm test
 | `logic.test.ts` | Validation, crisis screen, prompt wrapping, output parsing and filtering |
 | `handler.test.ts` | Authenticated request · unauthenticated rejected · consent enforced · crisis · rulings and invented scripture rejected · daily limit · timeout · invalid responses · HTTP 429 · outages, bad key, retired model · out of credit, no host for the data policy · configuration · **no sensitive data in any log line** |
 | `tests/ai-payload.test.ts` | Only ticked entries are sent; private areas never are; nothing is sent when off |
+| `tests/local-reflection.test.ts` | On-device mirror: at most 7 entries, non-journal data dropped, deterministic, 2–3 sentences, ≤3 themes, one question, one practice, gentle wording, crisis step-aside, bank points at real content |
+| `tests/writing-aids.test.ts` | Voice typing only adds text; Help me begin prompt header; prompt bank stays gentle; web dictation never runs without `processLocally` |
 
 To run the function locally against your new project's local stack:
 
@@ -280,9 +313,9 @@ npx supabase functions serve reflection-assistant --env-file supabase/functions/
 ```
 
 ## 9. Before you launch
-- [ ] Re-check the model IDs and prices (§3).
-- [ ] The OpenRouter key has a credit limit, and the account has credit.
-- [ ] OpenRouter privacy settings: prompt logging off, training hosts not allowed. `OPENROUTER_DATA_POLICY` left at `deny` (or `zdr`).
+- [ ] Re-check that the `:free` model IDs still exist (§3).
+- [ ] The OpenRouter key has a credit limit of 0 and the account holds no credit (guaranteed $0), and `OPENROUTER_FREE_ONLY` is not set to `false`.
+- [ ] OpenRouter privacy settings: prompt logging off; free hosts allowed only if you accept that they may keep prompts (the consent screen says so).
 - [ ] Privacy policy names OpenRouter, and the model hosts it routes to, as processors of text the person chooses to share.
 - [ ] CAPTCHA **off** (not supported by the app yet); a low anonymous sign-in rate limit; `AI_DAILY_LIMIT`, `AI_ANON_DAILY_LIMIT` and `AI_GLOBAL_DAILY_LIMIT` set for your budget.
 - [ ] Have someone with relevant knowledge review a sample of real outputs for tone and religious accuracy.

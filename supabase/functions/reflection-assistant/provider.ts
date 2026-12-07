@@ -20,19 +20,30 @@ export type ProviderConfig = {
   timeoutMs: number;      // per upstream call
   reasoningEffort: string; // '' = pick by model family, 'off' = never send reasoning parameters
   dataPolicy: DataPolicy;  // OpenRouter only: which upstream providers may handle the text
+  freeOnly: boolean;       // OpenRouter only: never call a model that costs money
 };
 
 /**
- * deny  = only providers that do not train on or keep the text (the default);
+ * deny  = only providers that do not train on or keep the text (the default for paid models);
  * zdr   = only Zero Data Retention endpoints (strictest; fails if the model has none);
- * allow = no restriction (needed for most ":free" model variants; not recommended for a journal).
+ * allow = no restriction. The default for `:free` models: no free host offers `deny`, so OpenRouter
+ *         answers 404 for a free model under it. Free hosts may keep the text and train on it, and
+ *         the consent screen says so.
  */
 export type DataPolicy = 'deny' | 'zdr' | 'allow';
 
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
-/** Both models were listed on openrouter.ai when checked on 2026-12-07. */
-export const DEFAULT_MODEL = 'openai/gpt-oss-120b';
-export const DEFAULT_FALLBACK_MODEL = 'openai/gpt-oss-20b';
+/**
+ * Free (`:free`) variants: no charge per token. OpenRouter limits them to 20 requests a minute and
+ * 50 a day per account (1,000 a day once $10 of credit has ever been bought).
+ * Checked against https://openrouter.ai/api/v1/models on 2026-12-07: both are listed at price 0 and
+ * accept JSON output. They run at different companies (Google AI Studio and NVIDIA), so one host's
+ * outage does not take out both. The free GPT-OSS variants used earlier were withdrawn by then.
+ */
+export const DEFAULT_MODEL = 'google/gemma-4-31b-it:free';
+export const DEFAULT_FALLBACK_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
+/** OpenRouter marks every no-cost variant with this suffix. */
+export const isFreeModel = (model: string) => /:free$/i.test(model.trim());
 const MAX_SHORT_WAIT_S = 3;
 const MAX_OUTPUT_TOKENS = 900; // leaves room for a reasoning model's hidden reasoning before the short JSON answer
 
@@ -43,6 +54,10 @@ export function readProviderConfig(get: (name: string) => string | undefined): P
   const fb = get('LLM_FALLBACK_MODEL');
   let fallbackModel = (fb === undefined || fb.trim() === '' ? (openRouter ? DEFAULT_FALLBACK_MODEL : '') : fb).trim();
   if (fallbackModel.toLowerCase() === 'none' || fallbackModel === model) fallbackModel = '';
+  // Free-only is on unless OPENROUTER_FREE_ONLY=false: a paid model is then never called, so no fee
+  // can arise even if LLM_MODEL is changed by mistake.
+  const freeOnly = openRouter && (get('OPENROUTER_FREE_ONLY') || '').trim().toLowerCase() !== 'false';
+  if (freeOnly && fallbackModel && !isFreeModel(fallbackModel)) fallbackModel = '';
   const t = Number(get('LLM_TIMEOUT_MS'));
   const effort = (get('LLM_REASONING_EFFORT') || '').trim().toLowerCase();
   const policy = (get('OPENROUTER_DATA_POLICY') || '').trim().toLowerCase();
@@ -54,15 +69,20 @@ export function readProviderConfig(get: (name: string) => string | undefined): P
     fallbackModel,
     timeoutMs: Number.isFinite(t) && t >= 1000 && t <= 60000 ? t : 15000,
     reasoningEffort: effort === 'off' || EFFORTS.has(effort) ? effort : '', // an unknown value would be a 400 on every request
-    dataPolicy: policy === 'zdr' || policy === 'allow' ? policy : 'deny',
+    dataPolicy: policy === 'zdr' || policy === 'allow' || policy === 'deny' ? policy : isFreeModel(model) ? 'allow' : 'deny',
+    freeOnly,
   };
 }
 
 const EFFORTS = new Set(['minimal', 'low', 'medium', 'high', 'xhigh', 'none']);
 const isOpenRouter = (c: ProviderConfig) => c.baseUrl === OPENROUTER_BASE_URL;
 
-/** Is the provider usable at all? (OpenRouter always needs a key; a custom base URL may not.) */
-export const isConfigured = (c: ProviderConfig) => !!c.model && (!isOpenRouter(c) || !!c.apiKey);
+/**
+ * Is the provider usable at all? OpenRouter always needs a key (a custom base URL may not), and in
+ * free-only mode the main model must be a `:free` variant.
+ */
+export const isConfigured = (c: ProviderConfig) =>
+  !!c.model && (!isOpenRouter(c) || (!!c.apiKey && (!c.freeOnly || isFreeModel(c.model))));
 
 /**
  * Reasoning models spend output tokens thinking. For this short mirror-back task we ask for the
@@ -107,9 +127,23 @@ const MODEL_GONE = new Set(['model_not_found', 'model_decommissioned', 'model_de
 /**
  * OpenRouter's `error.code` is the HTTP status as a number, so the useful enum is in
  * `error.metadata`. Other providers put a short string in `error.code` or `error.type`.
- * The message is never read: it can echo model output.
+ * The message itself is never kept or logged (it can echo model output): at most it is matched
+ * against a few fixed phrases by reasonCode, and only that enum survives.
  */
-const errorCode = (err: any) => safeCode(err?.code) || safeCode(err?.type) || safeCode(err?.metadata?.limit_source) || safeCode(err?.metadata?.error_type);
+const errorCode = (err: any) => safeCode(err?.code) || safeCode(err?.type) || safeCode(err?.metadata?.limit_source) || safeCode(err?.metadata?.error_type) || reasonCode(err?.message);
+
+/**
+ * OpenRouter's 404 carries no machine-readable code, only a sentence. Turn the few reasons that
+ * matter into a fixed enum so the log can say why, without keeping any of the sentence itself.
+ */
+function reasonCode(message: unknown): string {
+  if (typeof message !== 'string') return '';
+  const m = message.slice(0, 300).toLowerCase();
+  if (/data policy|privacy|publication|training/.test(m)) return 'data_policy';
+  if (/no endpoints? found|no allowed providers|no providers? available/.test(m)) return 'no_endpoints';
+  if (/not a valid model|model .*not found|no such model|unknown model/.test(m)) return 'model_not_found';
+  return '';
+}
 
 type Failure = Omit<ModelFailure, 'attempts'>;
 function classify(status: number, code: string, retryAfterS?: number): Failure {

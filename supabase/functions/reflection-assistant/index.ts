@@ -5,12 +5,15 @@
  *
  * The app never talks to OpenRouter and never sees the key. Configure with Supabase secrets:
  *   OPENROUTER_API_KEY   required — created at openrouter.ai, set in Edge Functions → Secrets
- *   OPENROUTER_DATA_POLICY optional — deny (default) | zdr | allow: which model hosts may handle the text
- *   LLM_MODEL            optional — default openai/gpt-oss-120b
- *   LLM_FALLBACK_MODEL   optional — default openai/gpt-oss-20b ("none" to disable)
+ *   OPENROUTER_DATA_POLICY optional — allow | deny | zdr: which model hosts may handle the text.
+ *                        Default: allow for :free models (no free host offers more), deny for paid ones
+ *   OPENROUTER_FREE_ONLY optional — default true: only `:free` models are ever called, so there is no fee
+ *   LLM_MODEL            optional — default google/gemma-4-31b-it:free
+ *   LLM_FALLBACK_MODEL   optional — default nvidia/nemotron-3.5-super-vl:free ("none" to disable)
  *   AI_DAILY_LIMIT       optional — summaries per signed-in person per day, default 5
  *   AI_ANON_DAILY_LIMIT  optional — summaries per anonymous (signed-out) person per day, default 2
- *   AI_GLOBAL_DAILY_LIMIT optional — summaries per day across everyone, default 300 (protects the shared quota)
+ *   AI_GLOBAL_DAILY_LIMIT optional — summaries per day across everyone; default 40 on a free model
+ *                        (OpenRouter allows 50 free requests a day per account), otherwise 300
  *   LLM_BASE_URL         optional — any other OpenAI-compatible endpoint (then LLM_API_KEY is its key)
  *   LLM_TIMEOUT_MS, LLM_REASONING_EFFORT   optional tuning, see docs/AI_INTEGRATION.md
  *
@@ -19,18 +22,21 @@
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { createHandler } from './handler.ts';
-import { readProviderConfig } from './provider.ts';
+import { isFreeModel, readProviderConfig } from './provider.ts';
 import { publishableKey, secretKey } from '../_shared/keys.ts';
 
 const url = Deno.env.get('SUPABASE_URL')!;
 const anonKey = publishableKey();
 const admin = createClient(url, secretKey(), { auth: { persistSession: false } });
 const positiveInt = (name: string, fallback: number) => { const n = Number(Deno.env.get(name)); return Number.isInteger(n) && n > 0 ? n : fallback; };
+const config = readProviderConfig(name => Deno.env.get(name));
 const anonLimit = positiveInt('AI_ANON_DAILY_LIMIT', 2);
-const globalLimit = positiveInt('AI_GLOBAL_DAILY_LIMIT', 300);
+// OpenRouter's free allowance is 50 requests a day per account, and failed requests count too, so
+// stay below it. A request the provider fails on is given back and does not count here.
+const globalLimit = positiveInt('AI_GLOBAL_DAILY_LIMIT', isFreeModel(config.model) ? 40 : 300);
 
 Deno.serve(createHandler({
-  config: readProviderConfig(name => Deno.env.get(name)),
+  config,
   dailyLimit: positiveInt('AI_DAILY_LIMIT', 5),
   getUserId: async authorization => {
     const asUser = createClient(url, anonKey, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false } });

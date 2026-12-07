@@ -207,7 +207,7 @@ export default function Profile() {
       </Card>
       <Gap h={10} />
       <Group>
-        <ListRow icon="auto_awesome" title="Reflection assistant" sub={`Optional · reads only entries you choose · ${s.aiOn ? 'on' : 'off'}`} onPress={() => router.push('/assistant')} last />
+        <ListRow icon="auto_awesome" title="Online reflection assistant" sub={`Optional · off unless you turn it on · ${s.aiOn ? 'on' : 'off'}`} onPress={() => router.push('/assistant')} last />
       </Group>
 
       <SectionLabel>Appearance & language</SectionLabel>

@@ -1,7 +1,7 @@
 /**
  * Reflection assistant client.
  *
- *   app ──▶ our Supabase Edge Function ──▶ OpenRouter ──▶ hosted open-weight model
+ *   app ──▶ our Supabase Edge Function ──▶ OpenRouter ──▶ free hosted open-weight model (`:free`)
  *
  * The app never talks to the model provider and holds no provider key. Which provider and model
  * are used is server configuration (Supabase secrets) — nothing here changes when they do.

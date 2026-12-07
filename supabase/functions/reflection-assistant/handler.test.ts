@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHandler, MESSAGES, type Deps, type LogEvent } from './handler.ts';
 import { FALLBACK, SUPPORT_RESPONSE } from './logic.ts';
-import { DEFAULT_FALLBACK_MODEL, DEFAULT_MODEL, OPENROUTER_BASE_URL, readProviderConfig, reasoningParams, routingParams } from './provider.ts';
+import { DEFAULT_FALLBACK_MODEL, DEFAULT_MODEL, isConfigured, isFreeModel, OPENROUTER_BASE_URL, readProviderConfig, reasoningParams, routingParams } from './provider.ts';
 
 const KEY = 'test-only-fake-provider-key-0000'; // deliberately not in a real key format
 const SECRET_ENTRY = 'ZEBRA-PRIVATE I was sharp with Bilal when he asked for help. I want to pause before answering when I am tired.';
@@ -63,13 +63,15 @@ async function main() {
   assert.equal(h.calls.length, 1);
   assert.equal(h.calls[0].url, 'https://openrouter.ai/api/v1/chat/completions');
   assert.equal(h.calls[0].headers.Authorization, `Bearer ${KEY}`);
-  assert.equal(h.calls[0].body.model, 'openai/gpt-oss-120b');
+  assert.equal(h.calls[0].body.model, 'google/gemma-4-31b-it:free');
   assert.deepEqual(h.calls[0].body.response_format, { type: 'json_object' });
   assert.equal(h.calls[0].body.stream, false);
-  assert.deepEqual(h.calls[0].body.reasoning, { effort: 'low', exclude: true }, 'light reasoning, kept out of the response');
-  assert.ok(!('include_reasoning' in h.calls[0].body) && !('reasoning_effort' in h.calls[0].body));
+  assert.ok(!('reasoning' in h.calls[0].body) && !('include_reasoning' in h.calls[0].body) && !('reasoning_effort' in h.calls[0].body), 'no reasoning parameters guessed for the default model');
+  const hg = harness([completion(goodContent)], {}, { OPENROUTER_API_KEY: KEY, LLM_MODEL: 'openai/gpt-oss-120b:free' });
+  await hg.post(body());
+  assert.deepEqual(hg.calls[0].body.reasoning, { effort: 'low', exclude: true }, 'GPT-OSS: light reasoning, kept out of the response');
   assert.ok(h.calls[0].body.max_tokens > 0 && h.calls[0].body.max_completion_tokens === undefined);
-  assert.deepEqual(h.calls[0].body.provider, { data_collection: 'deny' }, 'only providers that do not keep or train on the text');
+  assert.equal(h.calls[0].body.provider, undefined, 'free models: no free host offers data_collection "deny", so none is asked for');
   assert.deepEqual(Object.keys(h.calls[0].headers).sort(), ['Authorization', 'Content-Type'], 'no app-identifying headers are sent');
   assert.equal(h.calls[0].body.user, undefined, 'no user identifier is sent to the provider');
   assert.ok(!JSON.stringify(h.calls[0].body).includes('user-1'));
@@ -268,6 +270,12 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   assert.equal(rn.status, 502);
   assert.deepEqual(noRoute.calls.map(c => c.body.model), [DEFAULT_MODEL, DEFAULT_FALLBACK_MODEL]);
   assert.equal(noRoute.logs.at(-1)!.provider_status, 404);
+  assert.equal(noRoute.logs.at(-1)!.provider_code, 'data_policy', 'the reason is logged as a fixed code, never as text');
+  for (const [message, code] of [['No endpoints found for openai/x:free.', 'no_endpoints'], ['openai/x is not a valid model ID', 'model_not_found'], ['Something else MANGO-OUTPUT', undefined]] as const) {
+    const hx = harness([{ status: 404, json: { error: { code: 404, message } } }], {}, { OPENROUTER_API_KEY: KEY, LLM_FALLBACK_MODEL: 'none' });
+    await hx.post(body());
+    assert.equal(hx.logs.at(-1)!.provider_code, code);
+  }
 
   // An upstream provider failing after OpenRouter answered 200: the error is in the body.
   const late = harness([{ status: 200, json: { error: { code: 502, message: 'Provider returned error SECRET-UPSTREAM' } } }, completion(goodContent)]);
@@ -319,7 +327,8 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
 // ── 12. Configuration ────────────────────────────────────────────────────────────────────────
 {
   const d = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY } as Record<string, string>)[n]);
-  assert.deepEqual([d.baseUrl, d.model, d.fallbackModel, d.timeoutMs], [OPENROUTER_BASE_URL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 15000]);
+  assert.deepEqual([d.baseUrl, d.model, d.fallbackModel, d.timeoutMs], [OPENROUTER_BASE_URL, 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-super-vl:free', 15000]);
+  assert.ok(d.freeOnly && isFreeModel(d.model) && isFreeModel(d.fallbackModel), 'free models and free-only by default');
   const q = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b', LLM_FALLBACK_MODEL: 'none' } as Record<string, string>)[n]);
   assert.deepEqual([q.model, q.fallbackModel], ['qwen/qwen3.8-27b', '']);
   assert.deepEqual(reasoningParams('qwen/qwen3.8-27b', ''), {}, 'no reasoning parameters are guessed for other model families');
@@ -331,8 +340,13 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   const cfg = (env: Record<string, string>) => readProviderConfig(n => env[n]);
   assert.equal(cfg({ OPENROUTER_API_KEY: KEY, LLM_REASONING_EFFORT: 'maximum' }).reasoningEffort, '', 'an unknown effort is ignored, not sent');
   assert.equal(cfg({ OPENROUTER_API_KEY: KEY, LLM_REASONING_EFFORT: ' Medium ' }).reasoningEffort, 'medium');
-  // Data policy: private by default.
-  assert.deepEqual([cfg({}).dataPolicy, cfg({ OPENROUTER_DATA_POLICY: 'ZDR' }).dataPolicy, cfg({ OPENROUTER_DATA_POLICY: 'allow' }).dataPolicy, cfg({ OPENROUTER_DATA_POLICY: 'anything' }).dataPolicy], ['deny', 'zdr', 'allow', 'deny']);
+  // Data policy: open for free models (no free host offers more), private by default for paid ones.
+  const paidEnv = { OPENROUTER_API_KEY: KEY, LLM_MODEL: 'openai/gpt-oss-120b', OPENROUTER_FREE_ONLY: 'false' };
+  assert.deepEqual([cfg({}).dataPolicy, cfg(paidEnv).dataPolicy, cfg({ ...paidEnv, OPENROUTER_DATA_POLICY: 'anything' }).dataPolicy], ['allow', 'deny', 'deny']);
+  assert.deepEqual([cfg({ OPENROUTER_DATA_POLICY: 'ZDR' }).dataPolicy, cfg({ OPENROUTER_DATA_POLICY: 'deny' }).dataPolicy, cfg({ ...paidEnv, OPENROUTER_DATA_POLICY: 'allow' }).dataPolicy], ['zdr', 'deny', 'allow'], 'an explicit policy always wins');
+  const hp = harness([completion(goodContent)], {}, paidEnv);
+  await hp.post(body());
+  assert.deepEqual(hp.calls[0].body.provider, { data_collection: 'deny' }, 'paid models: only hosts that do not keep or train on the text');
   assert.deepEqual(routingParams('deny'), { provider: { data_collection: 'deny' } });
   assert.deepEqual(routingParams('zdr'), { provider: { data_collection: 'deny', zdr: true } });
   assert.deepEqual(routingParams('allow'), {});
@@ -340,7 +354,7 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   await hz.post(body());
   assert.deepEqual(hz.calls[0].body.provider, { data_collection: 'deny', zdr: true });
   assert.equal(cfg({ LLM_API_KEY: KEY }).apiKey, KEY, 'LLM_API_KEY also works for OpenRouter');
-  const same = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'openai/gpt-oss-20b' } as Record<string, string>)[n]);
+  const same = readProviderConfig(n => ({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'nvidia/nemotron-3.5-super-vl:free' } as Record<string, string>)[n]);
   assert.equal(same.fallbackModel, '', 'fallback is dropped when it equals the primary');
   const other = readProviderConfig(n => ({ LLM_BASE_URL: 'https://llm.example.com/v1/', LLM_MODEL: 'some-model', LLM_API_KEY: 'k' } as Record<string, string>)[n]);
   assert.deepEqual([other.baseUrl, other.model, other.fallbackModel, other.apiKey], ['https://llm.example.com/v1', 'some-model', '', 'k']);
@@ -353,7 +367,24 @@ pass('rulings, invented scripture and diagnoses are replaced by the neutral fall
   assert.equal(ho.calls[0].headers.Authorization, undefined);
   assert.ok(!('provider' in ho.calls[0].body) && !('reasoning' in ho.calls[0].body) && !('max_tokens' in ho.calls[0].body));
   assert.ok(ho.calls[0].body.max_completion_tokens > 0);
-  const hq = harness([completion(goodContent)], {}, { OPENROUTER_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b' });
+  // Free-only (the default): a paid model is never called, so no fee can arise.
+  const paid = harness([completion(goodContent)], {}, { OPENROUTER_API_KEY: KEY, LLM_MODEL: 'openai/gpt-oss-120b' });
+  const rp = await paid.post(body());
+  assert.equal(rp.status, 503);
+  assert.equal(rp.json.code, 'not_connected');
+  assert.equal(paid.calls.length, 0, 'a paid main model is refused before any call');
+  assert.equal(paid.state.bumps, 0);
+  assert.equal(cfg({ OPENROUTER_API_KEY: KEY, LLM_FALLBACK_MODEL: 'openai/gpt-oss-20b' }).fallbackModel, '', 'a paid fallback is dropped in free-only mode');
+  assert.equal(cfg({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b:FREE' }).model, 'qwen/qwen3.8-27b:FREE');
+  assert.ok(isConfigured(cfg({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b:free' })));
+  assert.ok(isConfigured(cfg({ OPENROUTER_API_KEY: KEY, LLM_MODEL: 'openai/gpt-oss-120b', OPENROUTER_FREE_ONLY: 'false' })), 'paid models only when explicitly allowed');
+  assert.ok(!cfg({ OPENROUTER_API_KEY: KEY, OPENROUTER_FREE_ONLY: ' FALSE ' }).freeOnly);
+  assert.ok(cfg({ OPENROUTER_API_KEY: KEY, OPENROUTER_FREE_ONLY: 'no' }).freeOnly, 'anything but "false" keeps free-only on');
+  assert.ok(!cfg(env2).freeOnly, 'free-only applies to OpenRouter only');
+  const fbFree = harness([{ status: 503, json: { error: { code: 503, message: 'x' } } }, completion(goodContent)]);
+  assert.equal((await fbFree.post(body())).status, 200);
+  assert.ok(fbFree.calls.every(c => isFreeModel(c.body.model)), 'every call, fallback included, uses a free model');
+  const hq = harness([completion(goodContent)], {}, { OPENROUTER_API_KEY: KEY, LLM_MODEL: 'qwen/qwen3.8-27b', OPENROUTER_FREE_ONLY: 'false' });
   await hq.post(body());
   assert.equal(hq.calls[0].body.model, 'qwen/qwen3.8-27b');
   assert.ok(!('reasoning' in hq.calls[0].body) && !('reasoning_effort' in hq.calls[0].body));
