@@ -19,10 +19,11 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { createHandler } from './handler.ts';
 import { readProviderConfig } from './provider.ts';
+import { publishableKey, secretKey } from '../_shared/keys.ts';
 
 const url = Deno.env.get('SUPABASE_URL')!;
-const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+const anonKey = publishableKey();
+const admin = createClient(url, secretKey(), { auth: { persistSession: false } });
 const positiveInt = (name: string, fallback: number) => { const n = Number(Deno.env.get(name)); return Number.isInteger(n) && n > 0 ? n : fallback; };
 const anonLimit = positiveInt('AI_ANON_DAILY_LIMIT', 2);
 const globalLimit = positiveInt('AI_GLOBAL_DAILY_LIMIT', 300);

@@ -45,7 +45,7 @@ English only today. Arabic, Urdu, Malay, Indonesian, Turkish and French are list
 | Backend | Supabase (optional): auth, one backup table, two Edge Functions |
 | AI | Groq-hosted open-weight model, reached only through an Edge Function |
 | Prayer times | `adhan` library, calculated on the device |
-| App identifiers | Display name `Rah-e-Tazkiyah`. Unchanged from before the rename: iOS bundle and Android package `com.uniqbotz.tazkiyah`, URL scheme `tazkiyah://`, Expo slug `tazkiyah`, storage keys `muhasaba.*` |
+| App identifiers | Display name `Rah-e-Tazkiyah`. iOS bundle and Android package `com.rahetazkiyah.app`. Unchanged from before the rename: URL scheme `tazkiyah://`, Expo slug `tazkiyah`, storage keys `muhasaba.*` |
 
 About 8,800 lines of TypeScript in `src/`.
 
@@ -227,8 +227,9 @@ migration has not been applied there. All tables are empty.
 ## 10. Open decisions
 
 - **App identifiers after the rename.** The display name is now Rah-e-Tazkiyah ("Tazkiyah" and
-  "Muhasabah" alone were both taken on the App Store and Google Play). The bundle ID, Android
-  package, URL scheme, Expo slug and storage keys still use the old words, on purpose: changing the
+  "Muhasabah" alone were both taken on the App Store and Google Play). The bundle ID and Android
+  package are `com.rahetazkiyah.app`. The URL scheme, Expo slug and storage keys still use the old
+  words, on purpose: changing the
   scheme breaks the Supabase redirect URL until the dashboard is updated, and changing the storage
   keys would orphan saved data. Decide on the bundle ID before the first store submission, because
   it cannot be changed afterwards. Store availability of "Rah-e-Tazkiyah" has not been checked.

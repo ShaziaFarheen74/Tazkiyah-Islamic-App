@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.uniqbotz.tazkiyah",
+      "bundleIdentifier": "com.rahetazkiyah.app",
       "usesAppleSignIn": true,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Rah-e-Tazkiyah uses Face ID so only you can open your reflections."
@@ -22,7 +22,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.uniqbotz.tazkiyah"
+      "package": "com.rahetazkiyah.app"
     },
     "web": {
       "favicon": "./assets/favicon.png",

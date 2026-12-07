@@ -38,12 +38,28 @@ npx supabase secrets set GROQ_API_KEY=<your-groq-key> LLM_MODEL=openai/gpt-oss-1
 npx supabase functions deploy reflection-assistant     # see docs/AI_INTEGRATION.md
 ```
 
+### The hosted project
+
+The Supabase project used for this app already has the schema applied and both functions deployed
+(`reflection-assistant`, `delete-account`), so the CLI steps above are only needed for a fresh
+project. What is still added by hand:
+
+| Where | Name | Needed for |
+| --- | --- | --- |
+| App build environment (`.env.local`, EAS, or your web host) | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Everything online. Both are public values; without them the app runs offline only. |
+| Supabase → Edge Functions → Secrets | `GROQ_API_KEY` | The Reflection assistant. Without it the assistant says it isn't connected; nothing else is affected. |
+| Supabase → Authentication | The provider settings in the table below | Sign-in, and therefore the encrypted backup |
+
+The functions read Supabase's own keys from the environment Supabase provides
+(`SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS`, falling back to the legacy pair), so no
+Supabase key is ever added as a secret by hand.
+
 ### Authentication providers (Dashboard → Authentication)
 
 | Provider | What to configure |
 | --- | --- |
 | **Email** | Enable. In *Email templates → Magic Link* include `{{ .Token }}` so people receive the 6-digit code the app asks for. Configure custom SMTP before launch. |
-| **Apple** | Enable; add your iOS bundle id (`com.uniqbotz.tazkiyah`) under *Client IDs*. Native sign-in on iOS uses the identity token; Android/web use the OAuth flow (needs a Services ID + key). |
+| **Apple** | Enable; add your iOS bundle id (`com.rahetazkiyah.app`) under *Client IDs*. Native sign-in on iOS uses the identity token; Android/web use the OAuth flow (needs a Services ID + key). |
 | **Google** | Enable; create OAuth credentials in Google Cloud and paste the client id/secret. |
 | **Anonymous** | Enable (used only for the assistant when someone has no account). |
 | **URL configuration** | Add `tazkiyah://auth-callback` to *Redirect URLs*. |
