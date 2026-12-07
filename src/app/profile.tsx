@@ -1,28 +1,27 @@
-import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
+import { PinCreate } from '@/components/PinCreate';
 import { BackPill, Button, Card, Chip, Field, Gap, Group, IconBadge, ListRow, Notice, Row, Screen, T, Toggle } from '@/components/ui';
 import { demoEnabled, loadDemo } from '@/content/demo';
 import { AREAS } from '@/content/library';
-import { PhraseGrid, RestoreForm, useAccountFlow, useSignedIn } from '@/features/account/AccountFlow';
 import { AreaGrid, canEnableLock, lockLabel, presetLabel, ReminderEditor } from '@/features/onboarding/shared';
-import { signOut } from '@/lib/auth';
-import { backupInfo, deleteRemoteAccount, forgetRecoveryPhrase, getStoredPhrase, pushBackup } from '@/lib/backup';
+import { deleteRemoteAccount } from '@/lib/backup';
 import { addDays, fmtHijri, fmtMinutes, fmtShort, fromKey, MONTHS, toHijri, weekStartKey } from '@/lib/dates';
 import { exportPdf, exportText } from '@/lib/exporter';
 import { ensureNotificationPermission } from '@/lib/notifications';
 import { detectLocation } from '@/lib/prayerTimes';
+import { clearPin, setPin } from '@/lib/pin';
 import { promptInstall, useInstall } from '@/lib/pwa';
-import { wipeDevice } from '@/lib/vault';
+import { resetDevice } from '@/lib/reset';
 import type { Settings, ThemePref } from '@/store/types';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 
-type SheetId = null | 'name' | 'areas' | 'reminder' | 'location' | 'calc' | 'theme' | 'language' | 'export' | 'delete' | 'account' | 'install';
+type SheetId = null | 'name' | 'areas' | 'reminder' | 'location' | 'calc' | 'theme' | 'language' | 'export' | 'delete' | 'pin' | 'install';
 
 const CALC: { id: Settings['calcMethod']; label: string; sub: string }[] = [
   { id: 'MuslimWorldLeague', label: 'Muslim World League', sub: 'Fajr 18° · ʿIshāʾ 17°' },
@@ -67,30 +66,17 @@ export default function Profile() {
   const { c } = useTheme();
   const s = useStore(st => st.settings);
   const setSettings = useStore(st => st.setSettings);
-  const { signedIn, email } = useSignedIn();
   const [sheet, setSheet] = useState<SheetId>(null);
   const [nameDraft, setNameDraft] = useState('');
   const [delText, setDelText] = useState('');
-  const [delNeedsSignIn, setDelNeedsSignIn] = useState(false);
-  const [busy, setBusy] = useState<'' | 'locate' | 'backup' | 'delete' | 'export'>('');
-  const [lastBackup, setLastBackup] = useState<string | null>(null);
-  const [accountView, setAccountView] = useState<'main' | 'phrase' | 'restore'>('main');
-  const [phrase, setPhrase] = useState<string | null>(null);
-  const close = () => { setSheet(null); setAccountView('main'); flow.reset(); };
+  const [busy, setBusy] = useState<'' | 'locate' | 'delete' | 'export' | 'pin'>('');
+  const close = () => setSheet(null);
   const install = useInstall();
   // Where the browser offers its own install dialog, use it; otherwise show the steps.
   const onInstall = async () => {
     if (install !== 'prompt') { setSheet('install'); return; }
     if (await promptInstall()) toast('Rah-e-Tazkiyah is installed');
   };
-  const flow = useAccountFlow({ onDone: () => { refreshBackup(); setAccountView('main'); } });
-
-  const refreshBackup = async () => {
-    const info = await backupInfo();
-    setLastBackup(info.exists && info.updatedAt ? info.updatedAt : null);
-    setPhrase(await getStoredPhrase());
-  };
-  useEffect(() => { if (sheet === 'account' && signedIn) refreshBackup(); }, [sheet, signedIn]);
 
   const since = fromKey(s.since);
   const ws = weekStartKey();
@@ -115,37 +101,33 @@ export default function Profile() {
     toast(`Prayer times set for ${res.label}`);
     setSheet(null);
   };
-  const backUpNow = async () => {
-    if (!phrase) { await flow.afterSignIn(); return; }
-    setBusy('backup');
-    setSettings({ backup: true });
-    const res = await pushBackup();
-    setBusy('');
-    if (res.ok) { setLastBackup(res.at ?? new Date().toISOString()); toast('Backed up — encrypted before it left this device'); }
-    else toast(res.error);
-  };
   const runExport = async (kind: 'pdf' | 'text') => {
     setBusy('export');
     try { await (kind === 'pdf' ? exportPdf() : exportText()); setSheet(null); }
     catch { toast('The export couldn’t be created. Please try again.'); }
     setBusy('');
   };
-  const deleteEverything = async (deviceOnly = false) => {
-    setBusy('delete');
-    const res = await deleteRemoteAccount({ deviceOnly });
-    if (!res.ok && 'needsSignIn' in res) { setBusy(''); setDelNeedsSignIn(true); return; }
-    if (!res.ok) { setBusy(''); toast('We couldn’t reach the server to delete your backup. Nothing was removed — try again when you’re online.'); return; }
-    try {
-      await forgetRecoveryPhrase();
-      if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync();
-      await wipeDevice();
-    } catch { /* keep going: the local reset below still clears everything in memory and on disk */ }
-    useStore.getState().resetAll();
-    setBusy(''); setSheet(null); setDelText(''); setDelNeedsSignIn(false);
-    router.replace('/onboarding');
-    toast(deviceOnly ? 'Everything on this device has been deleted' : 'Everything has been deleted');
+  const savePin = async (pin: string, length: number) => {
+    setBusy('pin');
+    try { await setPin(pin); setSettings({ pinSet: true, pinLength: length }); toast(s.pinSet ? 'Your PIN has been changed' : 'PIN set · asked each time you open the app'); setSheet(null); }
+    catch { toast('The PIN couldn’t be saved. Please try again.'); }
+    setBusy('');
   };
-  const fmtWhen = (iso: string) => { const d = new Date(iso); return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} at ${fmtMinutes(d.getHours() * 60 + d.getMinutes())}`; };
+  const removePin = async () => {
+    await clearPin();
+    setSettings({ pinSet: false, lock: false });
+    toast('PIN removed'); setSheet(null);
+  };
+  const deleteEverything = async () => {
+    setBusy('delete');
+    // Older versions offered an online backup; remove it too when this device is still signed in to one.
+    const res = await deleteRemoteAccount({ deviceOnly: false });
+    if (!res.ok && !('needsSignIn' in res)) { setBusy(''); toast('We couldn’t reach the server to delete your old backup. Nothing was removed — try again when you’re online.'); return; }
+    await resetDevice();
+    setBusy(''); setSheet(null); setDelText('');
+    router.replace('/onboarding');
+    toast('Everything has been deleted');
+  };
 
   return (
     <Screen>
@@ -189,20 +171,26 @@ export default function Profile() {
 
       <SectionLabel>Privacy</SectionLabel>
       <Group>
-        <ListRow icon="face" title={lockLabel} sub="Asked each time you open the app" right={<Toggle value={s.lock} a11y={lockLabel} onChange={async v => { if (!v) setSettings({ lock: false }); else if (await canEnableLock()) setSettings({ lock: true }); }} />} />
+        <ListRow icon="dialpad" title={s.pinSet ? 'Change PIN' : 'Set a PIN'} sub={s.pinSet ? `${s.pinLength} digits · asked each time you open the app` : 'Keep the app closed to anyone else on this phone'} onPress={() => setSheet('pin')} />
+        {s.pinSet && Platform.OS !== 'web' ? <ListRow icon="face" title={lockLabel} sub="A quicker way in. Your PIN still works." right={<Toggle value={s.lock} a11y={lockLabel} onChange={async v => { if (!v) setSettings({ lock: false }); else if (await canEnableLock()) setSettings({ lock: true }); }} />} /> : null}
         <ListRow icon="notifications_off" title="Hide text in notifications" sub="Reminders show only “Time to reflect”" right={<Toggle value={s.hidePreview} a11y="Hide text in notifications" onChange={v => setSettings({ hidePreview: v })} />} />
-        <ListRow icon="cloud_lock" title="Encrypted backup" sub={signedIn && s.backup ? 'On · only you hold the key — we can’t read it' : 'Only you hold the key — we can’t read it'} onPress={() => setSheet('account')} last />
+        <ListRow icon="insights" title="Help improve the app" sub="Shares your name, city and which screens you open. Never what you write." right={<Toggle value={s.shareUsage} a11y="Help improve the app by sharing usage" onChange={v => setSettings({ shareUsage: v })} />} last />
       </Group>
 
       <SectionLabel>How your data is treated</SectionLabel>
       <Card pad={16}>
         <Row gap={10}><Icon name="lock" size={18} color={c.forest} filled /><T v="label">Sensitive reflections</T></Row>
-        <T v="caption" style={{ marginTop: 6 }}>Muhasaba (self-reflection) answers, journal, Between Me & Allah, duʿāʾs (personal prayers), Rights notes. Kept on this device and hidden from notifications; backups are end-to-end encrypted. Nothing leaves your phone unless you back up, or choose entries to share with the optional assistant.</T>
+        <T v="caption" style={{ marginTop: 6 }}>Muhasaba (self-reflection) answers, journal, Between Me & Allah, duʿāʾs (personal prayers), Rights notes. Kept on this device, encrypted, and hidden from notifications. Nothing you write leaves your phone unless you choose entries to share with the optional assistant.</T>
       </Card>
       <Gap h={10} />
       <Card pad={16}>
         <Row gap={10}><Icon name="checklist" size={18} color={c.forest} /><T v="label">Habit records</T></Row>
         <T v="caption" style={{ marginTop: 6 }}>Salah (namaz), Qur’an pages, adhkār (remembrance) ticks, good deeds. Private and encrypted at rest, never shared or compared with anyone.</T>
+      </Card>
+      <Gap h={10} />
+      <Card pad={16}>
+        <Row gap={10}><Icon name="insights" size={18} color={c.forest} /><T v="label">Usage counts</T></Row>
+        <T v="caption" style={{ marginTop: 6 }}>{s.shareUsage ? 'On. ' : 'Off. '}When on, the app’s maker sees your name, your city and country, your phone type, and which screens and features you open, with the time. Never your reflections, notes or duʿāʾs.</T>
       </Card>
       <Gap h={10} />
       <Group>
@@ -228,7 +216,7 @@ export default function Profile() {
       <Group>
         <ListRow icon="download" title="Export your journal" sub="PDF or plain text, for you to keep" onPress={() => setSheet('export')} />
         {demoEnabled ? <ListRow icon="science" title="Load sample data" sub="Development only · replaces what’s on this device" onPress={() => { loadDemo(); toast('Sample data loaded'); }} /> : null}
-        <ListRow icon="delete_forever" title="Delete account and data" danger onPress={() => { setDelText(''); setDelNeedsSignIn(false); setSheet('delete'); }} last />
+        <ListRow icon="delete_forever" title="Delete account and data" danger onPress={() => { setDelText(''); setSheet('delete'); }} last />
       </Group>
 
       <Gap h={28} />
@@ -262,10 +250,10 @@ export default function Profile() {
 
       <Sheet visible={sheet === 'name'} onClose={close}>
         <T v="section">What should we call you?</T>
-        <T style={{ marginTop: 6, marginBottom: 14 }}>Only used to greet you. It stays on this device.</T>
-        <Field value={nameDraft} onChangeText={setNameDraft} serif={false} placeholder="Your first name" autoCapitalize="words" maxLength={40} accessibilityLabel="Your name" autoFocus />
+        <T style={{ marginTop: 6, marginBottom: 14 }}>Shown on your profile and used to greet you.</T>
+        <Field value={nameDraft} onChangeText={setNameDraft} serif={false} placeholder="Your name" autoCapitalize="words" maxLength={24} accessibilityLabel="Your name" autoFocus />
         <Gap h={16} />
-        <Button label="Save" full onPress={() => { setSettings({ name: nameDraft.trim() }); close(); }} />
+        <Button label="Save" full disabled={nameDraft.trim().length < 2} onPress={() => { setSettings({ name: nameDraft.trim() }); close(); }} />
       </Sheet>
 
       <Sheet visible={sheet === 'areas'} onClose={close}>
@@ -339,73 +327,21 @@ export default function Profile() {
       <Sheet visible={sheet === 'delete'} onClose={busy === 'delete' ? () => {} : close}>
         <IconBadge name="delete_forever" size={44} tone="danger" />
         <T v="section" style={{ marginTop: 14 }}>Delete account and all data</T>
-        <T style={{ marginTop: 6, marginBottom: 14 }}>This permanently removes your profile, every reflection, note and intention, and your encrypted backup. You may want to export your journal first.</T>
+        <T style={{ marginTop: 6, marginBottom: 14 }}>This permanently removes your name, PIN, every reflection, note and intention from this device. You may want to export your journal first.</T>
         <Field value={delText} onChangeText={setDelText} serif={false} placeholder="Type DELETE to confirm" autoCapitalize="characters" autoCorrect={false} accessibilityLabel="Type DELETE to confirm" />
         <Gap h={12} />
-        {delNeedsSignIn ? (
-          <>
-            <Notice>You’re signed out, so your encrypted backup is still on the server. Sign in first to delete it as well — or delete only what’s on this device and keep the backup.</Notice>
-            <Gap h={12} />
-            <Button label="Sign in to delete the backup too" full onPress={() => { setDelNeedsSignIn(false); setSheet('account'); }} />
-            <Gap h={8} />
-            <Button label={busy === 'delete' ? 'Deleting…' : 'Delete from this device only'} variant="danger" full disabled={busy === 'delete'} onPress={() => deleteEverything(true)} />
-          </>
-        ) : (
-          <Button label={busy === 'delete' ? 'Deleting…' : 'Delete everything'} variant="danger" full disabled={delText.trim() !== 'DELETE' || busy === 'delete'} onPress={() => deleteEverything()} />
-        )}
+        <Button label={busy === 'delete' ? 'Deleting…' : 'Delete everything'} variant="danger" full disabled={delText.trim() !== 'DELETE' || busy === 'delete'} onPress={deleteEverything} />
         <Gap h={8} />
         <Button label="Cancel" variant="secondary" full disabled={busy === 'delete'} onPress={close} />
       </Sheet>
 
-      <Sheet visible={sheet === 'account'} onClose={close}>
-        {flow.stepView ? flow.stepView : !signedIn ? (
-          <View>
-            <IconBadge name="cloud_lock" size={48} />
-            <T v="section" style={{ marginTop: 14 }}>Encrypted backup</T>
-            <T style={{ marginTop: 6, marginBottom: 16 }}>Sign in so your backup is yours alone. Everything is encrypted on this device before it is stored — only your recovery phrase can open it.</T>
-            {flow.optionsView}
-          </View>
-        ) : accountView === 'phrase' ? (
-          <View>
-            <Row gap={10}><Icon name="key" size={22} color={c.forest} /><T v="section" style={{ flex: 1 }}>Your recovery phrase</T></Row>
-            <T style={{ marginTop: 6, marginBottom: 14 }}>Keep these 12 words private and somewhere safe. Anyone who has them can open your backup; without them, no one can — including us.</T>
-            {phrase ? <PhraseGrid phrase={phrase} /> : <Notice tone="card" icon="key">This device doesn’t hold a recovery phrase yet. Restore from your backup, or back up now to create one.</Notice>}
-            <Gap h={16} />
-            <Button label="Done" full onPress={() => setAccountView('main')} />
-          </View>
-        ) : accountView === 'restore' ? (
-          <View>
-            <RestoreForm onRestored={() => { setAccountView('main'); refreshBackup(); }} />
-            <Gap h={8} />
-            <Notice icon="info">Restoring replaces what is on this device with your backup.</Notice>
-            <Gap h={8} />
-            <Button label="Back" variant="text" full onPress={() => setAccountView('main')} />
-          </View>
-        ) : (
-          <View>
-            <IconBadge name="cloud_lock" size={48} />
-            <T v="section" style={{ marginTop: 14 }}>Encrypted backup</T>
-            <T v="caption" style={{ marginTop: 4 }}>Signed in as {email}</T>
-            <Card tone="quiet" pad={14} style={{ marginTop: 14 }}>
-              <Row gap={10} align="flex-start">
-                <Icon name={lastBackup ? 'check_circle' : 'cloud'} size={18} color={c.forest} />
-                <View style={{ flex: 1 }}>
-                  <T v="label">{lastBackup ? `Last backed up ${fmtWhen(lastBackup)}` : 'No backup yet'}</T>
-                  <T v="caption" style={{ marginTop: 2 }}>{s.backup ? 'Backs up quietly after you write. Only you hold the key.' : 'Automatic backup is off.'}</T>
-                </View>
-              </Row>
-            </Card>
-            <Gap h={12} />
-            <Button label={busy === 'backup' ? 'Encrypting…' : phrase ? 'Back up now' : 'Set up encrypted backup'} full disabled={busy === 'backup' || flow.busy} onPress={backUpNow} />
-            <Gap h={12} />
-            <Group>
-              <ListRow icon="cloud" title="Back up automatically" sub="After you write, when you’re online" right={<Toggle value={s.backup} a11y="Back up automatically" onChange={v => { if (v && !phrase) flow.afterSignIn(); else setSettings({ backup: v }); }} />} />
-              <ListRow icon="key" title="Show recovery phrase" sub="The only key to your backup" onPress={() => setAccountView('phrase')} />
-              <ListRow icon="download" title="Restore from backup" sub="Bring your reflections back to this device" onPress={() => setAccountView('restore')} />
-              <ListRow icon="account_circle" title="Sign out" sub="Your reflections stay on this device" onPress={async () => { await signOut(); setSettings({ backup: false }); toast('Signed out'); close(); }} last />
-            </Group>
-          </View>
-        )}
+      <Sheet visible={sheet === 'pin'} onClose={busy === 'pin' ? () => {} : close}>
+        <T v="section">{s.pinSet ? 'Change your PIN' : 'Set a PIN'}</T>
+        <T style={{ marginTop: 6, marginBottom: 18 }}>Your PIN never leaves this phone, so it can’t be recovered. If you forget it, you can reset the app and start again.</T>
+        {sheet === 'pin' ? <PinCreate onDone={savePin} /> : null}
+        {s.pinSet ? <><Gap h={6} /><Button label="Remove PIN" variant="text" full onPress={removePin} /></> : null}
+        <Gap h={6} />
+        <Button label="Cancel" variant="secondary" full disabled={busy === 'pin'} onPress={close} />
       </Sheet>
     </Screen>
   );

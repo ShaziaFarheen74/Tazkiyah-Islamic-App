@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { BackHandler, Text, View } from 'react-native';
+import { BackHandler, Platform, Text, View } from 'react-native';
 import { Arch } from '@/components/Arch';
-import { Sheet } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
-import { Button, Card, FadeUp, Field, Gap, IconBadge, IconButton, Notice, Row, Screen, SourceCard, T, Toggle } from '@/components/ui';
-import { useAccountFlow, useSignedIn } from '@/features/account/AccountFlow';
+import { PinCreate } from '@/components/PinCreate';
+import { Button, Card, FadeUp, Field, Gap, IconBadge, IconButton, Row, Screen, SourceCard, T, Toggle } from '@/components/ui';
 import { AreaGrid, canEnableLock, lockLabel, ReminderEditor } from '@/features/onboarding/shared';
 import { todayKey } from '@/lib/dates';
 import { ensureNotificationPermission } from '@/lib/notifications';
+import { setPin } from '@/lib/pin';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -46,14 +46,20 @@ export default function Onboarding() {
   const setSettings = useStore(s => s.setSettings);
   const hasEntries = useStore(s => s.entries.length > 0);
   const [step, setStep] = useState(0);
-  const { signedIn, email } = useSignedIn();
+  const [chosen, setChosen] = useState<{ pin: string; length: number } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const name = settings.name.trim();
+  const nameOk = name.length >= 2;
 
-  const finish = () => {
-    setSettings({ onboarded: true, name: settings.name.trim(), since: hasEntries ? settings.since : todayKey() });
-    router.replace('/');
+  const finish = async () => {
+    if (!nameOk || !chosen || saving) return;
+    setSaving(true);
+    try {
+      await setPin(chosen.pin);
+      setSettings({ onboarded: true, name, pinSet: true, pinLength: chosen.length, since: hasEntries ? settings.since : todayKey() });
+      router.replace('/');
+    } finally { setSaving(false); }
   };
-  // A restored backup already carries its own settings (and marks onboarding complete).
-  const flow = useAccountFlow({ onDone: restored => { if (restored) router.replace('/'); else finish(); } });
   const next = () => setStep(s => Math.min(STEPS, s + 1));
   const back = () => setStep(s => Math.max(0, s - 1));
   // Android back button steps backwards through onboarding instead of leaving the app.
@@ -67,7 +73,7 @@ export default function Onboarding() {
       <Screen key="welcome" footer={
         <View>
           <Button label="Begin" icon="arrow_forward" onPress={next} full />
-          <T v="caption" center color={c.ink3} style={{ marginTop: 14 }}>Takes about two minutes. No account needed to start.</T>
+          <T v="caption" center color={c.ink3} style={{ marginTop: 14 }}>Takes about two minutes. No account, no email: just a name and a PIN.</T>
           <T v="caption" center italic color={c.ink3} style={{ marginTop: 6, fontFamily: fonts.serifItalic, fontSize: 13 }}>Developed with care by Shazia Farheen · Remember me in your duʿāʾ (prayers)</T>
         </View>}>
         <FadeUp style={{ alignItems: 'center', paddingTop: 28 }}>
@@ -168,13 +174,13 @@ export default function Onboarding() {
             ))}
           </View>
           <Card pad={16} style={{ marginTop: 22 }}>
-            <Row gap={14}>
-              <Icon name="face" size={22} color={c.forest} />
+            <Row gap={14} align="flex-start">
+              <Icon name="insights" size={22} color={c.forest} />
               <View style={{ flex: 1 }}>
-                <T v="label">{lockLabel}</T>
-                <T v="caption" style={{ marginTop: 1 }}>Asked each time you open Rah-e-Tazkiyah</T>
+                <T v="label">Help improve the app</T>
+                <T v="caption" style={{ marginTop: 2 }}>Shares your name, your city and which screens you open with the app’s maker. Never what you write. You can turn this off any time in Profile.</T>
               </View>
-              <Toggle value={settings.lock} a11y={lockLabel} onChange={async v => { if (!v) setSettings({ lock: false }); else if (await canEnableLock()) setSettings({ lock: true }); }} />
+              <Toggle value={settings.shareUsage} a11y="Help improve the app by sharing usage" onChange={v => setSettings({ shareUsage: v })} />
             </Row>
           </Card>
         </FadeUp>
@@ -183,35 +189,46 @@ export default function Onboarding() {
   }
 
   return (
-    <Screen key="s5" footer={signedIn
-      ? <Button label="Continue" onPress={finish} full />
-      : <Button label="Continue without an account" variant="text" onPress={finish} full />}>
+    <Screen key="s5" footer={
+      <View>
+        <Button label={saving ? 'Saving…' : 'Start my journey'} icon="arrow_forward" onPress={finish} disabled={!nameOk || !chosen || saving} full />
+        {!nameOk || !chosen ? <T v="caption" center color={c.ink3} style={{ marginTop: 10 }}>{!nameOk ? 'Enter your name to continue' : 'Choose your PIN to continue'}</T> : null}
+      </View>}>
       <Progress step={5} onBack={back} />
       <FadeUp>
-        <T v="title">Create your private account</T>
-        <T style={{ marginTop: 10, fontSize: 16 }}>So your encrypted backup is yours alone. There are no public profiles and no one can find you here.</T>
+        <T v="title">Make it yours</T>
+        <T style={{ marginTop: 10, fontSize: 16 }}>No account and no email. Just your name, and a PIN that keeps the app closed to anyone else on this phone.</T>
         <Gap h={20} />
-        <T v="caption" color={c.ink} style={{ marginBottom: 6, fontFamily: fonts.sansSemi }}>What should we call you?</T>
-        <Field value={settings.name} onChangeText={name => setSettings({ name })} serif={false} placeholder="Your first name (optional)" autoCapitalize="words" autoComplete="given-name" maxLength={40} accessibilityLabel="Your first name, optional" returnKeyType="done" />
-        <T v="caption" color={c.ink3} style={{ marginTop: 6 }}>Only used to greet you. It stays on this device.</T>
-        <Gap h={20} />
-        {signedIn ? (
-          <View style={{ gap: 10 }}>
-            <Card tone="sage" pad={16}>
-              <Row gap={12} align="flex-start">
-                <Icon name="check_circle" size={20} color={c.forest} />
-                <View style={{ flex: 1 }}>
-                  <T v="label">You’re signed in</T>
-                  <T v="caption" color={c.ink2} style={{ marginTop: 2 }}>{email}{settings.backup ? ' · encrypted backup is on' : ''}</T>
-                </View>
-              </Row>
-            </Card>
-            {!settings.backup ? <Button label="Set up encrypted backup" variant="secondary" iconLeft="key" onPress={() => flow.afterSignIn()} full /> : null}
-            {!settings.backup ? <Notice icon="key" tone="card">Your recovery phrase is the only key to your backup — even we can’t read it.</Notice> : null}
-          </View>
-        ) : flow.optionsView}
+        <T v="caption" color={c.ink} style={{ marginBottom: 6, fontFamily: fonts.sansSemi }}>Your name</T>
+        <Field value={settings.name} onChangeText={v => setSettings({ name: v })} serif={false} placeholder="e.g. Ayesha" autoCapitalize="words" autoComplete="given-name" maxLength={24} accessibilityLabel="Your name" returnKeyType="done" />
+        <T v="caption" color={c.ink3} style={{ marginTop: 6 }}>Shown on your profile and used to greet you.</T>
+        <Gap h={24} />
+        {chosen ? (
+          <Card tone="sage" pad={16}>
+            <Row gap={12}>
+              <Icon name="check_circle" size={20} color={c.forest} />
+              <View style={{ flex: 1 }}>
+                <T v="label">PIN chosen</T>
+                <T v="caption" color={c.ink2} style={{ marginTop: 2 }}>{chosen.length} digits · asked each time you open the app</T>
+              </View>
+              <Button label="Change" variant="text" onPress={() => setChosen(null)} />
+            </Row>
+          </Card>
+        ) : <Card pad={18}><PinCreate onDone={(pin, length) => setChosen({ pin, length })} /></Card>}
+        {chosen && Platform.OS !== 'web' ? (
+          <Card pad={16} style={{ marginTop: 12 }}>
+            <Row gap={14}>
+              <Icon name="face" size={22} color={c.forest} />
+              <View style={{ flex: 1 }}>
+                <T v="label">{lockLabel}</T>
+                <T v="caption" style={{ marginTop: 1 }}>A quicker way in. Your PIN still works.</T>
+              </View>
+              <Toggle value={settings.lock} a11y={lockLabel} onChange={async v => { if (!v) setSettings({ lock: false }); else if (await canEnableLock()) setSettings({ lock: true }); }} />
+            </Row>
+          </Card>
+        ) : null}
+        <T v="caption" color={c.ink3} style={{ marginTop: 14 }}>Your PIN never leaves this phone, so it can’t be recovered. If you forget it, you can reset the app and start again.</T>
       </FadeUp>
-      <Sheet visible={!!flow.stepView} onClose={flow.reset}>{flow.stepView}</Sheet>
     </Screen>
   );
 }

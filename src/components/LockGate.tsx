@@ -94,8 +94,8 @@ export function LockGate({ children }: { children: React.ReactNode }) {
               <View style={{ height: 28 }} />
               <PinPad value={pin} onChange={enter} max={pinLength} disabled={checking} />
               <View style={{ height: 18 }} />
-              {bio ? <Button label="Use Face ID or fingerprint" variant="text" iconLeft="fingerprint" onPress={biometric} /> : null}
-              <Button label="Forgot PIN?" variant="text" onPress={() => setForgot(true)} />
+              {bio ? <Button label="Use Face ID or fingerprint" variant="text" iconLeft="fingerprint" onPress={biometric} style={{ alignSelf: 'center' }} /> : null}
+              <Button label="Forgot PIN?" variant="text" onPress={() => setForgot(true)} style={{ alignSelf: 'center' }} />
             </>
           )}
         </View>
