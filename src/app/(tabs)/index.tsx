@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from '@/components/Icon';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { toast } from '@/components/Feedback';
 import { Button, Card, Divider, FadeUp, Gap, Overline, ProgressBar, Row, Screen, T } from '@/components/ui';
 import { ADHKAR, DEEDS, DIMS, JOURNEYS, PRAYERS, REM } from '@/content/library';
+import { HomeHeader } from '@/features/home/HomeHeader';
 import { HomeSkeleton } from '@/features/home/HomeSkeleton';
 import { IntentionSheet } from '@/features/home/IntentionSheet';
 import { awayLabel, homeSeason } from '@/features/ibadah/seasons';
@@ -100,30 +100,11 @@ export default function Home() {
 
   /* ------------------------------ pieces ----------------------------- */
   const header = (
-    <Row gap={12} align="flex-start">
-      <View style={{ flex: 1 }}>
-        <T v="caption">{fmtLong(today)} · {fmtHijri(toHijri(now, settings.hijriOffset))}</T>
-        <T v="title" style={{ marginTop: 2 }} >
-          {greeting(now)}{name ? ', ' : ''}{name ? <T v="title" italic>{name}</T> : null}
-        </T>
-      </View>
-      <ThemeToggle />
-      <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profile and settings" hitSlop={4}
-        style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: c.sageTint, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}>
-        {name ? <Text style={{ fontFamily: fonts.sansSemi, fontSize: 16, color: c.forest }}>{name.charAt(0).toUpperCase()}</Text> : <Icon name="person" size={20} color={c.forest} />}
-      </Pressable>
-    </Row>
+    <HomeHeader name={name} greeting={greeting(now)} date={fmtLong(today)} hijri={fmtHijri(toHijri(now, settings.hijriOffset))}
+      morning={part === 'morning'} reminder={rem} onProfile={() => router.push('/profile')} />
   );
-
-  const reminder = (
-    <View style={{ marginTop: 14 }} accessible accessibilityLabel={`${rem.text} ${rem.who}, ${rem.src}`}>
-      <T v="writing" italic color={c.ink2}>{rem.text}</T>
-      <Row gap={6} align="flex-start" style={{ marginTop: 6 }}>
-        <View style={{ marginTop: 1 }}><Icon name="verified" size={14} color={c.goldInk} /></View>
-        <T v="caption" color={c.ink3} style={{ flex: 1 }}>{rem.who} · {rem.src}</T>
-      </Row>
-    </View>
-  );
+  /** A thin gold line just inside the hero card, echoing the arch above. */
+  const heroFrame = <View pointerEvents="none" style={{ position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderRadius: radius.hero - 7, borderWidth: 1, borderColor: HERO_GOLD, opacity: 0.4 }} />;
 
   const returningCard = (
     <Card tone="sage" pad={22} r={radius.hero}>
@@ -159,7 +140,8 @@ export default function Home() {
   );
 
   const morningHero = (
-    <Card tone="hero" pad={24} r={radius.hero}>
+    <Card tone="hero" pad={26} r={radius.hero}>
+      {heroFrame}
       {heroOverline('wb_twilight', 'This morning')}
       <T v="question" color={c.onHero} style={{ marginTop: 12 }}>Begin with bismillāh (in the name of Allah). What do you intend for today?</T>
       {intention ? <T v="writing" italic color={c.onHero} style={{ marginTop: 10 }}>“{intention.text}”</T> : null}
@@ -178,7 +160,8 @@ export default function Home() {
       ? `Draft saved · ${answered} of ${qs.length} answered`
       : `${qs.length} questions · about ${minutesFor(qs.length)} minutes`;
   const eveningHero = (
-    <Card tone="hero" pad={24} r={radius.hero}>
+    <Card tone="hero" pad={26} r={radius.hero}>
+      {heroFrame}
       {heroOverline('dark_mode', 'Tonight’s reflection')}
       <T v="caption" color={c.onHeroMuted} style={{ marginTop: 12 }}>Before you sleep, sit with your day.</T>
       <T v="question" color={c.onHero} style={{ marginTop: 6 }}>
@@ -307,8 +290,7 @@ export default function Home() {
   return (
     <Screen tabbed>
       {header}
-      {reminder}
-      <Gap h={20} />
+      <Gap h={26} />
       {!ready ? <HomeSkeleton /> : (
         <FadeUp>
           {returning ? <>{returningCard}<Gap /></> : null}
