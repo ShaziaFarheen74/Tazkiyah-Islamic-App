@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { normaliseLang } from '../i18n/lang';
 import { encryptedStorage } from '@/lib/vault';
 import { addDays, dayKey, fromKey, todayKey, WEEKDAYS } from '@/lib/dates';
 import type { PrayerId } from '@/content/types';
@@ -13,7 +14,7 @@ export const defaultSettings: Settings = {
   onboarded: false, name: '', areas: ['patience', 'speech', 'family'],
   reminderPreset: 'bed', reminderMinutes: 21 * 60 + 30, reminderDays: [1, 1, 1, 1, 1, 1, 1],
   remind: true, weeklyRemind: true, prayerRemind: false, zikrRemind: false, hidePreview: true,
-  lock: false, pinSet: false, pinLength: 4, shareUsage: true, installId: '', backup: false, theme: 'system', lang: 'English', dims: ['allah', 'self', 'others'],
+  lock: false, pinSet: false, pinLength: 4, shareUsage: true, installId: '', backup: false, theme: 'system', lang: 'en', dims: ['allah', 'self', 'others'],
   aiOn: false, hijriOffset: 0, location: null, calcMethod: 'MuslimWorldLeague', madhab: 'shafi',
   since: todayKey(),
 };
@@ -24,7 +25,7 @@ export const defaultSettings: Settings = {
  */
 export const normaliseSettings = (s: unknown): Settings => {
   const raw = (s && typeof s === 'object' ? s : {}) as Partial<Settings>;
-  return { ...defaultSettings, ...raw, aiOn: raw.aiOn === true };
+  return { ...defaultSettings, ...raw, aiOn: raw.aiOn === true, lang: normaliseLang(raw.lang) };
 };
 
 export const emptyData = (): Data => ({

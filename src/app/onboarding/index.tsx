@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { BackHandler, Platform, View } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { t } from '@/i18n';
 import { Logo } from '@/components/Logo';
 import { PinCreate } from '@/components/PinCreate';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -76,16 +78,17 @@ export default function Onboarding() {
     return (
       <Screen key="welcome" footer={
         <View>
-          <Button label="Begin" icon="arrow_forward" onPress={next} full />
-          <T v="caption" center color={c.ink3} style={{ marginTop: 14 }}>Takes about two minutes. No account, no email: just a name and a PIN.</T>
-          <T v="caption" center italic color={c.ink3} style={{ marginTop: 6, fontFamily: fonts.serifItalic, fontSize: 13 }}>Developed with care by Shazia Farheen · Remember me in your duʿāʾ (prayers)</T>
+          <Button label={t('Begin')} icon="arrow_forward" onPress={next} full />
+          <T v="caption" center color={c.ink3} style={{ marginTop: 14 }}>{t('Takes about two minutes. No account, no email: just a name and a PIN.')}</T>
+          <T v="caption" center italic color={c.ink3} style={{ marginTop: 6, fontFamily: fonts.serifItalic, fontSize: 13 }}>{t('Developed with care by Shazia Farheen · Remember me in your duʿāʾ (prayers)')}</T>
         </View>}>
         <Row justify="flex-end"><ThemeToggle /></Row>
-        <FadeUp style={{ alignItems: 'center', paddingTop: 4 }}>
+        <LanguagePicker />
+        <FadeUp style={{ alignItems: 'center', paddingTop: 14 }}>
           <Logo width={188} />
-          <T v="display" center style={{ marginTop: 28 }}>Rah-e-Tazkiyah</T>
-          <T center color={c.ink2} style={{ marginTop: 10, fontSize: 15 }}>The path of purifying the soul · Growth of character</T>
-          <T v="section" italic center color={c.goldInk} style={{ marginTop: 14 }}>“Become better, from within.”</T>
+          <T v="display" center style={{ marginTop: 28 }}>{t('Rah-e-Tazkiyah')}</T>
+          <T center color={c.ink2} style={{ marginTop: 10, fontSize: 15 }}>{t('The path of purifying the soul · Growth of character')}</T>
+          <T v="section" italic center color={c.goldInk} style={{ marginTop: 14 }}>{t('“Become better, from within.”')}</T>
         </FadeUp>
       </Screen>
     );

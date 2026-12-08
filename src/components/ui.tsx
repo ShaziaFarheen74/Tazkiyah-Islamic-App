@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { isRTL } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, screenPadding, shadow, type as typeScale } from '@/theme/tokens';
 import { Icon } from './Icon';
@@ -18,7 +19,15 @@ export function T({ v = 'body', color, italic, center, style, children, ...rest 
   const base = typeScale[v] as TextStyle;
   const fam = italic && String(base.fontFamily).startsWith('Newsreader') ? fonts.serifItalic : base.fontFamily;
   const defColor = v === 'body' || v === 'caption' ? c.ink2 : v === 'overline' ? c.goldInk : c.ink;
-  return <Text {...rest} style={[base, { fontFamily: fam, color: color ?? defColor }, center && { textAlign: 'center' }, style]}>{children}</Text>;
+  const merged = [base, { fontFamily: fam, color: color ?? defColor }, center && { textAlign: 'center' as const }, style];
+  return <Text {...rest} style={isRTL() ? urduSized(merged) : merged}>{children}</Text>;
+}
+/** Nastaliq needs taller lines, and reads small at caption sizes. */
+function urduSized(style: StyleProp<TextStyle>): TextStyle {
+  const f = StyleSheet.flatten(style) ?? {};
+  const size = f.fontSize ?? 15;
+  const fontSize = size < 16 ? size * 1.12 : size;
+  return { ...f, fontSize, lineHeight: Math.max((f.lineHeight ?? size * 1.4) * 1.3, fontSize * (fontSize > 30 ? 1.6 : 1.8)), letterSpacing: 0 };
 }
 /** Arabic text — Amiri, min 22px, right-aligned. */
 export function Arabic({ children, size = 24, color, style }: { children: React.ReactNode; size?: number; color?: string; style?: StyleProp<TextStyle> }) {

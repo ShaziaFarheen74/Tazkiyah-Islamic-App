@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { LANGUAGES, t } from '@/i18n';
 import { PinCreate } from '@/components/PinCreate';
 import { BackPill, Button, Card, Chip, Field, Gap, Group, IconBadge, ListRow, Notice, Row, Screen, T, Toggle } from '@/components/ui';
 import { demoEnabled, loadDemo } from '@/content/demo';
@@ -42,7 +44,6 @@ const THEMES: { id: ThemePref; label: string; sub: string; icon: string }[] = [
   { id: 'light', label: 'Light', sub: 'Warm paper', icon: 'light_mode' },
   { id: 'dark', label: 'Dark', sub: 'Deep forest, for the evening', icon: 'dark_mode' },
 ];
-const LANGS = ['English', 'العربية', 'اردو', 'Bahasa Melayu', 'Bahasa Indonesia', 'Türkçe', 'Français'];
 
 function SectionLabel({ children }: { children: string }) {
   const { c } = useTheme();
@@ -198,7 +199,7 @@ export default function Profile() {
       <SectionLabel>Appearance & language</SectionLabel>
       <Group>
         <ListRow icon="contrast" title="Theme" sub={THEMES.find(t => t.id === s.theme)?.label} onPress={() => setSheet('theme')} />
-        <ListRow icon="translate" title="Language" sub={s.lang} onPress={() => setSheet('language')} last />
+        <ListRow icon="translate" title={t('Language')} sub={LANGUAGES.find(l => l.id === s.lang)?.native} onPress={() => setSheet('language')} last />
       </Group>
 
       {install === 'prompt' || install === 'ios' || install === 'manual' ? (
@@ -303,10 +304,10 @@ export default function Profile() {
       </Sheet>
 
       <Sheet visible={sheet === 'language'} onClose={close}>
-        <T v="section">Language</T>
-        <T style={{ marginTop: 6, marginBottom: 6 }}>More languages are being translated and reviewed with care.</T>
-        {LANGS.map((l, i) => <RadioRow key={l} label={l} sub={l === 'English' ? undefined : 'Coming soon'} on={s.lang === l} disabled={l !== 'English'} onPress={() => setSettings({ lang: l })} last={i === LANGS.length - 1} />)}
-        <Gap h={14} />
+        <T v="section">{t('Language')}</T>
+        <T style={{ marginTop: 6, marginBottom: 14 }}>{t('Choose the language for the whole app. Duʿāʾ and ḥadīth meanings in Urdu come word for word from published Urdu translations.')}</T>
+        <LanguagePicker />
+        <Gap h={18} />
         <Button label="Done" full onPress={close} />
       </Sheet>
 

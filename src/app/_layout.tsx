@@ -7,6 +7,8 @@ import { AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastHost } from '@/components/Feedback';
 import { LockGate } from '@/components/LockGate';
+import { applyLanguage } from '@/i18n/apply';
+import { getLang } from '@/i18n';
 import { startAutoBackup } from '@/lib/backup';
 import { syncNotifications } from '@/lib/notifications';
 import { refreshPosted } from '@/lib/postedContent';
@@ -20,6 +22,9 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Shell() {
   const { c, scheme } = useTheme();
+  // The chosen language takes effect before anything renders; changing it re-mounts the screens.
+  const lang = useStore(s => s.settings.lang);
+  if (getLang() !== lang) applyLanguage(lang);
   // Web only: match the browser / installed-app title bar to the theme chosen in the app.
   useEffect(() => { setThemeColor(c.bg); }, [c.bg]);
   // Usage counts (only while the person allows it): which screen was opened.
@@ -28,13 +33,15 @@ function Shell() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <LockGate>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'fade' }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-          <Stack.Screen name="session" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-        </Stack>
-      </LockGate>
+      <View key={lang} style={{ flex: 1 }}>
+        <LockGate>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'fade' }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+            <Stack.Screen name="session" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          </Stack>
+        </LockGate>
+      </View>
       <ToastHost />
     </View>
   );

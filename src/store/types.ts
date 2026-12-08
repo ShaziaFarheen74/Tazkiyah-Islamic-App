@@ -27,7 +27,8 @@ export type Settings = {
   installId: string;
   backup: boolean;
   theme: ThemePref;
-  lang: string;
+  /** App language: 'en' English, 'ur' Urdu (right to left), 'roman' Roman Urdu. */
+  lang: 'en' | 'ur' | 'roman';
   dims: DimId[];
   aiOn: boolean;
   hijriOffset: number;
