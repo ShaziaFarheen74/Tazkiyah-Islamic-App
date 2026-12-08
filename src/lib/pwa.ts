@@ -64,10 +64,55 @@ export function registerServiceWorker(): void {
     sw.getRegistrations?.().then((regs: any[]) => regs.forEach(r => r.unregister())).catch(() => {});
     return;
   }
-  const register = () => { sw.register('/sw.js').catch(() => { /* offline support is an extra — never block the app */ }); };
+  const register = () => {
+    sw.register('/sw.js').then(keepUpToDate).catch(() => { /* offline support is an extra — never block the app */ });
+  };
   if (g.document?.readyState === 'complete') register(); else g.addEventListener('load', register, { once: true });
   // Ask the browser not to clear this site's storage under pressure. The journal lives there.
   g.navigator?.storage?.persist?.().catch(() => {});
+}
+
+/** Within this long after opening, nothing has been typed yet, so an update can reload the page at once. */
+const FRESH_MS = 15_000;
+const UPDATE_CHECK_MS = 30 * 60_000;
+
+/**
+ * A new version of the app is downloaded by the browser but, left alone, only takes over once every
+ * window of the app has been closed — which an installed app or a pinned tab rarely is. So:
+ * - just after opening, a waiting update takes over and the page reloads straight away;
+ * - later on, it takes over the next time the app goes to the background, and the page reloads
+ *   while it is out of sight. Reflection drafts and everything else live in storage, so nothing is lost.
+ * The app also checks for a new version when it comes back to the foreground (at most every 30 min).
+ */
+function keepUpToDate(reg: any): void {
+  const sw = g.navigator.serviceWorker;
+  const doc = g.document;
+  const started = Date.now();
+  // Only a page that already had a worker is being *updated*; the very first install needs no reload.
+  const hadController = !!sw.controller;
+  let reloading = false;
+  let lastCheck = started;
+
+  sw.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    if (Date.now() - started < FRESH_MS || doc?.visibilityState === 'hidden') { reloading = true; g.location.reload(); }
+  });
+
+  const activate = () => { if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); };
+  const whenSafe = () => {
+    if (!reg.waiting || !hadController) return;
+    if (Date.now() - started < FRESH_MS || doc?.visibilityState === 'hidden') activate();
+  };
+
+  whenSafe();
+  reg.addEventListener('updatefound', () => {
+    const next = reg.installing;
+    next?.addEventListener('statechange', () => { if (next.state === 'installed') whenSafe(); });
+  });
+  doc?.addEventListener('visibilitychange', () => {
+    if (doc.visibilityState === 'hidden') { whenSafe(); return; }
+    if (Date.now() - lastCheck > UPDATE_CHECK_MS) { lastCheck = Date.now(); reg.update().catch(() => {}); }
+  });
 }
 
 /** Keeps the browser / title-bar colour in step with the theme chosen inside the app. */

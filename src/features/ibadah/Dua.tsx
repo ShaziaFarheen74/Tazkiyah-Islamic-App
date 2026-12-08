@@ -17,16 +17,17 @@ const NAMES_PAGE = 24;
 type Filter = CatFilter | 'mine';
 type Draft = { id: string | null; title: string; cat: string; text: string; src?: string };
 
+/** The "My duʿāʾs" category that each library category corresponds to. */
+const CAT_TO_MINE: Record<DuaCat, string> = {
+  forgiveness: 'Forgiveness', provision: 'Health', nafs: 'Guidance', kalimah: CAT_META.kalimah.dhikrLabel,
+  salawat: CAT_META.salawat.dhikrLabel, names: CAT_META.names.dhikrLabel, hardship: CAT_META.hardship.dhikrLabel, morning: CAT_META.morning.dhikrLabel,
+};
+
 /** Which of "My duʿāʾs" categories a library duʿāʾ lands in when saved. */
 function myCat(d: LibDua): string {
   if (d.tags?.includes('family')) return 'Family';
   if (d.tags?.includes('gratitude')) return 'Gratitude';
-  const first: DuaCat | undefined = d.cats[0];
-  if (!first) return 'Guidance';
-  if (first === 'forgiveness') return 'Forgiveness';
-  if (first === 'provision') return 'Health';
-  if (first === 'nafs') return 'Guidance';
-  return CAT_META[first].dhikrLabel;
+  return d.cats[0] ? CAT_TO_MINE[d.cats[0]] : 'Guidance';
 }
 
 export function Dua() {
@@ -115,11 +116,13 @@ export function Dua() {
   ];
   const selectedIndex = chips.findIndex(x => x.id === cat);
 
-  const showMine = cat === 'mine' || (cat === 'all' && mine.length > 0);
+  /** Under a category chip, the person's own duʿāʾs filed under the matching category come first. */
+  const mineShown = cat === 'all' || cat === 'mine' ? mine : mine.filter(d => d.cat === CAT_TO_MINE[cat]);
+  const showMine = cat === 'mine' || mineShown.length > 0;
   const showLibrary = cat !== 'mine';
   const items = lib.items.slice(0, limit);
   const names = lib.names.slice(0, cat === 'names' ? Math.max(limit, NAMES_PAGE) : 8);
-  const nothing = showLibrary && typed && lib.items.length === 0 && lib.names.length === 0 && mine.length === 0;
+  const nothing = showLibrary && typed && lib.items.length === 0 && lib.names.length === 0 && mineShown.length === 0;
 
   return (
     <View>
@@ -137,15 +140,15 @@ export function Dua() {
 
       {showMine ? (
         <View>
-          <T v="section">{typed ? 'In your duʿāʾs' : 'My duʿāʾs'}</T>
+          <T v="section">{typed ? 'In your duʿāʾs' : cat === 'all' || cat === 'mine' ? 'My duʿāʾs' : `My duʿāʾs · ${CAT_META[cat].label}`}</T>
           <Gap h={10} />
-          {mine.length === 0 ? (
+          {mineShown.length === 0 ? (
             <Card tone="quiet" pad={18}>
               <T center>{typed ? `None of your duʿāʾs mention “${q.trim()}”.` : 'No duʿāʾs saved yet. Write your own, or save one from the library. Allah hears every word, written or not.'}</T>
             </Card>
           ) : (
             <View style={{ gap: 12 }}>
-              {mine.map(d => (
+              {mineShown.map(d => (
                 <Card key={d.id} onPress={() => setDraft({ id: d.id, title: d.title, cat: d.cat, text: d.text, src: d.src })} pad={18}>
                   <Row justify="space-between">
                     <Chip tone="tag" label={d.cat} />
