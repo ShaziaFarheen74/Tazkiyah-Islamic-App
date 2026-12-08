@@ -127,7 +127,7 @@ export function Dua() {
   return (
     <View>
       <T v="title">Duʿāʾ (personal prayer)</T>
-      <T style={{ marginTop: 6 }}>Your own words to Allah, and {LIBRARY_SIZE} prayers from the Qur’an and Sunnah (the Prophet’s ﷺ practice), each with its source.</T>
+      <T style={{ marginTop: 6 }}>Your own words to Allah, and {LIBRARY_SIZE} prayers, each with its source: from the Qur’an and Sunnah (the Prophet’s ﷺ practice), with the few traditional ones clearly marked.</T>
       <Gap h={16} />
 
       <SearchField value={query} onChangeText={onQuery} placeholder="Search — istighfār, anxiety, rabbi inni…" a11y="Search duʿāʾs" />
@@ -171,7 +171,7 @@ export function Dua() {
           <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>
             {cat === 'names'
               ? `${lib.names.length} of 99 names${typed ? ` for “${q.trim()}”` : ''}. Type above to find a name by its meaning.`
-              : 'Sources you can trust: every duʿāʾ shows its reference and grade. Save the ones you return to.'}
+              : 'Sources you can trust: every duʿāʾ shows its reference and grade, and says so plainly when it is weak or not from a ḥadīth. Save the ones you return to.'}
           </T>
 
           {typed && !lib.exact && !nothing ? (

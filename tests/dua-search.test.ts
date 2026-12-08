@@ -58,7 +58,7 @@ finds('bukhari 6306', 'sayyid-istighfar', 1);
 // --- chips filter, and combine with the query ---
 assert.ok(top('', 'forgiveness').every(id => DUA_LIBRARY.find(d => d.id === id)!.cats.includes('forgiveness')));
 assert.ok(top('', 'forgiveness').length >= 10);
-assert.deepEqual(top('kalima', 'salawat'), [], 'a query outside the chosen chip shows nothing from other chips');
+assert.deepEqual(top('ayatul kursi', 'salawat'), [], 'a query outside the chosen chip shows nothing from other chips');
 assert.ok(top('yunus', 'hardship').includes('yunus'));
 assert.equal(findInLibrary('', 'names').names.length, 99);
 assert.equal(findInLibrary('', 'all').names.length, 0, 'names stay under their own chip until something is typed');
@@ -71,6 +71,23 @@ assert.ok(top('', 'all', 'dhikr').every(id => 'dhikr' in DUA_LIBRARY.find(d => d
 const loose = findInLibrary('istighfar zebra', 'all');
 assert.equal(loose.exact, false);
 assert.ok(loose.items.some(d => d.id === 'sayyid-istighfar'));
+
+// --- the durūds ---
+for (const q of ['durood e taj', 'darood taj', 'durud-e-taj', 'daroodetaj']) {
+  assert.equal(findInLibrary(q, 'all').items[0]?.id, 'durood-taj', `"${q}" finds Durūd-e-Tāj first`);
+}
+{
+  const salawat = findInLibrary('', 'salawat').items.map(d => d.id);
+  for (const id of ['salawat-ibrahimiyyah', 'salawat-alamin', 'salawat-kab', 'salawat-brief', 'salawat-ummi', 'salawat-azwaj', 'salawat-abdika', 'salawat-ahl-bayt', 'salawat-ibn-masud', 'durood-taj']) {
+    assert.ok(salawat.includes(id), `Ṣalawāt chip lists ${id}`);
+  }
+  const darood = findInLibrary('darood', 'all').items.map(d => d.id);
+  assert.ok(darood.filter(id => id.startsWith('salawat') || id === 'durood-taj').length >= 10, '"darood" lists every durūd');
+  assert.ok(findInLibrary('durood', 'salawat', 'dhikr').items.some(d => d.id === 'durood-taj'), 'Durūd-e-Tāj can be added to dhikr');
+  const taj = DUA_LIBRARY.find(d => d.id === 'durood-taj')!;
+  assert.equal(taj.cite, 'Traditional ṣalawāt compilation (non-ḥadīth)');
+  assert.ok(taj.weak, 'Durūd-e-Tāj is not shown with the verified badge');
+}
 
 // --- the library is well-formed ---
 const ids = new Set<string>();

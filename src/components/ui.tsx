@@ -231,7 +231,7 @@ export function SearchField({ value, onChangeText, placeholder, a11y }: { value:
       <Icon name="search" size={19} color={c.ink3} />
       <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={c.ink3} accessibilityLabel={a11y ?? placeholder}
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} returnKeyType="search" autoCorrect={false} autoCapitalize="none"
-        style={[{ flex: 1, fontFamily: fonts.sans, fontSize: 14.5, color: c.ink, paddingVertical: 10 }, Platform.OS === 'web' && { outlineWidth: 0 }]} />
+        style={[{ flex: 1, fontFamily: fonts.sans, fontSize: 14.5, color: c.ink, paddingVertical: 10 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle)]} />
       {value ? <Pressable onPress={() => onChangeText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search"><Icon name="close" size={18} color={c.ink3} /></Pressable> : null}
     </Row>
   );

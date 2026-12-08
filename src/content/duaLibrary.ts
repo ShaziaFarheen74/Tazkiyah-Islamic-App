@@ -1,6 +1,7 @@
 /**
  * GENERATED — the Arabic in this file was cut verbatim from the cited sources (hadith-api and
- * quran-api by fawazahmed0; Ḥiṣn al-Muslim for Musnad Aḥmad 3712). Grades are al-Albānī’s, as
+ * quran-api by fawazahmed0; Ḥiṣn al-Muslim for Musnad Aḥmad 3712). Durūd-e-Tāj is a traditional text supplied by
+ * the app’s author (two copying slips corrected) and is labelled as non-ḥadīth. Grades are al-Albānī’s, as
  * recorded there. Edit the English freely; never retype the Arabic by hand.
  */
 import type { LibDua } from './types';
@@ -1207,8 +1208,8 @@ export const DUA_LIBRARY: LibDua[] = [
   "tr": "Allāhumma ṣalli ʿalā Muḥammadin wa ʿalā āli Muḥammad",
   "en": "O Allah, send prayers upon Muḥammad and upon the family of Muḥammad.",
   "benefit": "“Whoever sends one prayer upon me, Allah sends ten upon him” (Ṣaḥīḥ Muslim 408).",
-  "cite": "The opening words of the ṣalāh taught in Ṣaḥīḥ al-Bukhārī 3370",
-  "grade": "Ṣaḥīḥ (authentic) — in al-Bukhārī’s collection",
+  "cite": "Sunan al-Nasāʾī 1292 · the opening words of Ṣaḥīḥ al-Bukhārī 3370",
+  "grade": "Graded ṣaḥīḥ (authentic) by al-Albānī",
   "dhikr": 100,
   "keys": [
    "short durood",
@@ -1255,6 +1256,161 @@ export const DUA_LIBRARY: LibDua[] = [
    "darood",
    "salawat",
    "abdika wa rasulika"
+  ]
+ },
+ {
+  "id": "salawat-alamin",
+  "title": "Durūd-e-Ibrāhīm (“fi-l-ʿālamīn” wording)",
+  "cats": [
+   "salawat"
+  ],
+  "ar": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+  "tr": "Allāhumma ṣalli ʿalā Muḥammadin wa ʿalā āli Muḥammad, kamā ṣallayta ʿalā āli Ibrāhīm, wa bārik ʿalā Muḥammadin wa ʿalā āli Muḥammad, kamā bārakta ʿalā āli Ibrāhīma fi-l-ʿālamīn, innaka Ḥamīdun Majīd",
+  "en": "O Allah, send prayers upon Muḥammad and upon the family of Muḥammad, as You sent prayers upon the family of Ibrāhīm; and send blessings upon Muḥammad and upon the family of Muḥammad, as You sent blessings upon the family of Ibrāhīm among all the worlds. You are Praiseworthy, Glorious.",
+  "context": "Abū Masʿūd al-Anṣārī’s narration: the Prophet ﷺ taught it when asked how to send ṣalāh upon him.",
+  "benefit": "“Whoever sends one prayer upon me, Allah sends ten upon him” (Ṣaḥīḥ Muslim 408).",
+  "cite": "Ṣaḥīḥ Muslim 405 · Jāmiʿ al-Tirmidhī 3220 · Sunan al-Nasāʾī 1285",
+  "grade": "Ṣaḥīḥ (authentic) — in Muslim’s collection",
+  "dhikr": 10,
+  "keys": [
+   "durood ibrahim",
+   "darood ibrahimi",
+   "fil alamin",
+   "durood sharif",
+   "abu masud"
+  ]
+ },
+ {
+  "id": "salawat-kab",
+  "title": "Durūd-e-Ibrāhīm (Kaʿb ibn ʿUjrah’s wording)",
+  "cats": [
+   "salawat"
+  ],
+  "ar": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+  "tr": "Allāhumma ṣalli ʿalā Muḥammadin wa ʿalā āli Muḥammad, kamā ṣallayta ʿalā āli Ibrāhīm, innaka Ḥamīdun Majīd. Allāhumma bārik ʿalā Muḥammadin wa ʿalā āli Muḥammad, kamā bārakta ʿalā āli Ibrāhīm, innaka Ḥamīdun Majīd",
+  "en": "O Allah, send prayers upon Muḥammad and upon the family of Muḥammad, as You sent prayers upon the family of Ibrāhīm; You are Praiseworthy, Glorious. O Allah, send blessings upon Muḥammad and upon the family of Muḥammad, as You sent blessings upon the family of Ibrāhīm; You are Praiseworthy, Glorious.",
+  "context": "Kaʿb ibn ʿUjrah said: we asked, “O Messenger of Allah, we know how to greet you with salām — how do we send ṣalāh upon you?”",
+  "benefit": "“Whoever sends one prayer upon me, Allah sends ten upon him” (Ṣaḥīḥ Muslim 408).",
+  "cite": "Ṣaḥīḥ al-Bukhārī 6357 · Ṣaḥīḥ al-Bukhārī 4797 · Ṣaḥīḥ Muslim 406",
+  "grade": "Ṣaḥīḥ (authentic) — in al-Bukhārī’s collection",
+  "dhikr": 10,
+  "keys": [
+   "durood ibrahim",
+   "darood ibrahimi",
+   "kab ibn ujrah",
+   "durood sharif"
+  ]
+ },
+ {
+  "id": "salawat-brief",
+  "title": "A brief Durūd-e-Ibrāhīm",
+  "cats": [
+   "salawat"
+  ],
+  "ar": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ",
+  "tr": "Allāhumma ṣalli ʿalā Muḥammadin kamā ṣallayta ʿalā āli Ibrāhīm. Allāhumma bārik ʿalā Muḥammadin kamā bārakta ʿalā āli Ibrāhīm",
+  "en": "O Allah, send prayers upon Muḥammad, as You sent prayers upon the family of Ibrāhīm. O Allah, send blessings upon Muḥammad, as You sent blessings upon the family of Ibrāhīm.",
+  "context": "A shorter wording from Abū Masʿūd al-Anṣārī.",
+  "benefit": "“Whoever sends one prayer upon me, Allah sends ten upon him” (Ṣaḥīḥ Muslim 408).",
+  "cite": "Sunan al-Nasāʾī 1286",
+  "grade": "Ṣaḥīḥ chain (ṣaḥīḥ al-isnād) — al-Albānī",
+  "dhikr": 10,
+  "keys": [
+   "short durood ibrahim",
+   "brief darood",
+   "durood sharif"
+  ]
+ },
+ {
+  "id": "salawat-ummi",
+  "title": "Ṣalāh upon “the unlettered Prophet” ﷺ",
+  "cats": [
+   "salawat"
+  ],
+  "ar": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ النَّبِيِّ الأُمِّيِّ وَعَلَى آلِ مُحَمَّدٍ",
+  "tr": "Allāhumma ṣalli ʿalā Muḥammadini-n-nabiyyi-l-ummiyyi wa ʿalā āli Muḥammad",
+  "en": "O Allah, send prayers upon Muḥammad, the unlettered Prophet, and upon the family of Muḥammad.",
+  "context": "ʿUqbah ibn ʿAmr’s narration of Durūd-e-Ibrāhīm adds “the unlettered Prophet” (an-nabiyy al-ummī); it can be said within the full durūd or on its own.",
+  "benefit": "“Whoever sends one prayer upon me, Allah sends ten upon him” (Ṣaḥīḥ Muslim 408).",
+  "cite": "Sunan Abī Dāwūd 981",
+  "grade": "Graded ḥasan (good) by al-Albānī",
+  "dhikr": 10,
+  "keys": [
+   "nabi al ummi",
+   "nabiyyil ummi",
+   "ummi",
+   "durood ummi",
+   "darood ummi"
+  ]
+ },
+ {
+  "id": "salawat-ahl-bayt",
+  "title": "Ṣalāh upon the Prophet ﷺ, the Mothers of the Believers and his household",
+  "cats": [
+   "salawat"
+  ],
+  "ar": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ النَّبِيِّ وَأَزْوَاجِهِ أُمَّهَاتِ الْمُؤْمِنِينَ وَذُرِّيَّتِهِ وَأَهْلِ بَيْتِهِ كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+  "tr": "Allāhumma ṣalli ʿalā Muḥammadini-n-nabiyyi wa azwājihī ummahāti-l-muʾminīna wa dhurriyyatihī wa ahli baytih, kamā ṣallayta ʿalā āli Ibrāhīm, innaka Ḥamīdun Majīd",
+  "en": "O Allah, send prayers upon Muḥammad the Prophet, his wives — the Mothers of the Believers — his descendants and the people of his house, as You sent prayers upon the family of Ibrāhīm. You are Praiseworthy, Glorious.",
+  "context": "“Whoever would be pleased to receive the fullest measure when he sends ṣalāh upon us, the people of the house, let him say…”",
+  "cite": "Sunan Abī Dāwūd 982",
+  "grade": "Graded ḍaʿīf (weak) by al-Albānī and Shuʿayb al-Arnaʾūṭ",
+  "weak": true,
+  "dhikr": null,
+  "keys": [
+   "ahl al bayt",
+   "ahle bait",
+   "ummahatul muminin",
+   "durood",
+   "darood"
+  ]
+ },
+ {
+  "id": "salawat-ibn-masud",
+  "title": "Ibn Masʿūd’s ṣalāh upon the Prophet ﷺ",
+  "cats": [
+   "salawat"
+  ],
+  "ar": "اللَّهُمَّ اجْعَلْ صَلاَتَكَ وَرَحْمَتَكَ وَبَرَكَاتِكَ عَلَى سَيِّدِ الْمُرْسَلِينَ وَإِمَامِ الْمُتَّقِينَ وَخَاتَمِ النَّبِيِّينَ مُحَمَّدٍ عَبْدِكَ وَرَسُولِكَ إِمَامِ الْخَيْرِ وَقَائِدِ الْخَيْرِ وَرَسُولِ الرَّحْمَةِ اللَّهُمَّ ابْعَثْهُ مَقَامًا مَحْمُودًا يَغْبِطُهُ بِهِ الأَوَّلُونَ وَالآخِرُونَ اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+  "tr": "Allāhumma-jʿal ṣalātaka wa raḥmataka wa barakātika ʿalā sayyidi-l-mursalīna wa imāmi-l-muttaqīna wa khātami-n-nabiyyīna Muḥammadin ʿabdika wa rasūlik, imāmi-l-khayri wa qāʾidi-l-khayri wa rasūli-r-raḥmah. Allāhumma-bʿathhu maqāman maḥmūdan yaghbiṭuhū bihi-l-awwalūna wa-l-ākhirūn. Allāhumma ṣalli ʿalā Muḥammadin wa ʿalā āli Muḥammad, kamā ṣallayta ʿalā Ibrāhīma wa ʿalā āli Ibrāhīm, innaka Ḥamīdun Majīd. Allāhumma bārik ʿalā Muḥammadin wa ʿalā āli Muḥammad, kamā bārakta ʿalā Ibrāhīma wa ʿalā āli Ibrāhīm, innaka Ḥamīdun Majīd",
+  "en": "O Allah, grant Your prayers, Your mercy and Your blessings to the master of the Messengers, the leader of the God-fearing and the Seal of the Prophets, Muḥammad, Your servant and Messenger — the leader of good, the guide to good and the Messenger of mercy. O Allah, raise him to a praised station that the first and the last will long for. O Allah, send prayers upon Muḥammad and upon the family of Muḥammad, as You sent prayers upon Ibrāhīm and the family of Ibrāhīm; You are Praiseworthy, Glorious. O Allah, send blessings upon Muḥammad and upon the family of Muḥammad, as You sent blessings upon Ibrāhīm and the family of Ibrāhīm; You are Praiseworthy, Glorious.",
+  "context": "ʿAbdullāh ibn Masʿūd said: “When you send ṣalāh upon the Messenger of Allah ﷺ, make it beautiful — you do not know, perhaps it is shown to him.” These are his words, not the Prophet’s ﷺ.",
+  "cite": "Sunan Ibn Mājah 906",
+  "grade": "Graded ḍaʿīf (weak) by al-Albānī",
+  "weak": true,
+  "dhikr": null,
+  "keys": [
+   "sayyidil mursalin",
+   "imamil muttaqin",
+   "ibn masud",
+   "durood",
+   "darood"
+  ]
+ },
+ {
+  "id": "durood-taj",
+  "title": "Durūd-e-Tāj",
+  "cats": [
+   "salawat"
+  ],
+  "ar": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ\nاَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا وَمَوْلَانَا مُحَمَّدٍ صَاحِبِ التَّاجِ وَالْمِعْرَاجِ وَالْبُرَاقِ وَالْعَلَمِ دَافِعِ الْبَلَاءِ وَالْوَبَاءِ وَالْقَحْطِ وَالْمَرَضِ وَالْأَلَمِ\nإِسْمُهٗ مَكْتُوبٌ مَّرْفُوعٌ مَّشْفُوعٌ مَّنْقُوشٌ فِي اللَّوْحِ وَالْقَلَمِ\nسَيِّدِ الْعَرَبِ وَالْعَجَمِ جِسْمُهٗ مُقَدَّسٌ مُّعَطَّرٌ مُّطَهَّرٌ مُّنَوَّرٌ فِي الْبَيْتِ وَالْحَرَمِ\nشَمْسِ الضُّحٰى بَدْرِ الدُّجٰى صَدْرِ الْعُلٰى نُوْرِ الْهُدٰى كَهْفِ الْوَرٰى مِصْبَاحِ الظُّلَمِ\nجَمِيلِ الشِّيَمِ شَفِيعِ الْأُمَمِ صَاحِبِ الْجُوْدِ وَالْكَرَمِ\nوَاللّٰهُ عَاصِمُهٗ وَجِبْرِيلُ خَادِمُهٗ وَالْبُرَاقُ مَرْكَبُهٗ وَالْمِعْرَاجُ سَفَرُهٗ وَسِدْرَةُ الْمُنْتَهٰى مَقَامُهٗ وَقَابَ قَوْسَيْنِ مَطْلُوْبُهٗ وَالْمَطْلُوْبُ مَقْصُوْدُهٗ وَالْمَقْصُوْدُ مَوْجُوْدُهٗ\nسَيِّدِ الْمُرْسَلِيْنَ خَاتَمِ النَّبِيِّيْنَ شَفِيعِ الْمُذْنِبِيْنَ اَنِيسِ الْغَرِيْبِيْنَ رَحْمَةٍ لِلْعَالَمِيْنَ\nرَاحَةِ الْعَاشِقِيْنَ مُرَادِ الْمُشْتَاقِيْنَ شَمْسِ الْعَارِفِيْنَ سِرَاجِ السَّالِكِيْنَ مِصْبَاحِ الْمُقَرَّبِيْنَ\nمُحِبِّ الْفُقَرَآءِ وَالْغُرَبَآءِ وَالْمَسَاكِيْنَ سَيِّدِ الثَّقَلَيْنِ نَبِيِّ الْحَرَمَيْنِ\nاِمَامِ الْقِبْلَتَيْنِ وَسِيْلَتِنَا فِيْ الدَّارَيْنِ صَاحِبِ قَابَ قَوْسَيْنِ مَحْبُوْبِ رَبِّ الْمَشْرِقَيْنِ وَالْمَغْرِبَيْنِ\nجَدِّ الْحَسَنِ وَالْحُسَيْنِ مَوْلَانَا وَمَوْلَى الثَّقَلَيْنِ اَبِيْ الْقَاسِمِ مُحَمَّدِ بْنِ عَبْدِ اللّٰهِ\nنُوْرٍ مِّنْ نُوْرِ اللّٰهِ ؕ يَآ اَيُّهَا الْمُشْتَاقُوْنَ بِنُوْرِ جَمَالِهٖ صَلُّوْا عَلَيْهِ وَاٰلِهٖ وَاَصْحَابِهٖ وَسَلِّمُوْا تَسْلِيْمًا",
+  "tr": "Bismi-llāhi-r-raḥmāni-r-raḥīm. Allāhumma ṣalli ʿalā sayyidinā wa mawlānā Muḥammadin ṣāḥibi-t-tāji wa-l-miʿrāji wa-l-burāqi wa-l-ʿalam, dāfiʿi-l-balāʾi wa-l-wabāʾi wa-l-qaḥṭi wa-l-maraḍi wa-l-alam. Ismuhū maktūbun marfūʿun mashfūʿun manqūshun fi-l-lawḥi wa-l-qalam, sayyidi-l-ʿarabi wa-l-ʿajam, jismuhū muqaddasun muʿaṭṭarun muṭahharun munawwarun fi-l-bayti wa-l-ḥaram, shamsi-ḍ-ḍuḥā, badri-d-dujā, ṣadri-l-ʿulā, nūri-l-hudā, kahfi-l-warā, miṣbāḥi-ẓ-ẓulam, jamīli-sh-shiyam, shafīʿi-l-umam, ṣāḥibi-l-jūdi wa-l-karam. Wa-llāhu ʿāṣimuh, wa Jibrīlu khādimuh, wa-l-burāqu markabuh, wa-l-miʿrāju safaruh, wa sidratu-l-muntahā maqāmuh, wa qāba qawsayni maṭlūbuh, wa-l-maṭlūbu maqṣūduh, wa-l-maqṣūdu mawjūduh, sayyidi-l-mursalīn, khātami-n-nabiyyīn, shafīʿi-l-mudhnibīn, anīsi-l-gharībīn, raḥmatin li-l-ʿālamīn, rāḥati-l-ʿāshiqīn, murādi-l-mushtāqīn, shamsi-l-ʿārifīn, sirāji-s-sālikīn, miṣbāḥi-l-muqarrabīn, muḥibbi-l-fuqarāʾi wa-l-ghurabāʾi wa-l-masākīn, sayyidi-th-thaqalayn, nabiyyi-l-ḥaramayn, imāmi-l-qiblatayn, wasīlatinā fi-d-dārayn, ṣāḥibi qāba qawsayn, maḥbūbi rabbi-l-mashriqayni wa-l-maghribayn, jaddi-l-Ḥasani wa-l-Ḥusayn, mawlānā wa mawla-th-thaqalayn, Abi-l-Qāsimi Muḥammadi-bni ʿAbdi-llāh, nūrin min nūri-llāh. Yā ayyuha-l-mushtāqūna bi-nūri jamālihī, ṣallū ʿalayhi wa ālihī wa aṣḥābihī wa sallimū taslīmā",
+  "en": "In the name of Allah, the Most Gracious, the Most Merciful. O Allah, send prayers upon our master and patron Muḥammad — the one of the crown, the Ascension, the Burāq and the banner; the averter of affliction, plague, famine, sickness and pain; whose name is written, raised high, joined [with Allah’s] and inscribed on the Tablet and by the Pen; master of the Arabs and the non-Arabs; whose body is sanctified, fragrant, pure and radiant in the House and the Sanctuary; the morning sun, the full moon in darkness, the foremost in loftiness, the light of guidance, the refuge of mankind, the lamp in the darkness; of beautiful character, intercessor for the nations, possessor of generosity and nobility. Allah is his protector, Jibrīl his servant, the Burāq his mount, the Ascension his journey, the Lote-Tree of the Utmost Boundary his station, “two bows’ lengths” his aim — the aim his purpose, and the purpose attained. Master of the Messengers, Seal of the Prophets, intercessor for sinners, companion of strangers, mercy to the worlds; comfort of those who love, hope of those who yearn, sun of those who know, lamp of the wayfarers, light of those brought near; lover of the poor, the strangers and the needy; master of jinn and mankind, Prophet of the Two Sanctuaries, imam of the two qiblahs, our means [to Allah] in both worlds, the one of “two bows’ lengths”, beloved of the Lord of the two Easts and the two Wests; grandfather of al-Ḥasan and al-Ḥusayn, our master and the master of jinn and mankind, Abu-l-Qāsim Muḥammad son of ʿAbdullāh — a light from the light of Allah. O you who yearn for the light of his beauty, send prayers upon him, his family and his Companions, and greet them with abundant peace.",
+  "note": "Scholars differ about some of its phrases (such as calling the Prophet ﷺ the averter of affliction and disease). The ṣalawāt the Prophet ﷺ himself taught is Durūd-e-Ibrāhīm, above.",
+  "cite": "Traditional ṣalawāt compilation (non-ḥadīth)",
+  "grade": "Not from the Qur’an or Sunnah — a later devotional text",
+  "weak": true,
+  "dhikr": null,
+  "keys": [
+   "durood e taj",
+   "darood e taj",
+   "durood taj",
+   "darood taj",
+   "durud taj",
+   "daroodetaj",
+   "taj",
+   "durood taj sharif",
+   "sahibut taj"
   ]
  },
  {
