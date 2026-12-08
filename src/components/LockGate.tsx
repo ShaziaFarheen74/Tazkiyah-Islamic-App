@@ -1,8 +1,8 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Platform, View } from 'react-native';
-import { verifyPin } from '@/lib/pin';
+import { Platform, View } from 'react-native';
+import { isLoggedIn, logIn, onLogOut, verifyPin } from '@/lib/pin';
 import { resetDevice } from '@/lib/reset';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -14,15 +14,17 @@ import { Button, T } from './ui';
 const waitText = (s: number) => (s >= 60 ? `${Math.ceil(s / 60)} minute${s >= 120 ? 's' : ''}` : `${s} seconds`);
 
 /**
- * Asks for the PIN each time Rah-e-Tazkiyah is opened (and when it comes back from the background on
- * a phone). Face ID / fingerprint can be used instead when switched on. Covers the app until unlocked.
+ * Asks for the PIN once, then keeps the person logged in on this device — through closing the app,
+ * refreshes and updates — until they choose "Log out" in Profile. Face ID / fingerprint can be used
+ * instead of the PIN when switched on. Covers the app until unlocked.
  */
 export function LockGate({ children }: { children: React.ReactNode }) {
   const pinOn = useStore(s => s.settings.pinSet && s.settings.onboarded);
   const pinLength = useStore(s => s.settings.pinLength);
   const bio = useStore(s => s.settings.lock) && Platform.OS !== 'web';
   const { c } = useTheme();
-  const [locked, setLocked] = useState(pinOn);
+  // null while checking whether this device is still logged in: the app stays covered, nothing shows.
+  const [locked, setLocked] = useState<boolean | null>(pinOn ? null : false);
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
@@ -39,7 +41,7 @@ export function LockGate({ children }: { children: React.ReactNode }) {
       const canUse = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
       if (!canUse) return;
       const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Rah-e-Tazkiyah', cancelLabel: 'Use PIN' });
-      if (res.success) { setLocked(false); setPin(''); setError(''); }
+      if (res.success) { await logIn(); setLocked(false); setPin(''); setError(''); }
     } catch { /* the PIN still works */ } finally { busy.current = false; }
   }, []);
 
@@ -48,11 +50,15 @@ export function LockGate({ children }: { children: React.ReactNode }) {
     const t = setTimeout(biometric, 0); // after the lock screen has drawn
     return () => clearTimeout(t);
   }, [locked, bio, biometric]);
+  // Still logged in on this device? Then open straight away.
   useEffect(() => {
-    if (!pinOn || Platform.OS === 'web') return;
-    const sub = AppState.addEventListener('change', st => { if (st === 'background') { setLocked(true); setPin(''); setForgot(false); } });
-    return () => sub.remove();
+    if (!pinOn) return;
+    let live = true;
+    isLoggedIn().then(ok => { if (live) setLocked(l => (l === null ? !ok : l)); });
+    return () => { live = false; };
   }, [pinOn]);
+  // "Log out" in Profile locks the app at once.
+  useEffect(() => onLogOut(() => { setLocked(true); setPin(''); setError(''); setForgot(false); }), []);
 
   const enter = async (v: string) => {
     setPin(v); setError('');
@@ -60,7 +66,7 @@ export function LockGate({ children }: { children: React.ReactNode }) {
     setChecking(true);
     const res = await verifyPin(v);
     setChecking(false);
-    if (res.ok) { setLocked(false); setPin(''); return; }
+    if (res.ok) { await logIn(); setLocked(false); setPin(''); return; }
     setPin('');
     setError(res.waitS ? `Too many tries. Please wait ${waitText(res.waitS)}.` : 'That PIN didn’t match. Try again.');
   };
@@ -74,6 +80,7 @@ export function LockGate({ children }: { children: React.ReactNode }) {
   return (
     <View style={{ flex: 1 }}>
       {children}
+      {locked === null ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.bg }} /> : null}
       {locked ? (
         <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {forgot ? (

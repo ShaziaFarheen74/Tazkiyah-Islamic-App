@@ -11,6 +11,8 @@ import { getSecret, setSecret } from './vault';
 
 const PIN_KEY = 'rah.pin.v1';
 const TRIES_KEY = 'rah.pin.tries.v1';
+/** Set while the person is logged in on this device: the app opens without the PIN until they log out. */
+const SESSION_KEY = 'rah.session.v1';
 const ITERATIONS = 20000;
 export const PIN_MIN = 4;
 export const PIN_MAX = 6;
@@ -39,6 +41,28 @@ export async function setPin(pin: string): Promise<void> {
 export async function clearPin(): Promise<void> {
   await setSecret(PIN_KEY, null);
   await setSecret(TRIES_KEY, null);
+  await setSecret(SESSION_KEY, null);
+}
+
+/* ------------------------------ Session ------------------------------ */
+// Entering the PIN logs the person in on this device. They stay logged in — through closing the app,
+// refreshes and updates — until they choose "Log out" in Profile. Kept in the same secure storage as the PIN.
+
+export async function isLoggedIn(): Promise<boolean> {
+  try { return (await getSecret(SESSION_KEY)) === '1'; } catch { return false; }
+}
+export async function logIn(): Promise<void> {
+  try { await setSecret(SESSION_KEY, '1'); } catch { /* worst case the PIN is asked again next time */ }
+}
+
+const logoutListeners = new Set<() => void>();
+/** Locks the app now; the PIN is asked before it opens again. */
+export async function logOut(): Promise<void> {
+  try { await setSecret(SESSION_KEY, null); } finally { logoutListeners.forEach(fn => fn()); }
+}
+export function onLogOut(fn: () => void): () => void {
+  logoutListeners.add(fn);
+  return () => { logoutListeners.delete(fn); };
 }
 
 type Tries = { n: number; until: number };

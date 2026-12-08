@@ -9,7 +9,7 @@ import { Button, Card, FadeUp, Field, Gap, IconBadge, IconButton, Row, Screen, S
 import { AreaGrid, canEnableLock, lockLabel, ReminderEditor } from '@/features/onboarding/shared';
 import { todayKey } from '@/lib/dates';
 import { ensureNotificationPermission } from '@/lib/notifications';
-import { setPin } from '@/lib/pin';
+import { logIn, setPin } from '@/lib/pin';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -58,6 +58,7 @@ export default function Onboarding() {
     setSaving(true);
     try {
       await setPin(chosen.pin);
+      await logIn(); // just chose the PIN: no need to type it again until they log out
       setSettings({ onboarded: true, name, pinSet: true, pinLength: chosen.length, since: settings.onboarded || hasEntries ? settings.since : todayKey() });
       track('onboarding_completed');
       router.replace('/');
@@ -208,7 +209,7 @@ export default function Onboarding() {
               <Icon name="check_circle" size={20} color={c.forest} />
               <View style={{ flex: 1 }}>
                 <T v="label">PIN chosen</T>
-                <T v="caption" color={c.ink2} style={{ marginTop: 2 }}>{chosen.length} digits · asked each time you open the app</T>
+                <T v="caption" color={c.ink2} style={{ marginTop: 2 }}>{chosen.length} digits · asked again only after you log out</T>
               </View>
               <Button label="Change" variant="text" onPress={() => setChosen(null)} />
             </Row>

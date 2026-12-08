@@ -13,7 +13,7 @@ import { addDays, fmtHijri, fmtMinutes, fmtShort, fromKey, MONTHS, toHijri, week
 import { exportPdf, exportText } from '@/lib/exporter';
 import { ensureNotificationPermission } from '@/lib/notifications';
 import { detectLocation } from '@/lib/prayerTimes';
-import { setPin } from '@/lib/pin';
+import { logIn, logOut, setPin } from '@/lib/pin';
 import { promptInstall, useInstall } from '@/lib/pwa';
 import { resetDevice } from '@/lib/reset';
 import type { Settings, ThemePref } from '@/store/types';
@@ -111,7 +111,7 @@ export default function Profile() {
   };
   const savePin = async (pin: string, length: number) => {
     setBusy('pin');
-    try { await setPin(pin); setSettings({ pinSet: true, pinLength: length }); toast(s.pinSet ? 'Your PIN has been changed' : 'PIN set · asked each time you open the app'); setSheet(null); }
+    try { await setPin(pin); await logIn(); setSettings({ pinSet: true, pinLength: length }); toast(s.pinSet ? 'Your PIN has been changed' : 'PIN set · asked again only after you log out'); setSheet(null); }
     catch { toast('The PIN couldn’t be saved. Please try again.'); }
     setBusy('');
   };
@@ -168,8 +168,9 @@ export default function Profile() {
 
       <SectionLabel>Privacy</SectionLabel>
       <Group>
-        <ListRow icon="dialpad" title={s.pinSet ? 'Change PIN' : 'Set a PIN'} sub={s.pinSet ? `${s.pinLength} digits · asked each time you open the app` : 'Keep the app closed to anyone else on this phone'} onPress={() => setSheet('pin')} />
+        <ListRow icon="dialpad" title={s.pinSet ? 'Change PIN' : 'Set a PIN'} sub={s.pinSet ? `${s.pinLength} digits · asked again only after you log out` : 'Keep the app closed to anyone else on this phone'} onPress={() => setSheet('pin')} />
         {s.pinSet && Platform.OS !== 'web' ? <ListRow icon="face" title={lockLabel} sub="A quicker way in. Your PIN still works." right={<Toggle value={s.lock} a11y={lockLabel} onChange={async v => { if (!v) setSettings({ lock: false }); else if (await canEnableLock()) setSettings({ lock: true }); }} />} /> : null}
+        {s.pinSet ? <ListRow icon="logout" title="Log out" sub="Locks the app now. Your PIN is asked when it next opens. Nothing is deleted." onPress={() => { logOut(); }} /> : null}
         <ListRow icon="notifications_off" title="Hide text in notifications" sub="Reminders show only “Time to reflect”" right={<Toggle value={s.hidePreview} a11y="Hide text in notifications" onChange={v => setSettings({ hidePreview: v })} />} />
         <ListRow icon="insights" title="Help improve the app" sub="Shares your name, city and which screens you open. Never what you write." right={<Toggle value={s.shareUsage} a11y="Help improve the app by sharing usage" onChange={v => setSettings({ shareUsage: v })} />} last />
       </Group>
