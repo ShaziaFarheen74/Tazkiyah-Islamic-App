@@ -96,10 +96,14 @@ const pick = <T,>(list: readonly T[], seed: string): T | undefined => (list.leng
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
 const plural = (n: number, one: string, many = `${one}s`) => `${WORDS[n] ?? n} ${n === 1 ? one : many}`;
-const listOf = (xs: string[]) => (xs.length <= 1 ? xs.join('') : t('{list} and {last}', { list: xs.slice(0, -1).join(', '), last: xs[xs.length - 1] }));
-/** A theme label inside a sentence: "Handling anger" → "handling anger", proper names kept. Other languages: the translated label as it is. */
-const inline = (label: string) => (getLang() !== 'en' ? t(label) : /^(Salah|Qur)/.test(label) ? label : label.toLowerCase());
+const listOf = (xs: string[]) => (xs.length <= 1 ? xs.join('') : t('{list} and {last}', { list: xs.slice(0, -1).join(getLang() === 'ur' ? '، ' : ', '), last: xs[xs.length - 1] }));
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+/** A theme label inside a sentence: "Handling anger" → "handling anger", proper names kept. Urdu and Roman Urdu: the translated label. */
+const inline = (label: string) => {
+  if (getLang() === 'ur') return t(label);
+  if (getLang() === 'roman') { const r = t(label); return /^(Allah|Quran|Nabi)/.test(r) ? r : lowerFirst(r); }
+  return /^(Salah|Qur)/.test(label) ? label : label.toLowerCase();
+};
 const clip = (s: string, n: number) => {
   const t = s.replace(/\s+/g, ' ').trim();
   if (t.length <= n) return t;

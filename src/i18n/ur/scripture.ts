@@ -352,5 +352,23 @@ const d: Record<string, string> = {
   "“Unquestionably, by the remembrance of Allah hearts are assured.”": "”یاد رکھو اللہ کے ذکر سے ہی دلوں کو تسلی حاصل ہوتی ہے“",
   // src: quran 2:286
   "“Allah does not charge a soul except [with that within] its capacity.”": "”اللہ تعالیٰ کسی جان کو اس کی طاقت سے زیاده تکلیف نہیں دیتا“",
+  // src: tirmidhi 3383
+  "“The best remembrance is lā ilāha illā-llāh.”": "”سب سے بہتر ذکر «لا إلہ إلا اللہ» ہے“",
+  // src: bukhari 6307
+  "The Prophet ﷺ said: “By Allah, I seek Allah’s forgiveness and turn to Him in repentance more than seventy times a day.”": "نبی کریم صلی اللہ علیہ وسلم نے فرمایا کہ اللہ کی قسم میں دن میں ستر مرتبہ سے زیادہ اللہ سے استغفار اور اس سے توبہ کرتا ہوں",
+  // src: tirmidhi 3505
+  "“No Muslim ever calls upon Allah with it for anything except that Allah answers him.”": "”جب بھی کوئی مسلمان شخص اسے پڑھ کر دعا کرے گا تو اللہ تعالیٰ اس کی دعا قبول فرمائے گا“",
+  // src: bukhari 6384
+  "“A treasure from the treasures of Paradise.”": "”جنت کے خزانوں میں سے ایک خزانہ ہے“",
+  // src: abudawud 982
+  "“Whoever would be pleased to receive the fullest measure when he sends ṣalāh upon us, the people of the house, let him say…”": "”جسے یہ بات خوش کرتی ہو کہ اسے پورا پیمانہ بھر کر دیا جائے تو وہ ہم اہل بیت پر جب درود بھیجے تو کہے…“",
+  // src: abudawud 5082
+  "“They will suffice you against everything.”": "”یہ تمہیں ( ہر طرح کی پریشانیوں سے بچاؤ کے لیے ) کافی ہوں گی“",
+  // src: abudawud 1529
+  "“Paradise becomes due for him.”": "”جنت اس کے لیے واجب گئی“",
+  // src: tirmidhi 3464
+  "“Whoever says it, a palm tree is planted for him in Paradise.”": "”جس نے: «سبحان الله العظيم وبحمده» کہا، اس کے لیے جنت میں کھجور کا ایک درخت لگا دیا جائے گا“",
+  // src: bukhari 6406
+  "“Two words light on the tongue, heavy on the Scale, beloved to the Most Merciful.”": "”دو کلمے جو زبان پر ہلکے ہیں ترازو میں بہت بھاری اور رحمان کو عزیز ہیں“",
 };
 export default d;
