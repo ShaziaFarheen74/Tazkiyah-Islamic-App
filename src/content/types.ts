@@ -21,3 +21,21 @@ export type Season = { id: string; name: string; icon: IconName; quote: string; 
 export type SourceRef = { kind: string; text: string; cite: string; tr: string };
 export type Exercise = { text: string; src: string };
 export type Virtue = { id: string; ar: string; name: string; en: string; desc: string; refs: SourceRef[]; prompts: string[]; ex: Exercise[]; example: string };
+
+/** Library categories. Each screen shows its own subset as filter chips. */
+export type DuaCat = 'kalimah' | 'forgiveness' | 'nafs' | 'provision' | 'salawat' | 'names' | 'hardship' | 'morning';
+/**
+ * A duʿāʾ or dhikr from the Qur’an or Sunnah. `ar` is cut verbatim from the cited source;
+ * `weak` marks a narration graded ḍaʿīf, which the card says plainly.
+ */
+export type LibDua = {
+  id: string; title: string; cats: DuaCat[]; tags?: string[];
+  ar: string; tr: string; en: string;
+  context?: string; benefit?: string; note?: string; times?: string;
+  cite: string; grade: string; weak?: boolean;
+  /** Suggested target when added as a dhikr goal (null = open-ended). Absent = not offered as dhikr. */
+  dhikr?: number | null;
+  /** Other spellings and topics people search with. */
+  keys: string[];
+};
+export type AsmaName = { n: number; ar: string; tr: string; en: string };

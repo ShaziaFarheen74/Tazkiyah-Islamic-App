@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
-import { Card, Check, Chip, Field, Gap, PrivateLine, Row, SectionTitle, T } from '@/components/ui';
+import { Card, Check, Chip, ChipRows, Field, Gap, PrivateLine, Row, SectionTitle, T } from '@/components/ui';
 import { MENDTYPES, RCATS, RPROMPTS } from '@/content/library';
 import { todayKey } from '@/lib/dates';
 import type { Mend } from '@/store/types';
 import { uid, useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { screenPadding } from '@/theme/tokens';
 import { InlineAdd, writeAbout } from './shared';
 
 export function Rights() {
@@ -36,9 +35,9 @@ export function Rights() {
     <View>
       <T v="title">Rights & relationships</T>
       <T style={{ marginTop: 8, marginBottom: 14 }}>Reflect on what you owe the people around you — and make a private plan to put things right.</T>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -screenPadding, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: screenPadding, gap: 8 }}>
+      <ChipRows selectedIndex={RCATS.findIndex(r => r.id === cat)}>
         {RCATS.map(r => <Chip small key={r.id} icon={r.icon} label={r.label} selected={cat === r.id} onPress={() => setCat(r.id)} />)}
-      </ScrollView>
+      </ChipRows>
       <Gap h={14} />
 
       <Card pad={18}>

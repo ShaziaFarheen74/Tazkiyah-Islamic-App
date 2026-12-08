@@ -1,6 +1,6 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
-  Animated, Easing, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle,
+  Platform, Animated, Easing, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -31,13 +31,13 @@ export const Overline = ({ children, color, style }: { children: React.ReactNode
 export const TAB_BAR_SPACE = 96;
 export function Screen({ children, scroll = true, tabbed = false, padded = true, footer, scrollRef, scrollHint, style }: {
   children: React.ReactNode; scroll?: boolean; tabbed?: boolean; padded?: boolean; footer?: React.ReactNode; scrollRef?: React.Ref<any>;
-  /** Show "More below" while part of the page is hidden under the fold. On by default for screens with a footer button. */
+  /** Show "More below" while part of the page is hidden under the fold. On by default for every scrolling screen. */
   scrollHint?: boolean; style?: StyleProp<ViewStyle>;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const pad = { paddingHorizontal: padded ? screenPadding : 0, paddingTop: insets.top + 12, paddingBottom: (tabbed ? TAB_BAR_SPACE : 24) + insets.bottom };
-  const hint = scroll && (scrollHint ?? !!footer);
+  const hint = scroll && (scrollHint ?? true);
   const view = useRef<React.ComponentRef<typeof ScrollView>>(null);
   // Callers only ever scroll the page (back to the top when a section changes).
   useImperativeHandle(scrollRef, () => ({ scrollTo: (o: { x?: number; y?: number; animated?: boolean }) => view.current?.scrollTo(o) }), []);
@@ -60,14 +60,16 @@ export function Screen({ children, scroll = true, tabbed = false, padded = true,
       <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
         {scroll ? (
           <View style={{ flex: 1 }}>
-            <ScrollView ref={view} contentContainerStyle={[pad, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+            <ScrollView ref={view} contentContainerStyle={[pad, style]} keyboardShouldPersistTaps="handled"
+              // A visible scroll bar tells people there is more to see; Android keeps it on screen.
+              showsVerticalScrollIndicator persistentScrollbar indicatorStyle={scheme === 'dark' ? 'white' : 'black'}
               scrollEventThrottle={64}
               onLayout={hint ? e => measure({ view: e.nativeEvent.layout.height }) : undefined}
               onContentSizeChange={hint ? (_w, h) => measure({ content: h }) : undefined}
               onScroll={hint ? e => measure({ y: e.nativeEvent.contentOffset.y, view: e.nativeEvent.layoutMeasurement.height, content: e.nativeEvent.contentSize.height }) : undefined}>
               {children}
             </ScrollView>
-            {hint ? <MoreBelow visible={more} opacity={fade} onPress={scrollDown} /> : null}
+            {hint ? <MoreBelow visible={more} opacity={fade} onPress={scrollDown} bottom={tabbed ? 60 + Math.max(insets.bottom, 10) : 0} /> : null}
           </View>
         ) : (
           <View style={[{ flex: 1 }, pad, style]}>{children}</View>
@@ -78,11 +80,11 @@ export function Screen({ children, scroll = true, tabbed = false, padded = true,
   );
 }
 /** A soft fade over the last line of the page and a quiet "More below" pill that scrolls down when tapped. */
-function MoreBelow({ visible, opacity, onPress }: { visible: boolean; opacity: Animated.Value; onPress: () => void }) {
+function MoreBelow({ visible, opacity, onPress, bottom }: { visible: boolean; opacity: Animated.Value; onPress: () => void; bottom: number }) {
   const { c } = useTheme();
   return (
     <Animated.View pointerEvents={visible ? 'box-none' : 'none'} accessibilityElementsHidden={!visible} importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
-      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 64, opacity, alignItems: 'center', justifyContent: 'flex-end' }}>
+      style={{ position: 'absolute', left: 0, right: 0, bottom, height: 64, opacity, alignItems: 'center', justifyContent: 'flex-end' }}>
       <Svg pointerEvents="none" width="100%" height="64" style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="more-below" x1="0" y1="0" x2="0" y2="1">
@@ -150,22 +152,42 @@ export function BackPill({ label, onPress }: { label: string; onPress: () => voi
 }
 
 /* --------------------------- Chips & tabs -------------------------- */
-export function Chip({ label, selected, onPress, icon, small, tone = 'default' }: { label: string; selected?: boolean; onPress?: () => void; icon?: string; small?: boolean; tone?: 'default' | 'tag' }) {
+export function Chip({ label, selected, onPress, icon, small, tone = 'default', a11y }: { label: string; selected?: boolean; onPress?: () => void; icon?: string; small?: boolean; tone?: 'default' | 'tag'; a11y?: string }) {
   const { c } = useTheme();
   if (tone === 'tag') return <View style={{ alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: c.sageTint }}><Text style={{ fontFamily: fonts.sansMedium, fontSize: 11.5, color: c.sageInk === '#0F1915' ? c.ink : c.sageInk }}>{label}</Text></View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!selected }}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!selected }} accessibilityLabel={a11y}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: small ? 34 : 40, paddingHorizontal: small ? 13 : 16, borderRadius: 999, backgroundColor: selected ? c.forest : c.surface, borderWidth: 1, borderColor: selected ? c.forest : c.line2, opacity: pressed ? 0.8 : 1 })}>
       {icon ? <Icon name={icon} size={16} color={selected ? c.onForest : c.ink} /> : null}
       <Text style={{ fontFamily: fonts.sansMedium, fontSize: small ? 13 : 14.5, color: selected ? c.onForest : c.ink }}>{label}</Text>
     </Pressable>
   );
 }
-export function PillTabs<K extends string>({ items, value, onChange, small }: { items: { id: K; label: string; icon?: string }[]; value: K; onChange: (k: K) => void; small?: boolean }) {
+/**
+ * A row of chips that wraps onto the next line instead of scrolling sideways (many people never find
+ * a sideways scroll). Past `max` chips, the rest fold behind a "More" chip; the selected one always shows.
+ */
+export function ChipRows({ children, max = 6, selectedIndex = -1, small = true }: { children: React.ReactNode; max?: number; selectedIndex?: number; small?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const all = React.Children.toArray(children);
+  const folds = all.length > max + 1;
+  let shown = all;
+  if (folds && !open) {
+    shown = all.slice(0, max);
+    if (selectedIndex >= max) shown = [...all.slice(0, max - 1), all[selectedIndex]];
+  }
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -screenPadding, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: screenPadding, gap: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {shown}
+      {folds ? <Chip small={small} icon={open ? 'expand_less' : 'expand_more'} label={open ? 'Less' : `More · ${all.length - shown.length}`} onPress={() => setOpen(v => !v)} a11y={open ? 'Show fewer options' : `Show ${all.length - shown.length} more options`} /> : null}
+    </View>
+  );
+}
+export function PillTabs<K extends string>({ items, value, onChange, small, max }: { items: { id: K; label: string; icon?: string }[]; value: K; onChange: (k: K) => void; small?: boolean; max?: number }) {
+  return (
+    <ChipRows small={small} max={max ?? 6} selectedIndex={items.findIndex(it => it.id === value)}>
       {items.map(it => <Chip key={it.id} label={it.label} icon={it.icon} small={small} selected={it.id === value} onPress={() => onChange(it.id)} />)}
-    </ScrollView>
+    </ChipRows>
   );
 }
 export function Toggle({ value, onChange, a11y }: { value: boolean; onChange: (v: boolean) => void; a11y: string }) {
@@ -198,6 +220,20 @@ export function Field({ style, serif = true, minHeight, ...props }: TextInputPro
       onFocus={e => { setFocus(true); props.onFocus?.(e); }} onBlur={e => { setFocus(false); props.onBlur?.(e); }}
       style={[{ borderWidth: 1, borderColor: focus ? c.forest : c.line2, borderRadius: radius.input, backgroundColor: c.surface, paddingHorizontal: 14, paddingVertical: 12, color: c.ink, minHeight: minHeight ?? (props.multiline ? 96 : 46), textAlignVertical: props.multiline ? 'top' : 'center' },
         serif ? { fontFamily: fonts.serif, fontSize: 18, lineHeight: 26 } : { fontFamily: fonts.sans, fontSize: 14.5 }, style]} />
+  );
+}
+/** Rounded search input with a clear button. */
+export function SearchField({ value, onChangeText, placeholder, a11y }: { value: string; onChangeText: (t: string) => void; placeholder: string; a11y?: string }) {
+  const { c } = useTheme();
+  const [focus, setFocus] = React.useState(false);
+  return (
+    <Row gap={10} style={{ borderWidth: 1, borderColor: focus ? c.forest : c.line2, borderRadius: radius.pill, backgroundColor: c.surface, paddingHorizontal: 16, minHeight: 46 }}>
+      <Icon name="search" size={19} color={c.ink3} />
+      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={c.ink3} accessibilityLabel={a11y ?? placeholder}
+        onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} returnKeyType="search" autoCorrect={false} autoCapitalize="none"
+        style={[{ flex: 1, fontFamily: fonts.sans, fontSize: 14.5, color: c.ink, paddingVertical: 10 }, Platform.OS === 'web' && { outlineWidth: 0 }]} />
+      {value ? <Pressable onPress={() => onChangeText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search"><Icon name="close" size={18} color={c.ink3} /></Pressable> : null}
+    </Row>
   );
 }
 export function PrivateLine({ text = 'Only you can see this' }: { text?: string }) {

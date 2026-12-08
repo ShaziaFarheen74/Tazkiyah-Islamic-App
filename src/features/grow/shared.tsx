@@ -11,19 +11,7 @@ export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' :
 /** Opens a new private note in the journal, titled with the prompt. */
 export const writeAbout = (title: string) => router.push(`/entry/new?title=${encodeURIComponent(title)}`);
 
-export function SearchField({ value, onChangeText, placeholder }: { value: string; onChangeText: (t: string) => void; placeholder: string }) {
-  const { c } = useTheme();
-  const [focus, setFocus] = React.useState(false);
-  return (
-    <Row gap={10} style={{ borderWidth: 1, borderColor: focus ? c.forest : c.line2, borderRadius: radius.pill, backgroundColor: c.surface, paddingHorizontal: 16, minHeight: 46 }}>
-      <Icon name="search" size={19} color={c.ink3} />
-      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={c.ink3} accessibilityLabel={placeholder}
-        onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} returnKeyType="search" autoCorrect={false}
-        style={{ flex: 1, fontFamily: fonts.sans, fontSize: 14.5, color: c.ink, paddingVertical: 10 }} />
-      {value ? <Pressable onPress={() => onChangeText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search"><Icon name="close" size={18} color={c.ink3} /></Pressable> : null}
-    </Row>
-  );
-}
+export { SearchField } from '@/components/ui';
 
 /** One-line input with a trailing action — "Add a small, practical step", "A good deed in your own words". */
 export function InlineAdd({ value, onChangeText, placeholder, action, onSubmit }: { value: string; onChangeText: (t: string) => void; placeholder: string; action: string; onSubmit: () => void }) {

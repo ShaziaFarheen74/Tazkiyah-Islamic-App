@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
-import { Button, Card, Chip, Field, Gap, Notice, Overline, PrivateLine, Row, T } from '@/components/ui';
+import { Button, Card, Chip, ChipRows, Field, Gap, Notice, Overline, PrivateLine, Row, T } from '@/components/ui';
 import { ILM, ILMCATS } from '@/content/library';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, screenPadding } from '@/theme/tokens';
+import { radius } from '@/theme/tokens';
 import { plural, SearchField, writeAbout } from './shared';
 
 export function Ilm() {
@@ -34,10 +34,10 @@ export function Ilm() {
       </Card>
       <SearchField value={query} onChangeText={setQuery} placeholder="Search lessons, sources, names" />
       <Gap h={12} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -screenPadding, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: screenPadding, gap: 8 }}>
+      <ChipRows selectedIndex={['All', ...ILMCATS].indexOf(cat) + 1}>
         <Chip small icon="bookmark" label={`Saved · ${savedCount}`} selected={onlySaved} onPress={() => setOnlySaved(v => !v)} />
         {['All', ...ILMCATS].map(k => <Chip small key={k} label={k} selected={cat === k} onPress={() => setCat(k)} />)}
-      </ScrollView>
+      </ChipRows>
       <Overline color={c.ink3} style={{ marginTop: 16, marginBottom: 10 }}>{plural(list.length, 'lesson')}</Overline>
 
       <View style={{ gap: 12 }}>

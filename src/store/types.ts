@@ -54,7 +54,8 @@ export type Entry = {
 export type ReflectionDraft = { date: string; idx: number; stage: 'q' | 'intention'; ans: Record<string, string>; chip: Record<string, string>; intText: string; dims: DimId[]; gentle?: boolean };
 export type Intention = { text: string; createdAt: string; source?: string };
 export type Verse = { id: string; ref: string; text: string; lesson: string; apply: string; date: string };
-export type Dua = { id: string; title: string; cat: string; text: string; updated: string };
+/** A private duʿāʾ. `src` is the library id when it was saved from the Qur’an & Sunnah library. */
+export type Dua = { id: string; title: string; cat: string; text: string; updated: string; src?: string };
 export type Dated = { text: string; date: string };
 export type Mend = { id: string; type: string; t: string; done: boolean; date: string };
 export type PlanStep = { t: string; doneOn: string | null };

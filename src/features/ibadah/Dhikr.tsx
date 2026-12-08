@@ -12,6 +12,7 @@ import type { AdhkarSet } from '@/store/types';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
+import { DhikrFinder } from './DhikrFinder';
 import { DhikrGoals } from './DhikrGoals';
 import { EMPTY_OBJ, lastSevenDays, useTodayKey } from './shared';
 import { track } from '@/lib/usage';
@@ -51,6 +52,9 @@ export function Dhikr() {
       <T v="title">Dhikr & adhkār</T>
       <T style={{ marginTop: 6 }}>Dhikr (remembrance of Allah): the adhkār (set words of remembrance) for morning and evening, each with its source, and your own longer goals below. Count if it helps you, at whatever pace you like.</T>
       <Gap h={22} />
+
+      <DhikrFinder />
+      <Gap h={32} />
 
       <T v="section">Morning & evening</T>
       <T style={{ marginTop: 4, marginBottom: 14 }}>These begin afresh each day. Tap a card to count as you recite, or tick it once you’re done.</T>
