@@ -65,7 +65,7 @@ export function registerServiceWorker(): void {
     return;
   }
   const register = () => {
-    sw.register('/sw.js').then(keepUpToDate).catch(() => { /* offline support is an extra — never block the app */ });
+    sw.register('/sw.js', { updateViaCache: 'none' }).then(keepUpToDate).catch(() => { /* offline support is an extra — never block the app */ });
   };
   if (g.document?.readyState === 'complete') register(); else g.addEventListener('load', register, { once: true });
   // Ask the browser not to clear this site's storage under pressure. The journal lives there.
@@ -77,12 +77,35 @@ const FRESH_MS = 15_000;
 const UPDATE_CHECK_MS = 30 * 60_000;
 
 /**
- * A new version of the app is downloaded by the browser but, left alone, only takes over once every
- * window of the app has been closed — which an installed app or a pinned tab rarely is. So:
- * - just after opening, a waiting update takes over and the page reloads straight away;
- * - later on, it takes over the next time the app goes to the background, and the page reloads
- *   while it is out of sight. Reflection drafts and everything else live in storage, so nothing is lost.
- * The app also checks for a new version when it comes back to the foreground (at most every 30 min).
+ * Is this page already running the newest version? The service worker caches the newest build's
+ * files, so if the main script of this page is in the cache, the page needs no reload.
+ */
+async function runningLatest(): Promise<boolean> {
+  try {
+    // The new worker takes over before it has cleared the old version's files; wait until it has.
+    const ctl = g.navigator.serviceWorker.controller;
+    if (ctl && ctl.state !== 'activated') {
+      await new Promise<void>(done => {
+        const t = setTimeout(done, 10_000);
+        ctl.addEventListener('statechange', () => { if (ctl.state === 'activated' || ctl.state === 'redundant') { clearTimeout(t); done(); } });
+      });
+    }
+    const scripts: any[] = Array.from(g.document?.scripts ?? []);
+    const main = scripts.map(s => s.src as string).filter(src => src && src.includes('/_expo/static/js/')).pop();
+    if (!main) return false;
+    return !!(await g.caches?.match(new URL(main).pathname));
+  } catch { return false; }
+}
+
+/**
+ * Keeps an open or installed copy of the web app on the newest deployment, with no reinstalling.
+ * - A refresh, or opening the app, loads the newest page from the server (see sw.template.js).
+ * - The newest files are then downloaded for offline use, and that version takes over: at once if
+ *   the app was only just opened, otherwise the next time it goes to the background.
+ * - If the page on screen is older than what just took over, it reloads — at once if just opened,
+ *   otherwise out of sight when the app is next in the background. Drafts live in storage, so
+ *   nothing is lost.
+ * - The app also checks for a new version when it returns to the foreground (at most every 30 min).
  */
 function keepUpToDate(reg: any): void {
   const sw = g.navigator.serviceWorker;
@@ -91,17 +114,21 @@ function keepUpToDate(reg: any): void {
   // Only a page that already had a worker is being *updated*; the very first install needs no reload.
   const hadController = !!sw.controller;
   let reloading = false;
+  let reloadWhenHidden = false;
   let lastCheck = started;
+  const fresh = () => Date.now() - started < FRESH_MS;
+  const hidden = () => doc?.visibilityState === 'hidden';
+  const reload = () => { if (!reloading) { reloading = true; g.location.reload(); } };
 
-  sw.addEventListener('controllerchange', () => {
+  sw.addEventListener('controllerchange', async () => {
     if (!hadController || reloading) return;
-    if (Date.now() - started < FRESH_MS || doc?.visibilityState === 'hidden') { reloading = true; g.location.reload(); }
+    if (await runningLatest()) return;
+    if (fresh() || hidden()) reload(); else reloadWhenHidden = true;
   });
 
-  const activate = () => { if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); };
   const whenSafe = () => {
     if (!reg.waiting || !hadController) return;
-    if (Date.now() - started < FRESH_MS || doc?.visibilityState === 'hidden') activate();
+    if (fresh() || hidden()) reg.waiting.postMessage('SKIP_WAITING');
   };
 
   whenSafe();
@@ -110,7 +137,7 @@ function keepUpToDate(reg: any): void {
     next?.addEventListener('statechange', () => { if (next.state === 'installed') whenSafe(); });
   });
   doc?.addEventListener('visibilitychange', () => {
-    if (doc.visibilityState === 'hidden') { whenSafe(); return; }
+    if (hidden()) { if (reloadWhenHidden) reload(); else whenSafe(); return; }
     if (Date.now() - lastCheck > UPDATE_CHECK_MS) { lastCheck = Date.now(); reg.update().catch(() => {}); }
   });
 }
