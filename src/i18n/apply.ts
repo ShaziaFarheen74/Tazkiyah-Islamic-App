@@ -11,7 +11,8 @@ import { I18nManager, Platform } from 'react-native';
 import { fonts } from '@/theme/tokens';
 import { isRTL, setLang, type Lang } from './index';
 
-const URDU_RANGE = 'U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF';
+// U+FDFA (ﷺ) is left out: Noto Nastaliq draws it far taller than the line, so it keeps the font it has in English.
+const URDU_RANGE = 'U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDF9, U+FDFB-FDFF, U+FE70-FEFF';
 const FONT_URL = '/fonts/NotoNastaliqUrdu-Regular.ttf';
 /** Nastaliq is very tall; these keep it inside the app's line heights. */
 const METRICS = 'ascent-override: 105%; descent-override: 45%; line-gap-override: 0%; size-adjust: 108%;';

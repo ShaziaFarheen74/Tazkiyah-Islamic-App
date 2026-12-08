@@ -26,7 +26,7 @@ const d: Record<string, string> = {
   '{n} personal note': '{n} zaati note',
   '{n} personal notes': '{n} zaati notes',
   'No notes yet': 'Abhi koi note nahin',
-  'Every Qur’an and ḥadīth (saying of the Prophet ﷺ) reference carries its full citation and is reviewed by qualified scholars before publishing. Qur’an translations: Sahih International.': 'Quran aur Hadees ke har hawale ke saath us ka mukammal maakhaz diya gaya hai, aur shaya hone se pehle mustanad ulama us ka jaiza lete hain. Quran ka angrezi tarjuma: Sahih International.',
+  'Every Qur’an and ḥadīth (saying of the Prophet ﷺ) reference carries its full citation and is reviewed by qualified scholars before publishing. Qur’an translations: Sahih International.': 'Quran aur Hadees ke har hawale ke saath us ka mukammal maakhaz diya gaya hai, aur shaya hone se pehle mustanad ulama us ka jaiza lete hain. Quran ka angrezi tarjuma: Sahih International; Urdu tarjuma: Maulana Muhammad Junagarhi.',
   'Step removed': 'Qadam hata diya gaya',
 
   // Deeds

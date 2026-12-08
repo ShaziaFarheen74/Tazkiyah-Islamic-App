@@ -65,7 +65,7 @@ export function Ilm() {
                     <T v="writing" italic style={{ fontSize: 17, lineHeight: 25 }}>{t(x.quote)}</T>
                   </View>
                   <T v="caption" color={c.ink} style={{ marginTop: 10 }}>{citeText(x.cite)}</T>
-                  <T v="caption" color={c.ink3}>{t(x.grade)}</T>
+                  <T v="caption" color={c.ink3}>{citeText(x.grade, x.quote)}</T>
                   <View style={{ marginTop: 14, borderWidth: 1, borderColor: c.line2, borderRadius: radius.tile, padding: 14 }}>
                     <Row gap={10} align="flex-start"><Icon name="edit_note" size={18} color={c.forest} /><T v="writing" style={{ flex: 1, fontSize: 17, lineHeight: 24 }}>{t(x.prompt)}</T></Row>
                     <Field multiline value={reflections[x.id] ?? ''} onChangeText={text => edit(['ilmReflections', x.id], () => text)} placeholder={t('Write privately…')} accessibilityLabel={t('My reflection on {title}', { title: t(x.title) })} minHeight={84} style={{ marginTop: 12 }} />

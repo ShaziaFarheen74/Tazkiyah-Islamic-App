@@ -58,7 +58,7 @@ export default function VirtueScreen() {
 
         <T v="section" style={{ marginTop: 28, marginBottom: 12 }}>{t('From the sources')}</T>
         <View style={{ gap: 10 }}>
-          {V.refs.map(r => <SourceCard key={r.cite} tone="surface" kind={t(r.kind)} quote={t(r.text)} cite={citeText(r.cite)} grade={t(r.tr)} />)}
+          {V.refs.map(r => <SourceCard key={r.cite} tone="surface" kind={t(r.kind)} quote={t(r.text)} cite={citeText(r.cite)} grade={citeText(r.tr, r.text)} />)}
         </View>
 
         <T v="section" style={{ marginTop: 28, marginBottom: 12 }}>{t('Reflect on this')}</T>

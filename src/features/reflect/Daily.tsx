@@ -44,7 +44,7 @@ export function Daily() {
       <SourceCard
         arabic="يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَلْتَنظُرْ نَفْسٌ مَا قَدَّمَتْ لِغَدٍ"
         quote={t('“O you who have believed, fear Allah. And let every soul look to what it has put forth for tomorrow.”')}
-        cite={citeText('Sūrat al-Ḥashr 59:18 · Translation: Sahih International')}
+        cite={citeText('Sūrat al-Ḥashr 59:18 · Translation: Sahih International', '“O you who have believed, fear Allah. And let every soul look to what it has put forth for tomorrow.”')}
       />
       <Gap h={24} />
 

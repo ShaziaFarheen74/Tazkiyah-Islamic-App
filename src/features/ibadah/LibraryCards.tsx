@@ -58,7 +58,7 @@ export function LibraryCard({ d, overline, action }: { d: LibDua; overline: stri
         <Icon name={d.weak ? 'info' : 'verified'} size={16} color={d.weak ? c.ink3 : c.gold} />
         <View style={{ flex: 1 }}>
           <T v="caption" color={c.ink}>{citeText(d.cite)}</T>
-          <T v="caption" color={c.ink3}>{t(d.grade)}</T>
+          <T v="caption" color={c.ink3}>{citeText(d.grade, d.en)}</T>
           {d.note ? <T v="caption" color={c.ink3} style={{ marginTop: 4 }}>{t(d.note)}</T> : null}
         </View>
       </Row>

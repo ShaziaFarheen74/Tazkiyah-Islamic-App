@@ -1,5 +1,5 @@
 /** Date helpers. All user data is keyed by local calendar day: "YYYY-MM-DD". */
-import { t } from '../i18n';
+import { getLang, t } from '../i18n';
 
 /* The English names below are data (other code reads them); the fmt* helpers translate them as they format. */
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -25,7 +25,7 @@ export const fmtMinutes = (min: number) => { const d = new Date(); d.setHours(Ma
 /** "Saturday 5 December" */
 export const fmtLong = (k: string) => { const d = fromKey(k); return `${t(WEEKDAYS[d.getDay()])} ${d.getDate()} ${t(MONTHS[d.getMonth()])}`; };
 /** "Friday, 4 December 2026" */
-export const fmtFull = (k: string) => { const d = fromKey(k); return `${t(WEEKDAYS[d.getDay()])}, ${d.getDate()} ${t(MONTHS[d.getMonth()])} ${d.getFullYear()}`; };
+export const fmtFull = (k: string) => { const d = fromKey(k); return `${t(WEEKDAYS[d.getDay()])}${getLang() === 'ur' ? '،' : ','} ${d.getDate()} ${t(MONTHS[d.getMonth()])} ${d.getFullYear()}`; };
 /** "4 Dec" */
 export const fmtShort = (k: string) => { const d = fromKey(k); return `${d.getDate()} ${t(MONTHS_SHORT[d.getMonth()])}`; };
 /** "Fri 4 Dec" */

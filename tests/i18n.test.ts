@@ -80,6 +80,13 @@ for (const d of DUA_LIBRARY) assert.equal(citeText(d.grade), ur[d.grade], `ur gr
 setLang('roman');
 assert.equal(citeText(CITE), 'Sahih Bukhari 6307 · Sahih Muslim 2702');
 for (const d of DUA_LIBRARY) assert.equal(citeText(d.grade), roman[d.grade], `roman grade differs from citeText for ${d.id}`);
+// Translator credit follows the text on screen: Junagarhi only when the Urdu meaning is shown.
+const HASHR = '“O you who have believed, fear Allah. And let every soul look to what it has put forth for tomorrow.”';
+setLang('ur');
+assert.equal(citeText('Sūrat al-Ḥashr 59:18 · Translation: Sahih International', HASHR), 'سورۃ الحشر 59:18 · اردو ترجمہ: مولانا محمد جوناگڑھی');
+assert.equal(citeText('Translation: Sahih International', 'a text with no Urdu'), 'Translation: Sahih International');
+assert.equal(citeText('Translation: Sahih International'), 'Translation: Sahih International');
 setLang('en');
+assert.equal(citeText('Translation: Sahih International', HASHR), 'Translation: Sahih International');
 
 console.log(`i18n: ${Object.keys(scripture).length} scripture entries, ${Object.keys(urLibrary).length} library entries ✓`);

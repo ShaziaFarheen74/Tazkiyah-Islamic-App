@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { Button, EmptyState, Gap, IconButton, ProgressBar, Row, T } from '@/components/ui';
-import { t } from '@/i18n';
+import { t, tTitle } from '@/i18n';
 import { dayKey, fmtShort } from '@/lib/dates';
 import { fmtCount, GoalInput, isReached, progressOf } from '@/store/dhikr';
 import type { DhikrGoal } from '@/store/types';
@@ -23,10 +23,10 @@ function GoalCard({ g }: { g: DhikrGoal }) {
   const reached = isReached(g);
   const readout = g.targetCount ? t('{n} of {total}', { n: fmtCount(g.currentCount), total: fmtCount(g.targetCount) }) : t('{n}, open-ended', { n: fmtCount(g.currentCount) });
   return (
-    <Pressable onPress={() => router.push(`/dhikr/${g.id}`)} accessibilityRole="button" accessibilityLabel={reached ? t('{title}, {readout}, reached. Open counter', { title: g.title, readout }) : t('{title}, {readout}. Open counter', { title: g.title, readout })}
+    <Pressable onPress={() => router.push(`/dhikr/${g.id}`)} accessibilityRole="button" accessibilityLabel={reached ? t('{title}, {readout}, reached. Open counter', { title: tTitle(g.title), readout }) : t('{title}, {readout}. Open counter', { title: tTitle(g.title), readout })}
       style={({ pressed }) => ({ padding: 16, borderRadius: 16, borderWidth: 1, borderColor: reached ? 'transparent' : c.line, backgroundColor: reached ? c.sageTint : c.surface, opacity: pressed ? 0.9 : 1 })}>
       <Row justify="space-between" gap={10}>
-        <T v="label" style={{ flex: 1 }}>{g.title}</T>
+        <T v="label" style={{ flex: 1 }}>{tTitle(g.title)}</T>
         <Icon name="chevron_right" size={20} color={c.ink3} />
       </Row>
       {g.arabicText ? <Text numberOfLines={1} style={{ fontFamily: fonts.arabic, fontSize: 20, lineHeight: 34, color: c.goldInk, textAlign: 'right', writingDirection: 'rtl', marginTop: 2 }}>{g.arabicText}</Text> : null}
@@ -55,7 +55,7 @@ export function DhikrGoals() {
   const done = useMemo(() => goals.filter(g => g.status === 'completed').sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? '')), [goals]);
 
   const create = (input: GoalInput) => { addDhikrGoal(input); setSheet(false); };
-  const again = (g: DhikrGoal) => { if (repeatDhikrGoal(g.id)) toast(t('Begun again: {title}', { title: g.title })); };
+  const again = (g: DhikrGoal) => { if (repeatDhikrGoal(g.id)) toast(t('Begun again: {title}', { title: tTitle(g.title) })); };
   const remove = (g: DhikrGoal) => {
     const r = removeDhikrGoal(g.id);
     if (r) toast(t('Removed'), () => putDhikrGoal(r.goal, r.idx));
@@ -89,11 +89,11 @@ export function DhikrGoals() {
               {done.map((g, i) => (
                 <Row key={g.id} gap={4} style={{ paddingVertical: 8, borderBottomWidth: i === done.length - 1 ? 0 : 1, borderBottomColor: c.line }}>
                   <View style={{ flex: 1 }}>
-                    <T color={c.ink}>{g.title}</T>
+                    <T color={c.ink}>{tTitle(g.title)}</T>
                     <T v="caption" color={c.ink3} style={{ marginTop: 1 }}>{[fmtCount(g.currentCount), completedOn(g)].filter(Boolean).join(' · ')}</T>
                   </View>
-                  <IconButton tone="plain" size={40} name="replay" a11y={t('Begin {title} again', { title: g.title })} onPress={() => again(g)} />
-                  <IconButton tone="plain" size={40} name="close" a11y={t('Remove {title} from completed', { title: g.title })} onPress={() => remove(g)} />
+                  <IconButton tone="plain" size={40} name="replay" a11y={t('Begin {title} again', { title: tTitle(g.title) })} onPress={() => again(g)} />
+                  <IconButton tone="plain" size={40} name="close" a11y={t('Remove {title} from completed', { title: tTitle(g.title) })} onPress={() => remove(g)} />
                 </Row>
               ))}
             </View>

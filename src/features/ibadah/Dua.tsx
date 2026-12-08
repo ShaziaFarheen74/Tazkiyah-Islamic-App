@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Sheet, toast } from '@/components/Feedback';
 import { Button, Card, Chip, ChipRows, EmptyState, Field, Gap, Notice, PrivateLine, Row, SearchField, T } from '@/components/ui';
 import type { DuaCat, LibDua } from '@/content/types';
-import { t } from '@/i18n';
+import { t, tTitle } from '@/i18n';
 import { citeText } from '@/i18n/cite';
 import { fmtShort, todayKey } from '@/lib/dates';
 import { buildIndex, search } from '@/lib/search';
@@ -158,7 +158,7 @@ export function Dua() {
                     <Chip tone="tag" label={t(d.cat)} />
                     <T v="caption" color={c.ink3}>{fmtShort(d.updated)}</T>
                   </Row>
-                  <T v="section" style={{ fontSize: 19, marginTop: 8 }}>{d.title}</T>
+                  <T v="section" style={{ fontSize: 19, marginTop: 8 }}>{tTitle(d.title)}</T>
                   {d.text ? <T style={{ marginTop: 6 }} numberOfLines={6}>{d.text}</T> : null}
                 </Card>
               ))}

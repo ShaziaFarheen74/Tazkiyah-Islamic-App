@@ -145,9 +145,29 @@ function part(p: string, l: L): string {
   return s;
 }
 
-export function citeText(cite: string): string {
+/**
+ * Translator credits. In Urdu the meaning shown comes from a published Urdu translation, so the
+ * English translator's name would be wrong there; the credit follows whichever text is on screen.
+ */
+const CREDIT: Record<string, [string, string]> = {
+  'Translation: Sahih International': ['اردو ترجمہ: مولانا محمد جوناگڑھی', 'Urdu tarjuma: Maulana Muhammad Junagarhi'],
+  'English adapted from standard translations': ['اردو ترجمہ: شائع شدہ اردو نسخے سے', 'Urdu tarjuma: shaya shuda Urdu nuskhe se'],
+  'English adapted': ['اردو ترجمہ: شائع شدہ اردو نسخے سے', 'Urdu tarjuma: shaya shuda Urdu nuskhe se'],
+};
+
+/**
+ * @param shown the quotation or meaning this line is the source of. Pass it whenever the line can
+ *   carry a translator credit: the Urdu credit is used only when that text is shown in Urdu;
+ *   otherwise the English credit stays, because the English text is what is on screen.
+ */
+export function citeText(cite: string, shown?: string): string {
   const l = getLang();
   if (l === 'en' || !cite) return cite;
-  if (hasT(cite)) return t(cite);
-  return cite.split(' · ').map(p => part(p, l)).join(' · ');
+  const parts = cite.split(' · ');
+  if (!parts.some(p => CREDIT[p])) return hasT(cite) ? t(cite) : parts.map(p => part(p, l)).join(' · ');
+  const urduShown = !!shown && hasT(shown);
+  const rest = parts.filter(p => !CREDIT[p]).join(' · ');
+  const restText = rest ? (hasT(rest) ? t(rest) : rest.split(' · ').map(p => part(p, l)).join(' · ')) : '';
+  const credits = parts.filter(p => CREDIT[p]).map(p => (urduShown ? CREDIT[p][l === 'ur' ? 0 : 1] : p));
+  return [restText, ...credits].filter(Boolean).join(' · ');
 }

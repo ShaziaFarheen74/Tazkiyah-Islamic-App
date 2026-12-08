@@ -34,6 +34,19 @@ export function t(en: string, vars?: Record<string, string | number>): string {
   return fill(DICTS[current][en] ?? en, vars);
 }
 
+/**
+ * A title the user saved (a goal or duʿāʾ). It is stored in English when it came from the library, so it
+ * still matches after a language change; shown here in the current language. A title the user typed
+ * stays exactly as typed. "Al-Ghaffār (The Ever-Forgiving)" translates the meaning in brackets.
+ */
+export function tTitle(s: string): string {
+  if (current === 'en' || !s) return s;
+  const d = DICTS[current];
+  if (s in d) return d[s];
+  const m = s.match(/^(.+) \((.+)\)$/);
+  return m && m[2] in d ? `${m[1]} (${d[m[2]]})` : s;
+}
+
 /** True when the current language has its own wording for this text. */
 export const hasT = (en: string) => current === 'en' || en in DICTS[current];
 

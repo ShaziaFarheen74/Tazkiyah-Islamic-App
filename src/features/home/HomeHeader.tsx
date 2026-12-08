@@ -66,10 +66,10 @@ export function HomeHeader({ name, greeting, date, hijri, morning, reminder }: {
       </View>
 
       <GoldRule />
-      <View accessible accessibilityLabel={`${t(reminder.text)} ${t(reminder.who)}, ${citeText(reminder.src)}`} style={{ paddingHorizontal: 8 }}>
+      <View accessible accessibilityLabel={`${t(reminder.text)} ${t(reminder.who)}, ${citeText(reminder.src, reminder.text)}`} style={{ paddingHorizontal: 8 }}>
         {reminder.ar ? <Text style={{ fontFamily: fonts.arabic, fontSize: 21, lineHeight: 38, color: c.goldInk, textAlign: 'center', writingDirection: 'rtl', marginBottom: 8 }}>{reminder.ar}</Text> : null}
         <T v="writing" italic center color={c.ink2}>{t(reminder.text)}</T>
-        <T v="caption" center color={c.ink3} style={{ marginTop: 8 }}>— {t(reminder.who)} · {citeText(reminder.src)}</T>
+        <T v="caption" center color={c.ink3} style={{ marginTop: 8 }}>— {t(reminder.who)} · {citeText(reminder.src, reminder.text)}</T>
       </View>
     </View>
   );

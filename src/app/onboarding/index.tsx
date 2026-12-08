@@ -104,7 +104,8 @@ export default function Onboarding() {
           <T v="title" style={{ marginTop: 6 }}>{t('Taking account of yourself — gently, and honestly.')}</T>
           <T style={{ marginTop: 12, fontSize: 16, lineHeight: 25 }}>{t('Muhasaba (مُحاسَبة) means taking account of yourself: looking honestly at your day — what went well and where you fell short — so you can begin again tomorrow. In Rah-e-Tazkiyah it is a short, private reflection each evening.')}</T>
           <Gap h={22} />
-          <SourceCard quote={t('“Today there is action and no reckoning, and tomorrow there is reckoning and no action.”')} cite={citeText('ʿAlī ibn Abī Ṭālib (raḍiya Allāhu ʿanhu) · reported by al-Bukhārī in Kitāb al-Riqāq, before ḥadīth 6417')} />
+          {/* Stays in English: this saying is not in the published Urdu Bukhārī, and we never write our own translation of it. */}
+          <SourceCard quote="“Today there is action and no reckoning, and tomorrow there is reckoning and no action.”" cite={citeText('ʿAlī ibn Abī Ṭālib (raḍiya Allāhu ʿanhu) · reported by al-Bukhārī in Kitāb al-Riqāq, before ḥadīth 6417')} />
           <Gap h={26} />
           <View style={{ gap: 20 }}>
             {PILLARS.map(p => (

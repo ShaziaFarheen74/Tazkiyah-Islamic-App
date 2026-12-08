@@ -4,7 +4,7 @@ import { Keyboard, Platform, Pressable, Text, useWindowDimensions, View } from '
 import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { Arabic, BackPill, Button, Card, Check, Chip, EmptyState, FadeUp, Field, Gap, Group, IconButton, ListRow, ProgressBar, Row, Screen, T } from '@/components/ui';
-import { t } from '@/i18n';
+import { t, tTitle } from '@/i18n';
 import { hapticComplete, hapticTap } from '@/lib/haptics';
 import { fmtCount, GoalInput, isReached, parseCount, progressOf, QUICK_ADDS } from '@/store/dhikr';
 import { useStore } from '@/store/useStore';
@@ -83,7 +83,7 @@ export function DhikrCounter({ id }: { id: string }) {
         {goal.status === 'active' ? <IconButton name="edit" a11y={t('Edit this goal')} onPress={() => setSheet('edit')} /> : null}
       </Row>
       <Gap h={20} />
-      <T v="title" center style={{ fontSize: 28, lineHeight: 34 }}>{goal.title}</T>
+      <T v="title" center style={{ fontSize: 28, lineHeight: 34 }}>{tTitle(goal.title)}</T>
       {goal.arabicText ? <Arabic size={26} style={{ textAlign: 'center', marginTop: 6 }}>{goal.arabicText}</Arabic> : null}
       <Gap h={18} />
     </>
@@ -176,7 +176,7 @@ export function DhikrCounter({ id }: { id: string }) {
 
       <Sheet visible={sheet === 'reset'} onClose={() => setSheet(null)}>
         <T v="section">{t('Reset the count?')}</T>
-        <T style={{ marginTop: 6 }}>{t('“{title}” will begin again from zero. The {count} counted so far will be cleared.', { title: goal.title, count })}</T>
+        <T style={{ marginTop: 6 }}>{t('“{title}” will begin again from zero. The {count} counted so far will be cleared.', { title: tTitle(goal.title), count })}</T>
         <Gap h={18} />
         <Button full variant="danger" label={t('Reset to zero')} onPress={reset} />
         <Gap h={10} />
@@ -185,7 +185,7 @@ export function DhikrCounter({ id }: { id: string }) {
 
       <Sheet visible={sheet === 'remove'} onClose={() => setSheet(null)}>
         <T v="section">{t('Remove this goal?')}</T>
-        <T style={{ marginTop: 6 }}>{t('“{title}” and its count of {count} will be removed.', { title: goal.title, count })}</T>
+        <T style={{ marginTop: 6 }}>{t('“{title}” and its count of {count} will be removed.', { title: tTitle(goal.title), count })}</T>
         <Gap h={18} />
         <Button full variant="danger" label={t('Remove goal')} onPress={remove} />
         <Gap h={10} />

@@ -290,7 +290,7 @@ export default function Home() {
     </Pressable>
   );
   const seasonTile = season && !ramadanNow
-    ? tile(season.season.icon, season.active ? t('Now') : t(awayLabel(season.daysAway ?? 0)), season.active ? t(season.shortName) : t('Preparing for {name}', { name: t(season.shortName) }), () => router.push(`/season/${season.season.id}`))
+    ? tile(season.season.icon, season.active ? t('Now') : awayLabel(season.daysAway ?? 0), season.active ? t(season.shortName) : t('Preparing for {name}', { name: t(season.shortName) }), () => router.push(`/season/${season.season.id}`))
     : null;
 
   return (

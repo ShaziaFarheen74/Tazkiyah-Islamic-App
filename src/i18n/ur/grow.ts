@@ -26,7 +26,7 @@ const d: Record<string, string> = {
   '{n} personal note': '{n} ذاتی نوٹ',
   '{n} personal notes': '{n} ذاتی نوٹ',
   'No notes yet': 'ابھی کوئی نوٹ نہیں',
-  'Every Qur’an and ḥadīth (saying of the Prophet ﷺ) reference carries its full citation and is reviewed by qualified scholars before publishing. Qur’an translations: Sahih International.': 'قرآن اور حدیث کے ہر حوالے کے ساتھ اس کا مکمل ماخذ دیا گیا ہے، اور شائع ہونے سے پہلے مستند علماء اس کا جائزہ لیتے ہیں۔ قرآن کا انگریزی ترجمہ: صحیح انٹرنیشنل۔',
+  'Every Qur’an and ḥadīth (saying of the Prophet ﷺ) reference carries its full citation and is reviewed by qualified scholars before publishing. Qur’an translations: Sahih International.': 'قرآن اور حدیث کے ہر حوالے کے ساتھ اس کا مکمل ماخذ دیا گیا ہے، اور شائع ہونے سے پہلے مستند علماء اس کا جائزہ لیتے ہیں۔ قرآن کا انگریزی ترجمہ: صحیح انٹرنیشنل؛ اردو ترجمہ: مولانا محمد جوناگڑھی۔',
   'Step removed': 'قدم ہٹا دیا گیا',
 
   // Deeds

@@ -27,7 +27,7 @@ function urduSized(style: StyleProp<TextStyle>): TextStyle {
   const f = StyleSheet.flatten(style) ?? {};
   const size = f.fontSize ?? 15;
   const fontSize = size < 16 ? size * 1.12 : size;
-  return { ...f, fontSize, lineHeight: Math.max((f.lineHeight ?? size * 1.4) * 1.3, fontSize * (fontSize > 30 ? 1.6 : 1.8)), letterSpacing: 0 };
+  return { ...f, fontSize, lineHeight: Math.max((f.lineHeight ?? size * 1.4) * 1.3, fontSize * (fontSize > 30 ? 1.6 : fontSize < 16 ? 2.5 : 1.8)), letterSpacing: 0 };
 }
 /** Arabic text — Amiri, min 22px, right-aligned. */
 export function Arabic({ children, size = 24, color, style }: { children: React.ReactNode; size?: number; color?: string; style?: StyleProp<TextStyle> }) {
