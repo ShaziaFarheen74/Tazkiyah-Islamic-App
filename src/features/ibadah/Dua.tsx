@@ -8,7 +8,8 @@ import { buildIndex, search } from '@/lib/search';
 import type { Dua as DuaT } from '@/store/types';
 import { uid, useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { CAT_META, DUA_CHIPS, LIBRARY_SIZE, duaCopyText, findInLibrary, overlineFor, type CatFilter } from './library';
+import { usePosted } from '@/lib/postedContent';
+import { CAT_META, DUA_CHIPS, duaCopyText, findInLibrary, librarySize, overlineFor, type CatFilter } from './library';
 import { LibraryCard, NAMES_SOURCE, NameGrid, ShowMore } from './LibraryCards';
 
 const BASE_CATS = ['Family', 'Forgiveness', 'Guidance', 'Health', 'Gratitude'];
@@ -43,7 +44,8 @@ export function Dua() {
 
   const typed = !!q.trim();
   const libCat: CatFilter = cat === 'mine' ? 'all' : cat;
-  const lib = useMemo(() => findInLibrary(q, libCat, 'dua'), [q, libCat]);
+  const postedVersion = usePosted(s => s.version);
+  const lib = useMemo(() => findInLibrary(q, libCat, 'dua'), [q, libCat, postedVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The person's own duʿāʾs, matched with the same forgiving search. */
   const mine = useMemo(() => {
@@ -107,7 +109,7 @@ export function Dua() {
     if (draftQuery.length < 3) return [];
     const r = findInLibrary(draftQuery, 'all', 'dua');
     return r.exact ? r.items.slice(0, 3) : [];
-  }, [draftQuery]);
+  }, [draftQuery, postedVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chips: { id: Filter; label: string }[] = [
     { id: 'all', label: 'All' },
@@ -127,7 +129,7 @@ export function Dua() {
   return (
     <View>
       <T v="title">Duʿāʾ (personal prayer)</T>
-      <T style={{ marginTop: 6 }}>Your own words to Allah, and {LIBRARY_SIZE} prayers, each with its source: from the Qur’an and Sunnah (the Prophet’s ﷺ practice), with the few traditional ones clearly marked.</T>
+      <T style={{ marginTop: 6 }}>Your own words to Allah, and {librarySize()} prayers, each with its source: from the Qur’an and Sunnah (the Prophet’s ﷺ practice), with the few traditional ones clearly marked.</T>
       <Gap h={16} />
 
       <SearchField value={query} onChangeText={onQuery} placeholder="Search — istighfār, anxiety, rabbi inni…" a11y="Search duʿāʾs" />

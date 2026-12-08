@@ -37,14 +37,24 @@ const TAG_ALIASES: Record<string, string> = {
 };
 
 const NAME_ID = (n: number) => `name:${n}`;
-const byId = new Map<string, LibDua>(DUA_LIBRARY.map(d => [d.id, d]));
 const nameById = new Map<string, AsmaName>(ASMA.map(a => [NAME_ID(a.n), a]));
 
+/** Duʿāʾs the admin posted from the app (newest first). They lead their category and are searchable like the rest. */
+let posted: LibDua[] = [];
+let byId = new Map<string, LibDua>(DUA_LIBRARY.map(d => [d.id, d]));
 let index: ReturnType<typeof buildIndex> | null = null;
+
+/** Replace the posted duʿāʾs (called when they load from the cache or the server). */
+export function setPostedDuas(items: LibDua[]) {
+  posted = [...items].sort((a, b) => (b.postedAt ?? '').localeCompare(a.postedAt ?? ''));
+  byId = new Map<string, LibDua>([...posted, ...DUA_LIBRARY].map(d => [d.id, d]));
+  index = null;
+}
+
 function getIndex() {
   if (index) return index;
   index = buildIndex([
-    ...DUA_LIBRARY.map(d => ({
+    ...[...posted, ...DUA_LIBRARY].map(d => ({
       id: d.id, ar: d.ar,
       fields: [
         { text: d.title, w: 5 },
@@ -93,7 +103,7 @@ export function findInLibrary(query: string, cat: CatFilter, scope: 'dua' | 'dhi
 }
 
 export const libraryItem = (id: string) => byId.get(id);
-export const LIBRARY_SIZE = DUA_LIBRARY.length;
+export const librarySize = () => DUA_LIBRARY.length + posted.length;
 
 /** The overline on a suggestion card: the first category the current screen shows. */
 export function overlineFor(d: LibDua, chips: CatFilter[]): string {
@@ -110,5 +120,5 @@ export function goalTitle(d: { title: string }): string {
 
 /** What "Save to My Duʿāʾs" stores: the full text, so the private copy stands on its own. */
 export function duaCopyText(d: LibDua): string {
-  return [d.ar, d.tr, d.en, `— ${d.cite}`].join('\n\n');
+  return [d.ar, d.tr, d.en, `— ${d.cite}`].filter(Boolean).join('\n\n');
 }

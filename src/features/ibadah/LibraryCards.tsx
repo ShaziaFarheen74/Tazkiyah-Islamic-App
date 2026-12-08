@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Arabic, Button, Card, Overline, Row, T } from '@/components/ui';
+import { isNew } from '@/content/posted';
 import type { AsmaName, LibDua } from '@/content/types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -22,8 +23,13 @@ export function LibraryCard({ d, overline, action }: { d: LibDua; overline: stri
     <Card pad={18}>
       <Overline color={c.ink3}>{`Suggested from sources · ${overline}`}</Overline>
       <T v="section" style={{ fontSize: 19, lineHeight: 25, marginTop: 6 }}>{d.title}</T>
-      {d.times ? <View style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: c.sageTint }}><Text style={{ fontFamily: fonts.sansMedium, fontSize: 11.5, color: c.ink2 }}>{d.times}</Text></View> : null}
-      <View style={{ marginTop: 12 }}>
+      {d.times || isNew(d.postedAt) ? (
+        <Row gap={6} wrap style={{ marginTop: 8 }}>
+          {isNew(d.postedAt) ? <View accessibilityLabel="Newly added" style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: c.forest }}><Text style={{ fontFamily: fonts.sansSemi, fontSize: 11.5, color: c.onForest }}>New</Text></View> : null}
+          {d.times ? <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: c.sageTint }}><Text style={{ fontFamily: fonts.sansMedium, fontSize: 11.5, color: c.ink2 }}>{d.times}</Text></View> : null}
+        </Row>
+      ) : null}
+      {d.ar ? <View style={{ marginTop: 12 }}>
         {folded ? (
           <Text numberOfLines={4} style={{ fontFamily: fonts.arabic, fontSize: 24, lineHeight: 42, color: c.goldInk, textAlign: 'right', writingDirection: 'rtl' }}>{d.ar}</Text>
         ) : (
@@ -34,8 +40,8 @@ export function LibraryCard({ d, overline, action }: { d: LibDua; overline: stri
             <T v="caption" color={c.forest}>{full ? 'Show less' : 'Read in full'}</T>
           </Pressable>
         ) : null}
-      </View>
-      <T v="caption" italic color={c.ink2} style={{ marginTop: 10, fontSize: 13, lineHeight: 19 }}>{d.tr}</T>
+      </View> : null}
+      {d.tr ? <T v="caption" italic color={c.ink2} style={{ marginTop: 10, fontSize: 13, lineHeight: 19 }}>{d.tr}</T> : null}
       <T v="writing" style={{ marginTop: 8, fontSize: 17, lineHeight: 26 }}>{d.en}</T>
       {d.context ? <T v="caption" color={c.ink2} style={{ marginTop: 8 }}>{d.context}</T> : null}
       {d.benefit ? (

@@ -5,6 +5,7 @@ import Svg, { Rect } from 'react-native-svg';
 import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { BackPill, Button, Card, Chip, Field, Gap, IconBadge, Notice, ProgressBar, Row, Screen, T } from '@/components/ui';
+import { PostedDuasAdmin, PostedHadithAdmin } from '@/features/admin/ContentAdmin';
 import { adminDigits, adminPhoneFromEmail, changePassword, isAnonymous, signInAdmin, signOut, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -84,6 +85,7 @@ export default function Admin() {
   const [personEvents, setPersonEvents] = useState<PersonEvent[] | null>(null);
   const [query, setQuery] = useState('');
   const [pwOpen, setPwOpen] = useState(false);
+  const [tab, setTab] = useState<'usage' | 'duas' | 'hadith'>('usage');
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -129,7 +131,26 @@ export default function Admin() {
       </Row>
       <Gap h={16} />
       <T v="overline">Rah-e-Tazkiyah · Admin</T>
-      <T v="title" style={{ marginTop: 4 }}>Who is using the app</T>
+      <Gap h={10} />
+      <Row gap={8} wrap>
+        <Chip icon="insights" label="Usage" selected={tab === 'usage'} onPress={() => setTab('usage')} />
+        <Chip icon="menu_book" label="Duʿāʾs & durūd" selected={tab === 'duas'} onPress={() => setTab('duas')} />
+        <Chip icon="format_quote" label="Daily ḥadīth" selected={tab === 'hadith'} onPress={() => setTab('hadith')} />
+      </Row>
+      <Gap h={16} />
+
+      {tab === 'duas' ? (
+        <>
+          <T v="title">Post duʿāʾs and durūd</T>
+          <PostedDuasAdmin />
+        </>
+      ) : tab === 'hadith' ? (
+        <>
+          <T v="title">Today’s ḥadīth</T>
+          <PostedHadithAdmin />
+        </>
+      ) : (<>
+      <T v="title">Who is using the app</T>
       <T v="caption" style={{ marginTop: 4 }}>Signed in as {adminPhoneFromEmail(session?.user.email)}. Usage counts only: nobody’s reflections are ever sent.</T>
       <Gap h={14} />
       <Row gap={8} wrap>
@@ -208,6 +229,7 @@ export default function Admin() {
           </Section>
         </>
       )}
+      </>)}
 
       <Sheet visible={pwOpen} onClose={() => setPwOpen(false)}>
         {pwOpen ? <ChangePassword onDone={() => setPwOpen(false)} /> : null}

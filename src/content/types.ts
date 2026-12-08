@@ -4,7 +4,8 @@ export type Area = { id: string; label: string; icon: IconName; v: string; sug: 
 export type DimId = 'allah' | 'self' | 'others';
 export type Dim = { id: DimId; label: string; short: string; icon: IconName };
 export type Question = { id: string; dim: DimId; q: string; help: string; chips: string[] };
-export type Reminder = { text: string; who: string; src: string };
+/** A short saying for Home. `ar` is optional Arabic (posted ḥadīth may carry it). */
+export type Reminder = { text: string; who: string; src: string; ar?: string };
 export type PrayerId = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type PrayerDef = { id: PrayerId; name: string; ar: string };
 /** `count` is the number of repetitions that `times` describes; it drives the inline counter. */
@@ -37,5 +38,7 @@ export type LibDua = {
   dhikr?: number | null;
   /** Other spellings and topics people search with. */
   keys: string[];
+  /** Set on duʿāʾs the admin posted from the app: when it was posted (drives the "New" tag). */
+  postedAt?: string;
 };
 export type AsmaName = { n: number; ar: string; tr: string; en: string };

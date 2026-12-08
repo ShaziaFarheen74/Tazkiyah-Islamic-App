@@ -29,7 +29,7 @@ function GoldRule() {
  */
 export function HomeHeader({ name, greeting, date, hijri, morning, reminder }: {
   name: string; greeting: string; date: string; hijri: string; morning: boolean;
-  reminder: { text: string; who: string; src: string };
+  reminder: { text: string; who: string; src: string; ar?: string };
 }) {
   const { c } = useTheme();
   const [w, setW] = useState(0);
@@ -65,6 +65,7 @@ export function HomeHeader({ name, greeting, date, hijri, morning, reminder }: {
 
       <GoldRule />
       <View accessible accessibilityLabel={`${reminder.text} ${reminder.who}, ${reminder.src}`} style={{ paddingHorizontal: 8 }}>
+        {reminder.ar ? <Text style={{ fontFamily: fonts.arabic, fontSize: 21, lineHeight: 38, color: c.goldInk, textAlign: 'center', writingDirection: 'rtl', marginBottom: 8 }}>{reminder.ar}</Text> : null}
         <T v="writing" italic center color={c.ink2}>{reminder.text}</T>
         <T v="caption" center color={c.ink3} style={{ marginTop: 8 }}>— {reminder.who} · {reminder.src}</T>
       </View>

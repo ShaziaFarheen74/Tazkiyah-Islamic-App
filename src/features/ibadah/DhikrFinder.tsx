@@ -7,6 +7,7 @@ import type { AsmaName, DuaCat, LibDua } from '@/content/types';
 import { MAX_ARABIC, MAX_TITLE } from '@/store/dhikr';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
+import { usePosted } from '@/lib/postedContent';
 import { CAT_META, DHIKR_CHIPS, findInLibrary, goalTitle, libraryItem, overlineFor, type CatFilter } from './library';
 import { LibraryCard, NAMES_SOURCE, NameGrid, ShowMore } from './LibraryCards';
 
@@ -43,7 +44,8 @@ export function DhikrFinder() {
   const [showAll, setShowAll] = useState(false);
 
   const typed = !!q.trim();
-  const res = useMemo(() => findInLibrary(q, cat, 'dhikr'), [q, cat]);
+  const postedVersion = usePosted(s => s.version);
+  const res = useMemo(() => findInLibrary(q, cat, 'dhikr'), [q, cat, postedVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const browsing = !typed && cat === 'all' && !showAll;
   const items: LibDua[] = browsing ? FEATURED.map(libraryItem).filter((d): d is LibDua => !!d) : res.items.slice(0, limit);
   const names = cat === 'names' ? res.names.slice(0, Math.max(limit, NAMES_PAGE)) : typed && cat === 'all' ? res.names.slice(0, 6) : [];

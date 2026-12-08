@@ -3,12 +3,13 @@ import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastHost } from '@/components/Feedback';
 import { LockGate } from '@/components/LockGate';
 import { startAutoBackup } from '@/lib/backup';
 import { syncNotifications } from '@/lib/notifications';
+import { refreshPosted } from '@/lib/postedContent';
 import { registerServiceWorker, setThemeColor } from '@/lib/pwa';
 import { startUsage, track } from '@/lib/usage';
 import { useStore } from '@/store/useStore';
@@ -49,6 +50,12 @@ export default function RootLayout() {
   useEffect(() => { if (hydrated) { startAutoBackup(); startUsage(); } }, [hydrated]);
   // Web only: offline support for the installable web app. Does nothing on iOS and Android.
   useEffect(() => { registerServiceWorker(); }, []);
+  // Duʿāʾs and ḥadīth the admin posted: on open, and again when the app comes back to the front.
+  useEffect(() => {
+    refreshPosted();
+    const sub = AppState.addEventListener('change', st => { if (st === 'active') refreshPosted(); });
+    return () => sub.remove();
+  }, []);
   // Keep local reminders in step with settings.
   useEffect(() => {
     if (!hydrated || !settings.onboarded) return;

@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { toast } from '@/components/Feedback';
 import { Button, Card, Divider, FadeUp, Gap, Overline, ProgressBar, Row, Screen, T } from '@/components/ui';
-import { ADHKAR, DEEDS, DIMS, JOURNEYS, PRAYERS, REM } from '@/content/library';
+import { STARTER_HADITH } from '@/content/dailyHadith';
+import { ADHKAR, DEEDS, DIMS, JOURNEYS, PRAYERS } from '@/content/library';
+import { pickDailyHadith } from '@/content/posted';
+import { usePosted } from '@/lib/postedContent';
 import { HomeHeader } from '@/features/home/HomeHeader';
 import { HomeSkeleton } from '@/features/home/HomeSkeleton';
 import { IntentionSheet } from '@/features/home/IntentionSheet';
@@ -52,7 +55,8 @@ export default function Home() {
   /* ----------------------------- derived ----------------------------- */
   const name = settings.name.trim();
   const part = partOfDay(now);
-  const rem = REM[dayNumber(today) % REM.length];
+  const postedHadith = usePosted(s => s.hadith);
+  const rem = useMemo(() => pickDailyHadith(today, STARTER_HADITH, postedHadith), [today, postedHadith]);
   const deed = DEEDS[dayNumber(today) % DEEDS.length];
   const season = homeSeason(now, settings.hijriOffset);
   const ramadanNow = season?.season.id === 'ramadan' && season.active ? season : null;
