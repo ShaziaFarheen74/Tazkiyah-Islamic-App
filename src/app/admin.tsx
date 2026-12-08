@@ -6,6 +6,7 @@ import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { BackPill, Button, Card, Chip, Field, Gap, IconBadge, Notice, ProgressBar, Row, Screen, T } from '@/components/ui';
 import { PostedDuasAdmin, PostedHadithAdmin } from '@/features/admin/ContentAdmin';
+import { t } from '@/i18n';
 import { adminDigits, adminPhoneFromEmail, changePassword, isAnonymous, signInAdmin, signOut, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -52,24 +53,24 @@ const SCREENS: Record<string, string> = {
   '/': 'Home', '/ibadah': 'ʿIbādah', '/reflect': 'Reflect', '/grow': 'Grow', '/journey': 'My Journey', '/profile': 'Profile',
   '/session': 'Evening reflection', '/assistant': 'Assistant', '/onboarding': 'Onboarding', '/admin': 'Admin',
 };
-const screenLabel = (p: string) => SCREENS[p] ?? p;
-const actionLabel = (n: string) => ACTIONS[n] ?? n.replace(/_/g, ' ');
+const screenLabel = (p: string) => (SCREENS[p] ? t(SCREENS[p]) : p);
+const actionLabel = (n: string) => (ACTIONS[n] ? t(ACTIONS[n]) : n.replace(/_/g, ' '));
 
 let regionNames: Intl.DisplayNames | null = null;
 try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { regionNames = null; }
 const countryName = (code: string | null) => {
-  if (!code) return 'Unknown';
+  if (!code) return t('Unknown');
   try { return regionNames?.of(code) ?? code; } catch { return code; }
 };
-const place = (p: { city?: string | null; country?: string | null }) => [p.city, p.country ? countryName(p.country) : null].filter(Boolean).join(', ') || 'Unknown place';
+const place = (p: { city?: string | null; country?: string | null }) => [p.city, p.country ? countryName(p.country) : null].filter(Boolean).join(', ') || t('Unknown place');
 
 function ago(iso: string) {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 90) return 'just now';
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  if (s < 90) return t('just now');
+  if (s < 3600) return t('{n} min ago', { n: Math.round(s / 60) });
+  if (s < 86400) return t('{n} h ago', { n: Math.round(s / 3600) });
   const d = Math.round(s / 86400);
-  return d === 1 ? 'yesterday' : `${d} days ago`;
+  return d === 1 ? t('yesterday') : t('{n} days ago', { n: d });
 }
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -104,13 +105,13 @@ export default function Admin() {
   const openPerson = async (p: Person) => {
     setPerson(p); setPersonEvents(null);
     const { data: d, error } = await supabase!.rpc('admin_person', { p_install: p.install_id });
-    if (error) { toast('Couldn’t load their activity'); return; }
+    if (error) { toast(t('Couldn’t load their activity')); return; }
     setPersonEvents(((d as { events: PersonEvent[] }).events) ?? []);
   };
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (!supabase) {
-    return <Screen><BackPill label="Back" onPress={leave} /><Gap h={20} /><Notice>The dashboard needs the online service, which isn’t set up in this build.</Notice></Screen>;
+    return <Screen><BackPill label={t('Back')} onPress={leave} /><Gap h={20} /><Notice>{t('The dashboard needs the online service, which isn’t set up in this build.')}</Notice></Screen>;
   }
   if (!ready) return <Screen><Gap h={60} /><ActivityIndicator color={c.forest} /></Screen>;
   if (!signedIn) return <SignIn onBack={leave} />;
@@ -123,50 +124,50 @@ export default function Admin() {
   return (
     <Screen>
       <Row justify="space-between">
-        <BackPill label="Back" onPress={leave} />
+        <BackPill label={t('Back')} onPress={leave} />
         <Row gap={4}>
-          <Button label="Change password" variant="text" small onPress={() => setPwOpen(true)} />
-          <Button label="Sign out" variant="text" small onPress={async () => { await signOut(); setData(null); }} />
+          <Button label={t('Change password')} variant="text" small onPress={() => setPwOpen(true)} />
+          <Button label={t('Sign out')} variant="text" small onPress={async () => { await signOut(); setData(null); }} />
         </Row>
       </Row>
       <Gap h={16} />
-      <T v="overline">Rah-e-Tazkiyah · Admin</T>
+      <T v="overline">{t('Rah-e-Tazkiyah · Admin')}</T>
       <Gap h={10} />
       <Row gap={8} wrap>
-        <Chip icon="insights" label="Usage" selected={tab === 'usage'} onPress={() => setTab('usage')} />
-        <Chip icon="menu_book" label="Duʿāʾs & durūd" selected={tab === 'duas'} onPress={() => setTab('duas')} />
-        <Chip icon="format_quote" label="Daily ḥadīth" selected={tab === 'hadith'} onPress={() => setTab('hadith')} />
+        <Chip icon="insights" label={t('Usage')} selected={tab === 'usage'} onPress={() => setTab('usage')} />
+        <Chip icon="menu_book" label={t('Duʿāʾs & durūd')} selected={tab === 'duas'} onPress={() => setTab('duas')} />
+        <Chip icon="format_quote" label={t('Daily ḥadīth')} selected={tab === 'hadith'} onPress={() => setTab('hadith')} />
       </Row>
       <Gap h={16} />
 
       {tab === 'duas' ? (
         <>
-          <T v="title">Post duʿāʾs and durūd</T>
+          <T v="title">{t('Post duʿāʾs and durūd')}</T>
           <PostedDuasAdmin />
         </>
       ) : tab === 'hadith' ? (
         <>
-          <T v="title">Today’s ḥadīth</T>
+          <T v="title">{t('Today’s ḥadīth')}</T>
           <PostedHadithAdmin />
         </>
       ) : (<>
-      <T v="title">Who is using the app</T>
-      <T v="caption" style={{ marginTop: 4 }}>Signed in as {adminPhoneFromEmail(session?.user.email)}. Usage counts only: nobody’s reflections are ever sent.</T>
+      <T v="title">{t('Who is using the app')}</T>
+      <T v="caption" style={{ marginTop: 4 }}>{t('Signed in as {phone}. Usage counts only: nobody’s reflections are ever sent.', { phone: adminPhoneFromEmail(session?.user.email) })}</T>
       <Gap h={14} />
       <Row gap={8} wrap>
-        {[7, 30, 90].map(d => <Chip key={d} small label={`Last ${d} days`} selected={days === d} onPress={() => setDays(d)} />)}
-        <Chip small icon="refresh" label={state === 'loading' ? 'Loading…' : 'Refresh'} onPress={load} />
+        {[7, 30, 90].map(d => <Chip key={d} small label={t('Last {n} days', { n: d })} selected={days === d} onPress={() => setDays(d)} />)}
+        <Chip small icon="refresh" label={state === 'loading' ? t('Loading…') : t('Refresh')} onPress={load} />
       </Row>
 
       {state === 'denied' ? (
         <>
           <Gap h={20} />
-          <Notice icon="block">This account isn’t on the admin list, so no data is shown. Sign out and use the admin number.</Notice>
+          <Notice icon="block">{t('This account isn’t on the admin list, so no data is shown. Sign out and use the admin number.')}</Notice>
         </>
       ) : state === 'error' && !data ? (
         <>
           <Gap h={20} />
-          <Notice>The dashboard couldn’t load. Check your connection and tap Refresh.</Notice>
+          <Notice>{t('The dashboard couldn’t load. Check your connection and tap Refresh.')}</Notice>
         </>
       ) : !data ? (
         <><Gap h={40} /><ActivityIndicator color={c.forest} /></>
@@ -174,58 +175,58 @@ export default function Admin() {
         <>
           <Gap h={18} />
           <Tiles items={[
-            { label: 'People', value: data.totals.people, sub: 'since launch' },
-            { label: 'Active today', value: data.totals.active_today, sub: 'UTC day' },
-            { label: 'Active this week', value: data.totals.active_7d, sub: 'last 7 days' },
-            { label: 'New this week', value: data.totals.new_7d, sub: 'first opened' },
+            { label: t('People'), value: data.totals.people, sub: t('since launch') },
+            { label: t('Active today'), value: data.totals.active_today, sub: t('UTC day') },
+            { label: t('Active this week'), value: data.totals.active_7d, sub: t('last 7 days') },
+            { label: t('New this week'), value: data.totals.new_7d, sub: t('first opened') },
           ]} />
 
-          <Section title="Daily activity" sub={`People who opened the app each day · last ${data.days} days`}>
+          <Section title={t('Daily activity')} sub={t('People who opened the app each day · last {n} days', { n: data.days })}>
             <Daily rows={data.daily} days={data.days} now={data.generated_at} />
-            <T v="caption" color={c.ink3} style={{ marginTop: 8 }}>{data.events.toLocaleString()} screens and actions in this period</T>
+            <T v="caption" color={c.ink3} style={{ marginTop: 8 }}>{t('{n} screens and actions in this period', { n: data.events.toLocaleString() })}</T>
           </Section>
 
-          <Section title="Where they are" sub="People by country and city · from the connection, approximate">
-            <T v="overline" color={c.ink3} style={{ marginBottom: 8 }}>Countries</T>
-            <Bars rows={data.countries.map(r => ({ label: countryName(r.country || null), value: r.people }))} unit="people" />
+          <Section title={t('Where they are')} sub={t('People by country and city · from the connection, approximate')}>
+            <T v="overline" color={c.ink3} style={{ marginBottom: 8 }}>{t('Countries')}</T>
+            <Bars rows={data.countries.map(r => ({ label: countryName(r.country || null), value: r.people }))} unit={t('people')} />
             <Gap h={18} />
-            <T v="overline" color={c.ink3} style={{ marginBottom: 8 }}>Cities</T>
-            <Bars rows={data.cities.map(r => ({ label: place({ city: r.city || null, country: r.country || null }), value: r.people }))} unit="people" />
+            <T v="overline" color={c.ink3} style={{ marginBottom: 8 }}>{t('Cities')}</T>
+            <Bars rows={data.cities.map(r => ({ label: place({ city: r.city || null, country: r.country || null }), value: r.people }))} unit={t('people')} />
           </Section>
 
-          <Section title="Devices">
-            <Bars rows={data.devices.map(r => ({ label: r.device || 'Unknown', value: r.people }))} unit="people" />
+          <Section title={t('Devices')}>
+            <Bars rows={data.devices.map(r => ({ label: r.device || t('Unknown'), value: r.people }))} unit={t('people')} />
           </Section>
 
-          <Section title="Most opened screens" sub={`Last ${data.days} days`}>
-            <Bars rows={data.screens.map(r => ({ label: screenLabel(r.screen), value: r.views, note: `${r.people} ${r.people === 1 ? 'person' : 'people'}` }))} unit="views" />
+          <Section title={t('Most opened screens')} sub={t('Last {n} days', { n: data.days })}>
+            <Bars rows={data.screens.map(r => ({ label: screenLabel(r.screen), value: r.views, note: t(r.people === 1 ? '{n} person' : '{n} people', { n: r.people }) }))} unit={t('views')} />
           </Section>
 
-          <Section title="What they do" sub={`Last ${data.days} days · repeated taps within a minute count once`}>
-            <Bars rows={data.actions.map(r => ({ label: actionLabel(r.name), value: r.times, note: `${r.people} ${r.people === 1 ? 'person' : 'people'}` }))} unit="times" />
+          <Section title={t('What they do')} sub={t('Last {n} days · repeated taps within a minute count once', { n: data.days })}>
+            <Bars rows={data.actions.map(r => ({ label: actionLabel(r.name), value: r.times, note: t(r.people === 1 ? '{n} person' : '{n} people', { n: r.people }) }))} unit={t('times')} />
           </Section>
 
-          <Section title="People" sub="Most recent first · tap someone to see their activity">
-            <Field value={query} onChangeText={setQuery} serif={false} placeholder="Search by name, city, country or device" accessibilityLabel="Search people" />
+          <Section title={t('People')} sub={t('Most recent first · tap someone to see their activity')}>
+            <Field value={query} onChangeText={setQuery} serif={false} placeholder={t('Search by name, city, country or device')} accessibilityLabel={t('Search people')} />
             <Gap h={10} />
             {people.length ? (
               <View style={{ borderTopWidth: 1, borderTopColor: c.line }}>
                 {people.map(p => (
-                  <Pressable key={p.install_id} onPress={() => openPerson(p)} accessibilityRole="button" accessibilityLabel={`${p.name || 'No name'}, ${place(p)}, last seen ${ago(p.last_seen)}`}
+                  <Pressable key={p.install_id} onPress={() => openPerson(p)} accessibilityRole="button" accessibilityLabel={`${p.name || t('No name')}, ${place(p)}, ${t('last seen {when}', { when: ago(p.last_seen) })}`}
                     style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.line, opacity: pressed ? 0.7 : 1 })}>
                     <Avatar name={p.name} />
                     <View style={{ flex: 1 }}>
-                      <T v="label" numberOfLines={1}>{p.name || 'No name'}</T>
-                      <T v="caption" numberOfLines={1}>{place(p)} · {p.device || p.platform || 'Unknown device'}</T>
+                      <T v="label" numberOfLines={1}>{p.name || t('No name')}</T>
+                      <T v="caption" numberOfLines={1}>{place(p)} · {p.device || p.platform || t('Unknown device')}</T>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                       <T v="caption" color={c.ink}>{ago(p.last_seen)}</T>
-                      <T v="caption" color={c.ink3}>{p.events} events</T>
+                      <T v="caption" color={c.ink3}>{t('{n} events', { n: p.events })}</T>
                     </View>
                   </Pressable>
                 ))}
               </View>
-            ) : <T v="caption">{data.people.length ? 'No one matches that search.' : 'No one has used the app with sharing on yet.'}</T>}
+            ) : <T v="caption">{data.people.length ? t('No one matches that search.') : t('No one has used the app with sharing on yet.')}</T>}
           </Section>
         </>
       )}
@@ -241,24 +242,24 @@ export default function Admin() {
             <Row gap={12}>
               <Avatar name={person.name} size={48} />
               <View style={{ flex: 1 }}>
-                <T v="section">{person.name || 'No name'}</T>
+                <T v="section">{person.name || t('No name')}</T>
                 <T v="caption">{place(person)}{person.region ? ` · ${person.region}` : ''}</T>
               </View>
             </Row>
             <Card tone="quiet" pad={14} style={{ marginTop: 14 }}>
-              <T v="caption" color={c.ink}>First opened {when(person.first_seen)} · last seen {ago(person.last_seen)}</T>
-              <T v="caption" style={{ marginTop: 2 }}>{person.device || 'Unknown device'} · {person.platform}{person.app_version ? ` · version ${person.app_version}` : ''} · {person.events} events</T>
+              <T v="caption" color={c.ink}>{t('First opened {date} · last seen {when}', { date: when(person.first_seen), when: ago(person.last_seen) })}</T>
+              <T v="caption" style={{ marginTop: 2 }}>{person.device || t('Unknown device')} · {person.platform}{person.app_version ? ` · ${t('version {v}', { v: person.app_version })}` : ''} · {t('{n} events', { n: person.events })}</T>
             </Card>
-            <T v="overline" color={c.ink3} style={{ marginTop: 16, marginBottom: 6 }}>Recent activity</T>
+            <T v="overline" color={c.ink3} style={{ marginTop: 16, marginBottom: 6 }}>{t('Recent activity')}</T>
             {!personEvents ? <ActivityIndicator color={c.forest} /> : personEvents.length ? personEvents.map((e, i) => (
               <Row key={i} gap={10} style={{ paddingVertical: 8, borderBottomWidth: i === personEvents.length - 1 ? 0 : 1, borderBottomColor: c.line }}>
                 <Icon name={e.name === 'screen' ? 'description' : 'check_circle'} size={16} color={c.forest} />
-                <T color={c.ink} style={{ flex: 1 }} numberOfLines={1}>{e.name === 'screen' ? `Opened ${screenLabel(e.screen ?? '')}` : actionLabel(e.name)}</T>
+                <T color={c.ink} style={{ flex: 1 }} numberOfLines={1}>{e.name === 'screen' ? t('Opened {screen}', { screen: screenLabel(e.screen ?? '') }) : actionLabel(e.name)}</T>
                 <T v="caption" color={c.ink3}>{when(e.at)}</T>
               </Row>
-            )) : <T v="caption">No activity recorded.</T>}
+            )) : <T v="caption">{t('No activity recorded.')}</T>}
             <Gap h={14} />
-            <Button label="Close" variant="secondary" full onPress={() => setPerson(null)} />
+            <Button label={t('Close')} variant="secondary" full onPress={() => setPerson(null)} />
           </View>
         ) : null}
       </Sheet>
@@ -281,17 +282,17 @@ function SignIn({ onBack }: { onBack: () => void }) {
   };
   return (
     <Screen>
-      <BackPill label="Back" onPress={onBack} />
+      <BackPill label={t('Back')} onPress={onBack} />
       <Gap h={24} />
       <IconBadge name="insights" size={52} />
-      <T v="title" style={{ marginTop: 16 }}>Admin dashboard</T>
-      <T style={{ marginTop: 8 }}>For the app’s maker. Sign in with your admin number and password.</T>
+      <T v="title" style={{ marginTop: 16 }}>{t('Admin dashboard')}</T>
+      <T style={{ marginTop: 8 }}>{t('For the app’s maker. Sign in with your admin number and password.')}</T>
       <Gap h={20} />
-      <Field value={phone} onChangeText={setPhone} serif={false} placeholder="Phone number" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" accessibilityLabel="Admin phone number" />
+      <Field value={phone} onChangeText={setPhone} serif={false} placeholder={t('Phone number')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" accessibilityLabel={t('Admin phone number')} />
       <Gap h={10} />
-      <Field value={password} onChangeText={setPassword} serif={false} placeholder="Password" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password" accessibilityLabel="Password" onSubmitEditing={submit} />
+      <Field value={password} onChangeText={setPassword} serif={false} placeholder={t('Password')} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password" accessibilityLabel={t('Password')} onSubmitEditing={submit} />
       <Gap h={14} />
-      <Button label={busy ? 'Signing in…' : 'Sign in'} full disabled={!ok || busy} onPress={submit} />
+      <Button label={busy ? t('Signing in…') : t('Sign in')} full disabled={!ok || busy} onPress={submit} />
       {error ? <><Gap h={12} /><Notice icon="info">{error}</Notice></> : null}
     </Screen>
   );
@@ -304,26 +305,26 @@ function ChangePassword({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState('');
   const strong = a.length >= 8;
   const save = async () => {
-    if (!strong || a !== b) { setError(!strong ? 'Use at least 8 characters.' : 'The two passwords don’t match.'); return; }
+    if (!strong || a !== b) { setError(!strong ? t('Use at least 8 characters.') : t('The two passwords don’t match.')); return; }
     setBusy(true); setError('');
     const r = await changePassword(a);
     setBusy(false);
     if (!r.ok) { setError(r.error); return; }
-    toast('Password changed');
+    toast(t('Password changed'));
     onDone();
   };
   return (
     <View>
-      <T v="section">Change password</T>
-      <T style={{ marginTop: 6, marginBottom: 14 }}>Use something only you know, at least 8 characters.</T>
-      <Field value={a} onChangeText={setA} serif={false} placeholder="New password" secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" accessibilityLabel="New password" />
+      <T v="section">{t('Change password')}</T>
+      <T style={{ marginTop: 6, marginBottom: 14 }}>{t('Use something only you know, at least 8 characters.')}</T>
+      <Field value={a} onChangeText={setA} serif={false} placeholder={t('New password')} secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" accessibilityLabel={t('New password')} />
       <Gap h={10} />
-      <Field value={b} onChangeText={setB} serif={false} placeholder="New password again" secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" accessibilityLabel="New password again" onSubmitEditing={save} />
+      <Field value={b} onChangeText={setB} serif={false} placeholder={t('New password again')} secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" accessibilityLabel={t('New password again')} onSubmitEditing={save} />
       {error ? <><Gap h={10} /><Notice icon="info">{error}</Notice></> : null}
       <Gap h={14} />
-      <Button label={busy ? 'Saving…' : 'Save new password'} full disabled={busy || !a || !b} onPress={save} />
+      <Button label={busy ? t('Saving…') : t('Save new password')} full disabled={busy || !a || !b} onPress={save} />
       <Gap h={8} />
-      <Button label="Cancel" variant="secondary" full disabled={busy} onPress={onDone} />
+      <Button label={t('Cancel')} variant="secondary" full disabled={busy} onPress={onDone} />
     </View>
   );
 }
@@ -359,7 +360,7 @@ function Tiles({ items }: { items: { label: string; value: number; sub: string }
 
 function Bars({ rows, unit }: { rows: { label: string; value: number; note?: string }[]; unit: string }) {
   const { c } = useTheme();
-  if (!rows.length) return <T v="caption">Nothing yet.</T>;
+  if (!rows.length) return <T v="caption">{t('Nothing yet.')}</T>;
   const max = Math.max(...rows.map(r => r.value), 1);
   return (
     <View style={{ gap: 12 }}>
@@ -391,10 +392,10 @@ function Daily({ rows, days, now }: { rows: Overview['daily']; days: number; now
   const bw = w ? Math.max(1, (w - gap * (days - 1)) / days) : 0;
   const peak = list.reduce((a, b) => (b.people > a.people ? b : a), list[0]);
   return (
-    <View onLayout={e => setW(e.nativeEvent.layout.width)} accessibilityLabel={`Daily active people. Peak ${peak.people} on ${peak.day}.`}>
+    <View onLayout={e => setW(e.nativeEvent.layout.width)} accessibilityLabel={t('Daily active people. Peak {n} on {day}.', { n: peak.people, day: peak.day })}>
       <Row justify="space-between" style={{ marginBottom: 6 }}>
-        <T v="caption" color={c.ink3}>max {max}</T>
-        <T v="caption" color={c.ink3}>{peak.people ? `busiest: ${peak.people} on ${new Date(`${peak.day}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'No activity yet'}</T>
+        <T v="caption" color={c.ink3}>{t('max {n}', { n: max })}</T>
+        <T v="caption" color={c.ink3}>{peak.people ? t('busiest: {n} on {date}', { n: peak.people, date: new Date(`${peak.day}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) }) : t('No activity yet')}</T>
       </Row>
       {w ? (
         <Svg width={w} height={H}>
@@ -407,7 +408,7 @@ function Daily({ rows, days, now }: { rows: Overview['daily']; days: number; now
       ) : <View style={{ height: H }} />}
       <Row justify="space-between" style={{ marginTop: 4 }}>
         <T v="caption" color={c.ink3}>{new Date(`${list[0].day}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</T>
-        <T v="caption" color={c.ink3}>today</T>
+        <T v="caption" color={c.ink3}>{t('today')}</T>
       </Row>
     </View>
   );

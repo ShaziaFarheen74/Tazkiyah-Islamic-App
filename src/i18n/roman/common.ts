@@ -8,6 +8,7 @@ const d: Record<string, string> = {
   'Save': 'Mehfooz karein',
   'Cancel': 'Mansookh karein',
   'Close': 'Band karein',
+  'Select language': 'Zubaan chunein',
   'Language': 'Zubaan',
   'Choose the language for the whole app. Duʿāʾ and ḥadīth meanings in Urdu come word for word from published Urdu translations.': 'Poori app ki zubaan chunein. Duaon aur ahadees ka Urdu tarjuma shaya shuda Urdu tarajim se lafz ba lafz liya gaya hai.',
   'Close and reopen the app to finish switching.': 'Zubaan poori tarah badalne ke liye app band kar ke dobara kholein.',

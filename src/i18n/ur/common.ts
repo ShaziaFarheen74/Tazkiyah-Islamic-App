@@ -8,6 +8,7 @@ const d: Record<string, string> = {
   'Save': 'محفوظ کریں',
   'Cancel': 'منسوخ کریں',
   'Close': 'بند کریں',
+  'Select language': 'زبان منتخب کریں',
   'Language': 'زبان',
   'Choose the language for the whole app. Duʿāʾ and ḥadīth meanings in Urdu come word for word from published Urdu translations.': 'پوری ایپ کی زبان منتخب کریں۔ دعاؤں اور احادیث کا اردو ترجمہ شائع شدہ اردو تراجم سے لفظ بہ لفظ لیا گیا ہے۔',
   'Close and reopen the app to finish switching.': 'زبان مکمل طور پر بدلنے کے لیے ایپ بند کر کے دوبارہ کھولیں۔',

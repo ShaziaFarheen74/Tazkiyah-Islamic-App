@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { BackHandler, Platform, View } from 'react-native';
 import { Icon } from '@/components/Icon';
-import { LanguagePicker } from '@/components/LanguagePicker';
-import { t } from '@/i18n';
+import { LanguageButton } from '@/components/LanguagePicker';
+import { t, isRTL } from '@/i18n';
 import { citeText } from '@/i18n/cite';
 import { Logo } from '@/components/Logo';
 import { PinCreate } from '@/components/PinCreate';
@@ -83,8 +83,8 @@ export default function Onboarding() {
           <T v="caption" center color={c.ink3} style={{ marginTop: 14 }}>{t('Takes about two minutes. No account, no email: just a name and a PIN.')}</T>
           <T v="caption" center italic color={c.ink3} style={{ marginTop: 6, fontFamily: fonts.serifItalic, fontSize: 13 }}>{t('Developed with care by Shazia Farheen · Remember me in your duʿāʾ (prayers)')}</T>
         </View>}>
-        <Row justify="flex-end"><ThemeToggle /></Row>
-        <LanguagePicker />
+        {/* The language button stays top left in every language, so it is always easy to find. */}
+        <Row justify="space-between">{isRTL() ? <><ThemeToggle /><LanguageButton /></> : <><LanguageButton /><ThemeToggle /></>}</Row>
         <FadeUp style={{ alignItems: 'center', paddingTop: 14 }}>
           <Logo width={188} />
           <T v="display" center style={{ marginTop: 28 }}>{t('Rah-e-Tazkiyah')}</T>

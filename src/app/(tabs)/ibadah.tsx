@@ -7,6 +7,7 @@ import { More } from '@/features/ibadah/More';
 import { Quran } from '@/features/ibadah/Quran';
 import { Salah } from '@/features/ibadah/Salah';
 import { TabHeader } from '@/components/TabHeader';
+import { t } from '@/i18n';
 
 type Section = 'salah' | 'quran' | 'zikr' | 'dua' | 'more';
 const SECTIONS: { id: Section; label: string }[] = [
@@ -26,8 +27,8 @@ export default function IbadahScreen() {
 
   return (
     <Screen tabbed scrollRef={scrollRef}>
-      <TabHeader title="Ibādah" sub="Worship · strengthen your connection with Allah" />
-      <PillTabs items={SECTIONS} value={section} onChange={setSection} />
+      <TabHeader title={t('Ibādah')} sub={t('Worship · strengthen your connection with Allah')} />
+      <PillTabs items={SECTIONS.map(s => ({ ...s, label: t(s.label) }))} value={section} onChange={setSection} />
       <Gap h={22} />
       <FadeUp key={section}>
         {section === 'salah' ? <Salah /> : section === 'quran' ? <Quran /> : section === 'zikr' ? <Dhikr /> : section === 'dua' ? <Dua /> : <More />}

@@ -97,7 +97,7 @@ export function Dhikr() {
           return (
             <Pressable key={a.id} onPress={press} accessibilityRole={counted ? 'button' : 'checkbox'} accessibilityState={counted ? undefined : { checked: on }}
               accessibilityLabel={counted
-                ? t(on ? '{title}, {n} of {total} recited' : '{title}, {n} of {total} recited. Tap to count one', { title: t(a.title), n: taps, total: a.count })
+                ? (on ? t('{title}, {n} of {total} recited', { title: t(a.title), n: taps, total: a.count }) : t('{title}, {n} of {total} recited. Tap to count one', { title: t(a.title), n: taps, total: a.count }))
                 : `${t(a.title)}, ${t(a.times)}`}
               style={({ pressed }) => ({ flexDirection: 'row', gap: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.sageTint : c.surface, opacity: pressed ? 0.9 : 1 })}>
               <View style={{ paddingTop: 1 }}><Check on={on} onPress={toggle} a11y={counted ? t('{title}, recited {times}', { title: t(a.title), times: t(a.times) }) : t(a.title)} /></View>

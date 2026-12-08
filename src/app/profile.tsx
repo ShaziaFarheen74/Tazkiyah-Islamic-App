@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
-import { LanguagePicker } from '@/components/LanguagePicker';
+import { LanguageOptions } from '@/components/LanguagePicker';
 import { LANGUAGES, t } from '@/i18n';
 import { PinCreate } from '@/components/PinCreate';
 import { BackPill, Button, Card, Chip, Field, Gap, Group, IconBadge, ListRow, Notice, Row, Screen, T, Toggle } from '@/components/ui';
@@ -306,7 +306,7 @@ export default function Profile() {
       <Sheet visible={sheet === 'language'} onClose={close}>
         <T v="section">{t('Language')}</T>
         <T style={{ marginTop: 6, marginBottom: 14 }}>{t('Choose the language for the whole app. Duʿāʾ and ḥadīth meanings in Urdu come word for word from published Urdu translations.')}</T>
-        <LanguagePicker />
+        <LanguageOptions />
         <Gap h={18} />
         <Button label={t('Done')} full onPress={close} />
       </Sheet>
