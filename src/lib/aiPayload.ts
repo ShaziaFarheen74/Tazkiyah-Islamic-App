@@ -8,6 +8,7 @@
  *  - `consent: true` is attached only then; the server refuses any request without it.
  */
 import type { Entry } from '@/store/types';
+import { t } from '../i18n';
 
 export const MAX_ENTRIES = 7;
 export const MAX_CHARS = 6000;
@@ -35,8 +36,8 @@ export function buildAssistantPayload(entries: Entry[]) {
 }
 
 export function buildAssistantRequest(opts: { aiOn: boolean; chosen: Entry[]; focusAreaLabels: string[] }): BuiltRequest {
-  if (!opts.aiOn) return { ok: false, error: 'The Reflection assistant is off. You can turn it on in Profile.' };
+  if (!opts.aiOn) return { ok: false, error: t('The Reflection assistant is off. You can turn it on in Profile.') };
   const entries = buildAssistantPayload(opts.chosen);
-  if (!entries.length) return { ok: false, error: 'Choose at least one entry that has some writing in it.' };
+  if (!entries.length) return { ok: false, error: t('Choose at least one entry that has some writing in it.') };
   return { ok: true, body: { mode: 'weekly_summary', consent: true, entries, focus_areas: opts.focusAreaLabels.slice(0, 12) } };
 }

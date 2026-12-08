@@ -7,6 +7,7 @@
 import { emptyData, snapshot, useStore } from '@/store/useStore';
 import { useAuth, isAnonymous } from './auth';
 import { backupKeyFromPhrase, decryptString, encryptString, isValidRecoveryPhrase, keyFingerprint, newRecoveryPhrase, normalisePhrase } from './crypto';
+import { t } from '../i18n';
 import { supabase } from './supabase';
 import { getSecret, setSecret } from './vault';
 
@@ -25,9 +26,9 @@ type Result = { ok: true; at?: string } | { ok: false; error: string };
 
 export async function pushBackup(): Promise<Result> {
   const session = useAuth.getState().session;
-  if (!supabase || !session || isAnonymous(session)) return { ok: false, error: 'Sign in to keep an encrypted backup.' };
+  if (!supabase || !session || isAnonymous(session)) return { ok: false, error: t('Sign in to keep an encrypted backup.') };
   const phrase = await getStoredPhrase();
-  if (!phrase) return { ok: false, error: 'Set a recovery phrase first.' };
+  if (!phrase) return { ok: false, error: t('Set a recovery phrase first.') };
   const key = backupKeyFromPhrase(phrase);
   const ciphertext = encryptString(key, JSON.stringify({ v: 1, data: snapshot() }), `backup:${session.user.id}`);
   const at = new Date().toISOString();
@@ -45,21 +46,21 @@ export async function backupInfo(): Promise<{ exists: boolean; updatedAt?: strin
 /** Restores on a new device: the person types their recovery phrase. */
 export async function restoreBackup(phraseInput: string): Promise<Result> {
   const session = useAuth.getState().session;
-  if (!supabase || !session) return { ok: false, error: 'Sign in first.' };
+  if (!supabase || !session) return { ok: false, error: t('Sign in first.') };
   const phrase = normalisePhrase(phraseInput);
-  if (!isValidRecoveryPhrase(phrase)) return { ok: false, error: 'That doesn’t look like a valid recovery phrase. Check the spelling and order of the 12 words.' };
+  if (!isValidRecoveryPhrase(phrase)) return { ok: false, error: t('That doesn’t look like a valid recovery phrase. Check the spelling and order of the 12 words.') };
   const { data, error } = await supabase.from('backups').select('ciphertext, key_check, updated_at').eq('user_id', session.user.id).maybeSingle();
   if (error) return { ok: false, error: error.message };
-  if (!data) return { ok: false, error: 'There is no backup for this account yet.' };
+  if (!data) return { ok: false, error: t('There is no backup for this account yet.') };
   const key = backupKeyFromPhrase(phrase);
-  if (data.key_check !== keyFingerprint(key)) return { ok: false, error: 'This recovery phrase doesn’t match your backup.' };
+  if (data.key_check !== keyFingerprint(key)) return { ok: false, error: t('This recovery phrase doesn’t match your backup.') };
   try {
     const parsed = JSON.parse(decryptString(key, data.ciphertext, `backup:${session.user.id}`));
     const { settings, ...rest } = parsed.data;
     useStore.getState().replaceAll({ ...emptyData(), ...rest, settings: { ...settings, onboarded: true, backup: true } });
     await setSecret(PHRASE_KEY, phrase);
     return { ok: true, at: data.updated_at };
-  } catch { return { ok: false, error: 'The backup could not be decrypted.' }; }
+  } catch { return { ok: false, error: t('The backup could not be decrypted.') }; }
 }
 
 /** Debounced automatic backup whenever data changes (only if the person switched backup on). */
@@ -87,7 +88,7 @@ export async function deleteRemoteAccount(opts: { deviceOnly?: boolean } = {}): 
   const realAccount = !!session && !isAnonymous(session);
   if (!realAccount && !opts.deviceOnly) {
     const mayHaveBackup = useStore.getState().settings.backup || (await hasBackupKey());
-    if (mayHaveBackup) return { ok: false, needsSignIn: true, error: 'Sign in first so your encrypted backup is deleted too.' };
+    if (mayHaveBackup) return { ok: false, needsSignIn: true, error: t('Sign in first so your encrypted backup is deleted too.') };
   }
   if (!session) return { ok: true };
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST', timeout: 30000 });

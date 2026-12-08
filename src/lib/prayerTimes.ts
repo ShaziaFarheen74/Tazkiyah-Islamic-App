@@ -2,6 +2,7 @@ import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan';
 import * as Location from 'expo-location';
 import type { PrayerId } from '@/content/types';
 import type { Settings } from '@/store/types';
+import { t } from '../i18n';
 import { fromKey } from './dates';
 
 export type DayTimes = Record<PrayerId, Date>;
@@ -19,7 +20,7 @@ export function prayerTimesFor(day: string, s: Pick<Settings, 'location' | 'calc
 export async function detectLocation(): Promise<{ lat: number; lng: number; label: string } | { error: string }> {
   try {
     const perm = await Location.requestForegroundPermissionsAsync();
-    if (!perm.granted) return { error: 'Location permission was not granted. You can still log prayers without times.' };
+    if (!perm.granted) return { error: t('Location permission was not granted. You can still log prayers without times.') };
     const pos = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.LocationAccuracy.Low }));
     // Round to ~1km: plenty for prayer times, and we never store a precise position.
     const lat = Math.round(pos.coords.latitude * 100) / 100, lng = Math.round(pos.coords.longitude * 100) / 100;
@@ -27,6 +28,6 @@ export async function detectLocation(): Promise<{ lat: number; lng: number; labe
     try { const [g] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng }); if (g?.city || g?.region) label = [g.city ?? g.subregion, g.country].filter(Boolean).join(', '); } catch { /* label stays as coordinates */ }
     return { lat, lng, label };
   } catch (e: any) {
-    return { error: e?.message ?? 'Could not determine your location.' };
+    return { error: e?.message ?? t('Could not determine your location.') };
   }
 }

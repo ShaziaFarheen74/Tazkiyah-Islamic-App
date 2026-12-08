@@ -14,6 +14,7 @@
  */
 import { AREAS, DEEDS, ILM, VIRTUES } from '@/content/library';
 import { MIRROR_GENERAL, MIRROR_THEMES, type MirrorTheme } from '@/content/reflectionMirror';
+import { getLang, t } from '@/i18n';
 import { fromKey, WEEKDAYS } from '@/lib/dates';
 import type { Entry } from '@/store/types';
 
@@ -95,9 +96,9 @@ const pick = <T,>(list: readonly T[], seed: string): T | undefined => (list.leng
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
 const plural = (n: number, one: string, many = `${one}s`) => `${WORDS[n] ?? n} ${n === 1 ? one : many}`;
-const listOf = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-/** A theme label inside a sentence: "Handling anger" → "handling anger", proper names kept. */
-const inline = (label: string) => (/^(Salah|Qur)/.test(label) ? label : label.toLowerCase());
+const listOf = (xs: string[]) => (xs.length <= 1 ? xs.join('') : t('{list} and {last}', { list: xs.slice(0, -1).join(', '), last: xs[xs.length - 1] }));
+/** A theme label inside a sentence: "Handling anger" → "handling anger", proper names kept. Other languages: the translated label as it is. */
+const inline = (label: string) => (getLang() !== 'en' ? t(label) : /^(Salah|Qur)/.test(label) ? label : label.toLowerCase());
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 const clip = (s: string, n: number) => {
   const t = s.replace(/\s+/g, ' ').trim();
@@ -139,16 +140,16 @@ export function scoreThemes(entries: readonly Entry[], focusAreas: readonly stri
 export function practicesFor(theme: MirrorTheme, focusAreas: readonly string[] = []): MirrorPractice[] {
   const out: MirrorPractice[] = [];
   const v = VIRTUES.find(x => x.id === theme.virtue);
-  if (v) for (const ex of v.ex) out.push({ text: ex.text, from: `Akhlāq (good character) · ${v.name} — ${lowerFirst(v.en.split(' · ')[0])}`, source: ex.src || undefined, route: `/virtue/${v.id}` });
-  for (const t of theme.deeds) {
-    const d = DEEDS.find(x => x.t === t);
-    if (d) out.push({ text: `${d.t} — quietly, once this week, for the sake of Allah.`, from: 'Quiet deeds', source: d.src || undefined, route: '/grow?section=deeds' });
+  if (v) for (const ex of v.ex) out.push({ text: t(ex.text), from: t('Akhlāq (good character) · {name} — {meaning}', { name: v.name, meaning: lowerFirst(t(v.en).split(' · ')[0]) }), source: ex.src || undefined, route: `/virtue/${v.id}` });
+  for (const deed of theme.deeds) {
+    const d = DEEDS.find(x => x.t === deed);
+    if (d) out.push({ text: t('{deed} — quietly, once this week, for the sake of Allah.', { deed: t(d.t) }), from: t('Quiet deeds'), source: d.src || undefined, route: '/grow?section=deeds' });
   }
   const lesson = theme.lesson ? ILM.find(l => l.id === theme.lesson) : undefined;
-  if (lesson) out.push({ text: `Read “${lesson.title}” and sit with its question for a few minutes: ${lesson.prompt}`, from: 'ʿIlm (learning)', route: '/grow?section=ilm' });
+  if (lesson) out.push({ text: t('Read “{title}” and sit with its question for a few minutes: {prompt}', { title: t(lesson.title), prompt: t(lesson.prompt) }), from: t('ʿIlm (learning)'), route: '/grow?section=ilm' });
   for (const id of theme.areas) {
     const a = AREAS.find(x => x.id === id);
-    if (a && focusAreas.includes(id)) out.push({ text: `${a.sug}.`, from: `Your focus area · ${a.label}` });
+    if (a && focusAreas.includes(id)) out.push({ text: t('{text}.', { text: t(a.sug) }), from: t('Your focus area · {area}', { area: t(a.label) }) });
   }
   return out;
 }
@@ -161,43 +162,46 @@ export function practicesFor(theme: MirrorTheme, focusAreas: readonly string[] =
  */
 export function buildLocalMirror(chosen: readonly Entry[], focusAreas: readonly string[] = []): LocalMirror {
   const entries = mirrorEntries(chosen);
-  if (entries.some(e => CRISIS.test(ownWords(e)))) return { overview: SUPPORT_MESSAGE, themes: [], question: '', practice: null, entryCount: entries.length, support: true };
+  if (entries.some(e => CRISIS.test(ownWords(e)))) return { overview: t(SUPPORT_MESSAGE), themes: [], question: '', practice: null, entryCount: entries.length, support: true };
   const seed = entries.map(e => e.id).sort().join('|') || 'empty';
   const ranked = scoreThemes(entries, focusAreas);
   const strong = ranked.filter(s => s.score >= 1);
   const top = (strong.length ? strong : ranked).slice(0, 3).map(s => s.theme);
-  const themes = top.map(t => ({ id: t.id, label: t.label }));
+  const themes = top.map(th => ({ id: th.id, label: t(th.label) }));
 
   // 1 · overview
   const checkIns = entries.filter(e => e.type === 'muhasaba');
   const notes = entries.filter(e => e.type === 'note');
   const evenings = [...new Set(checkIns.map(e => e.date))].sort();
-  const dayNames = evenings.map(k => WEEKDAYS[fromKey(k).getDay()]);
+  const dayNames = evenings.map(k => t(WEEKDAYS[fromKey(k).getDay()]));
   const sentences: string[] = [];
   if (!entries.length) {
-    sentences.push('There is nothing chosen to look back on yet — and that is alright.');
+    sentences.push(t('There is nothing chosen to look back on yet — and that is alright.'));
   } else if (checkIns.length && notes.length) {
-    sentences.push(`You reflected on ${plural(evenings.length, 'evening')} this week and also wrote ${plural(notes.length, 'note')}.`);
+    const vars = { evenings: plural(evenings.length, 'evening'), notes: plural(notes.length, 'note'), e: evenings.length, n: notes.length };
+    sentences.push(notes.length === 1 ? t('You reflected on {evenings} this week and also wrote one note.', vars) : t('You reflected on {evenings} this week and also wrote {notes}.', vars));
   } else if (checkIns.length) {
     sentences.push(evenings.length <= 3
-      ? `You sat down to reflect on ${listOf(dayNames)} ${evenings.length === 1 ? 'evening' : 'evenings'} this week.`
-      : `You sat down to reflect on ${plural(evenings.length, 'evening')} this week — a steady rhythm.`);
+      ? (evenings.length === 1 ? t('You sat down to reflect on {days} evening this week.', { days: listOf(dayNames) }) : t('You sat down to reflect on {days} evenings this week.', { days: listOf(dayNames) }))
+      : t('You sat down to reflect on {evenings} this week — a steady rhythm.', { evenings: plural(evenings.length, 'evening'), n: evenings.length }));
   } else {
-    sentences.push(`You wrote ${plural(notes.length, 'note')} this week.`);
+    sentences.push(notes.length === 1 ? t('You wrote one note this week.') : t('You wrote {notes} this week.', { notes: plural(notes.length, 'note'), n: notes.length }));
   }
   if (themes.length) {
     const inFocus = top.filter(t => t.areas.some(a => focusAreas.includes(a))).map(t => inline(t.label));
-    const focusNote = inFocus.length === 1 ? ` — ${inFocus[0]} is one of the areas you chose to grow in` : inFocus.length > 1 ? ` — ${listOf(inFocus)} are areas you chose to grow in` : '';
-    sentences.push(`What came up most ${themes.length === 1 ? 'was' : 'were'} ${listOf(themes.map(t => inline(t.label)))}${focusNote}.`);
+    const focusNote = inFocus.length === 1 ? ` ${t('— {theme} is one of the areas you chose to grow in', { theme: inFocus[0] })}` : inFocus.length > 1 ? ` ${t('— {themes} are areas you chose to grow in', { themes: listOf(inFocus) })}` : '';
+    const vars = { themes: listOf(themes.map(th => inline(th.label))), focus: focusNote };
+    sentences.push(themes.length === 1 ? t('What came up most was {themes}{focus}.', vars) : t('What came up most were {themes}{focus}.', vars));
   } else if (entries.length) {
-    sentences.push('No single theme stood out, and sometimes a week is simply about showing up.');
+    sentences.push(t('No single theme stood out, and sometimes a week is simply about showing up.'));
   }
   const intentions = checkIns.filter(e => e.intention.trim());
   if (intentions.length) {
     const latest = intentions[0].intention;
-    sentences.push(`You set ${plural(intentions.length, 'intention')} along the way, most recently: “${clip(latest, 90)}”`);
+    const vars = { intentions: plural(intentions.length, 'intention'), n: intentions.length, latest: clip(latest, 90) };
+    sentences.push(intentions.length === 1 ? t('You set one intention along the way, most recently: “{latest}”', vars) : t('You set {intentions} along the way, most recently: “{latest}”', vars));
   } else if (entries.length) {
-    sentences.push('Every page you kept, long or short, is part of the work.');
+    sentences.push(t('Every page you kept, long or short, is part of the work.'));
   }
   const overview = sentences.slice(0, 3).join(' ');
 
@@ -205,12 +209,12 @@ export function buildLocalMirror(chosen: readonly Entry[], focusAreas: readonly 
   const lead = top[0];
   const virtue = lead ? VIRTUES.find(v => v.id === lead.virtue) : undefined;
   const asks = lead ? [...lead.ask, ...(virtue?.prompts ?? [])] : MIRROR_GENERAL.ask;
-  const question = pick(asks, `${seed}|q|${lead?.id ?? ''}`) ?? MIRROR_GENERAL.ask[0];
+  const question = t(pick(asks, `${seed}|q|${lead?.id ?? ''}`) ?? MIRROR_GENERAL.ask[0]);
 
   // 3 · practice
   const options = lead ? practicesFor(lead, focusAreas) : [];
   const practice = pick(options, `${seed}|p|${lead?.id ?? ''}`)
-    ?? { text: pick(MIRROR_GENERAL.practice, `${seed}|p`) ?? MIRROR_GENERAL.practice[0], from: 'A small practice' };
+    ?? { text: t(pick(MIRROR_GENERAL.practice, `${seed}|p`) ?? MIRROR_GENERAL.practice[0]), from: t('A small practice') };
 
   return { overview, themes, question, practice, entryCount: entries.length };
 }
