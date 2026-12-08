@@ -13,7 +13,7 @@ const d: Record<string, string> = {
   'Close and reopen the app to finish switching.': 'زبان مکمل طور پر بدلنے کے لیے ایپ بند کر کے دوبارہ کھولیں۔',
   'Takes about two minutes. No account, no email: just a name and a PIN.': 'تقریباً دو منٹ لگیں گے۔ نہ اکاؤنٹ، نہ ای میل: بس ایک نام اور ایک پن۔',
   'Developed with care by Shazia Farheen · Remember me in your duʿāʾ (prayers)': 'محبت سے تیار کردہ: شازیہ فرحین · اپنی دعاؤں میں یاد رکھیے',
-  'The path of purifying the soul · Growth of character': 'نفس کی پاکیزگی کا راستہ · کردار کی نشوونما',
-  '“Become better, from within.”': '”اندر سے بہتر بنیں۔“',
+  'The path of purifying the soul · Growth of character': 'تزکیۂ نفس کی راہ • تعمیرِ کردار',
+  '“Become better, from within.”': '”اپنے باطن کو جِلا دے، اپنی خودی کو سنوار۔“',
 };
 export default d;

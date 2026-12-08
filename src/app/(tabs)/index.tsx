@@ -3,6 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { toast } from '@/components/Feedback';
+import { t } from '@/i18n';
+import { citeText } from '@/i18n/cite';
 import { Button, Card, Divider, FadeUp, Gap, Overline, ProgressBar, Row, Screen, T } from '@/components/ui';
 import { STARTER_HADITH } from '@/content/dailyHadith';
 import { ADHKAR, DEEDS, DIMS, JOURNEYS, PRAYERS } from '@/content/library';
@@ -50,7 +52,7 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [editing, setEditing] = useState(false);
   const [welcomed, setWelcomed] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setReady(true), 600); return () => clearTimeout(t); }, []);
+  useEffect(() => { const timer = setTimeout(() => setReady(true), 600); return () => clearTimeout(timer); }, []);
 
   /* ----------------------------- derived ----------------------------- */
   const name = settings.name.trim();
@@ -84,9 +86,9 @@ export default function Home() {
     const at = new Date(intention.createdAt);
     const time = fmtTime(at).toLowerCase();
     const written = dayKey(at);
-    if (written === today) return `Written today · ${time}`;
-    if (written === addDays(today, -1)) return `Written last night · ${time}`;
-    return `Written ${fmtShort(written)}`;
+    if (written === today) return t('Written today · {time}', { time });
+    if (written === addDays(today, -1)) return t('Written last night · {time}', { time });
+    return t('Written {date}', { date: fmtShort(written) });
   })();
 
   /* ----------------------------- actions ----------------------------- */
@@ -94,12 +96,12 @@ export default function Home() {
   const togglePractised = () => {
     if (!journey) return;
     edit(['journeys', 'days', journey.id, today], (v: boolean) => !v);
-    if (!practised) toast('Noted. Small and steady.');
+    if (!practised) toast(t('Noted. Small and steady.'));
   };
   const addOne = () => {
     addQuran(today, 1);
     track('quran_logged');
-    toast(`Added 1 ${quran.unit === 'Pages' ? 'page' : quran.unit === 'Minutes' ? 'minute' : 'āyah'}`, () => addQuran(today, -1));
+    toast(quran.unit === 'Pages' ? t('Added 1 page') : quran.unit === 'Minutes' ? t('Added 1 minute') : t('Added 1 āyah'), () => addQuran(today, -1));
   };
 
   /* ------------------------------ pieces ----------------------------- */
@@ -112,13 +114,13 @@ export default function Home() {
 
   const returningCard = (
     <Card tone="sage" pad={22} r={radius.hero}>
-      <Overline>Welcome back{name ? `, ${name}` : ''}</Overline>
-      <T v="question" style={{ marginTop: 6 }}>Every return is a beginning.</T>
-      <T style={{ marginTop: 8 }}>It’s been a little while — and that’s alright. You are always welcome to begin again. There is nothing to catch up on.</T>
+      <Overline>{name ? t('Welcome back, {name}', { name }) : t('Welcome back')}</Overline>
+      <T v="question" style={{ marginTop: 6 }}>{t('Every return is a beginning.')}</T>
+      <T style={{ marginTop: 8 }}>{t('It’s been a little while — and that’s alright. You are always welcome to begin again. There is nothing to catch up on.')}</T>
       <Gap h={16} />
       <Row gap={8} wrap>
-        <Button label="Begin gently · 4 questions" icon="arrow_forward" onPress={() => router.push('/session?gentle=1')} />
-        <Button variant="text" label="Not now" onPress={() => setWelcomed(true)} />
+        <Button label={t('Begin gently · 4 questions')} icon="arrow_forward" onPress={() => router.push('/session?gentle=1')} />
+        <Button variant="text" label={t('Not now')} onPress={() => setWelcomed(true)} />
       </Row>
     </Card>
   );
@@ -128,8 +130,8 @@ export default function Home() {
       <Row gap={12}>
         <Icon name="dark_mode" size={22} color={c.goldInk} />
         <View style={{ flex: 1 }}>
-          <Overline>Ramadan day {ramadanNow.ramadanDay}</Overline>
-          <T v="section" style={{ marginTop: 2 }}>Your Ramadan page</T>
+          <Overline>{t('Ramadan day {n}', { n: ramadanNow.ramadanDay ?? '' })}</Overline>
+          <T v="section" style={{ marginTop: 2 }}>{t('Your Ramadan page')}</T>
         </View>
         <Icon name="chevron_right" size={20} color={c.ink3} />
       </Row>
@@ -146,40 +148,40 @@ export default function Home() {
   const morningHero = (
     <Card tone="hero" pad={26} r={radius.hero}>
       {heroFrame}
-      {heroOverline('wb_twilight', 'This morning')}
-      <T v="question" color={c.onHero} style={{ marginTop: 12 }}>Begin with bismillāh (in the name of Allah). What do you intend for today?</T>
+      {heroOverline('wb_twilight', t('This morning'))}
+      <T v="question" color={c.onHero} style={{ marginTop: 12 }}>{t('Begin with bismillāh (in the name of Allah). What do you intend for today?')}</T>
       {intention ? <T v="writing" italic color={c.onHero} style={{ marginTop: 10 }}>“{intention.text}”</T> : null}
-      <T v="caption" color={c.onHeroMuted} style={{ marginTop: 10 }}>“Actions are only by intentions.” · Ṣaḥīḥ al-Bukhārī 1</T>
+      <T v="caption" color={c.onHeroMuted} style={{ marginTop: 10 }}>{t('“Actions are only by intentions.”')} · {citeText('Ṣaḥīḥ al-Bukhārī 1')}</T>
       <Gap h={18} />
       <Row gap={10} wrap>
-        <Button variant="onHero" iconLeft="flag" label={intention ? 'Edit today’s intention' : 'Set today’s intention'} onPress={() => setEditing(true)} />
-        <Button variant="onHeroGhost" iconLeft="light_mode" label={morningDone >= N_ADHKAR ? 'Morning adhkār · done' : `Morning adhkār · ${morningDone} of ${N_ADHKAR}`} onPress={() => openIbadah('zikr')} />
+        <Button variant="onHero" iconLeft="flag" label={intention ? t('Edit today’s intention') : t('Set today’s intention')} onPress={() => setEditing(true)} />
+        <Button variant="onHeroGhost" iconLeft="light_mode" label={morningDone >= N_ADHKAR ? t('Morning adhkār · done') : t('Morning adhkār · {done} of {total}', { done: morningDone, total: N_ADHKAR })} onPress={() => openIbadah('zikr')} />
       </Row>
     </Card>
   );
 
   const eveningStatus = todayEntry
-    ? `Reflected tonight at ${fmtTime(new Date(todayEntry.createdAt)).toLowerCase()}`
+    ? t('Reflected tonight at {time}', { time: fmtTime(new Date(todayEntry.createdAt)).toLowerCase() })
     : tonightDraft
-      ? `Draft saved · ${answered} of ${qs.length} answered`
-      : `${qs.length} questions · about ${minutesFor(qs.length)} minutes`;
+      ? t('Draft saved · {answered} of {total} answered', { answered, total: qs.length })
+      : t('{n} questions · about {m} minutes', { n: qs.length, m: minutesFor(qs.length) });
   const eveningHero = (
     <Card tone="hero" pad={26} r={radius.hero}>
       {heroFrame}
-      {heroOverline('dark_mode', 'Tonight’s reflection')}
-      <T v="caption" color={c.onHeroMuted} style={{ marginTop: 12 }}>Before you sleep, sit with your day.</T>
+      {heroOverline('dark_mode', t('Tonight’s reflection'))}
+      <T v="caption" color={c.onHeroMuted} style={{ marginTop: 12 }}>{t('Before you sleep, sit with your day.')}</T>
       <T v="question" color={c.onHero} style={{ marginTop: 6 }}>
-        {intention ? `“${intention.text}”` : '“Before you correct someone today, ask yourself whether your words will heal or hurt.”'}
+        {intention ? `“${intention.text}”` : t('“Before you correct someone today, ask yourself whether your words will heal or hurt.”')}
       </T>
-      {intention ? <T v="caption" color={c.onHeroMuted} style={{ marginTop: 6 }}>Your intention for today</T> : null}
+      {intention ? <T v="caption" color={c.onHeroMuted} style={{ marginTop: 6 }}>{t('Your intention for today')}</T> : null}
       <Row gap={6} style={{ marginTop: 14 }}>
         <Icon name={todayEntry ? 'check_circle' : tonightDraft ? 'edit_note' : 'schedule'} size={16} color={c.onHeroMuted} />
         <T v="caption" color={c.onHeroMuted} style={{ flex: 1 }}>{eveningStatus}</T>
       </Row>
       <Gap h={16} />
       {todayEntry
-        ? <Button variant="onHero" label="Read tonight’s entry" icon="arrow_forward" onPress={() => router.push(`/entry/${todayEntry.id}`)} />
-        : <Button variant="onHero" label={tonightDraft ? 'Continue' : 'Begin evening reflection'} icon="arrow_forward" onPress={() => router.push('/session')} />}
+        ? <Button variant="onHero" label={t('Read tonight’s entry')} icon="arrow_forward" onPress={() => router.push(`/entry/${todayEntry.id}`)} />
+        : <Button variant="onHero" label={tonightDraft ? t('Continue') : t('Begin evening reflection')} icon="arrow_forward" onPress={() => router.push('/session')} />}
     </Card>
   );
 
@@ -188,7 +190,7 @@ export default function Home() {
     const bg = st === 'prayed' ? c.sage : st === 'later' ? c.sand : st === 'excused' ? c.surface2 : 'transparent';
     const border = st === 'prayed' ? c.sage : st === 'later' ? c.gold : c.line2;
     return (
-      <Pressable key={id} onPress={() => openIbadah('salah')} accessibilityRole="button" accessibilityLabel={`${label}, ${SALAH_WORD[st]}. Open Salah`}
+      <Pressable key={id} onPress={() => openIbadah('salah')} accessibilityRole="button" accessibilityLabel={t('{prayer}, {status}. Open Salah', { prayer: label, status: t(SALAH_WORD[st]) })}
         style={({ pressed }) => ({ flex: 1, alignItems: 'center', minHeight: 62, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: bg, borderWidth: 1.5, borderColor: border, alignItems: 'center', justifyContent: 'center' }}>
           {st === 'prayed' ? <Icon name="check" size={18} color={c.sageInk} /> : st === 'later' ? <Icon name="schedule" size={18} color={c.ink} /> : st === 'excused' ? <Icon name="remove" size={18} color={c.ink3} /> : null}
@@ -199,40 +201,40 @@ export default function Home() {
   };
 
   const adhkarPill = (icon: string, label: string, done: number) => (
-    <Pressable onPress={() => openIbadah('zikr')} accessibilityRole="button" accessibilityLabel={`${label} adhkār, ${done} of ${N_ADHKAR}. Open Dhikr`}
+    <Pressable onPress={() => openIbadah('zikr')} accessibilityRole="button" accessibilityLabel={t('{label} adhkār, {done} of {total}. Open Dhikr', { label, done, total: N_ADHKAR })}
       style={({ pressed }) => ({ minHeight: 44, borderRadius: radius.input, backgroundColor: c.surface2, borderWidth: 1, borderColor: c.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.75 : 1 })}>
       <Icon name={icon} size={18} color={c.goldInk} />
-      <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14.5, color: c.ink }}>{label} · {done} of {N_ADHKAR}</Text>
+      <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14.5, color: c.ink }}>{t('{label} · {done} of {total}', { label, done, total: N_ADHKAR })}</Text>
     </Pressable>
   );
 
   const worshipCard = (
     <Card>
       <Row justify="space-between">
-        <T v="section" style={{ flex: 1 }}>Today with Allah</T>
-        <Button variant="text" small label="Open Ibādah" onPress={() => router.push('/ibadah')} />
+        <T v="section" style={{ flex: 1 }}>{t('Today with Allah')}</T>
+        <Button variant="text" small label={t('Open Ibādah')} onPress={() => router.push('/ibadah')} />
       </Row>
       <Row justify="space-between" style={{ marginTop: 10, marginBottom: 10 }}>
-        <Overline color={c.ink3}>Salah (namaz)</Overline>
-        <T v="caption">{logged} of 5 logged</T>
+        <Overline color={c.ink3}>{t('Salah (namaz)')}</Overline>
+        <T v="caption">{t('{n} of 5 logged', { n: logged })}</T>
       </Row>
-      <Row gap={4} align="flex-start">{PRAYERS.map(p => salahDot(p.id, p.name))}</Row>
+      <Row gap={4} align="flex-start">{PRAYERS.map(p => salahDot(p.id, t(p.name)))}</Row>
       <Divider style={{ marginVertical: 14 }} />
       <Row gap={12}>
-        <Pressable onPress={() => openIbadah('quran')} accessibilityRole="button" accessibilityLabel={`Qur’an, ${read} of ${quran.goal} ${UNIT_WORD[quran.unit]} today. Open Qur’an`} style={{ flex: 1 }}>
-          <Overline color={c.ink3}>Qur’an</Overline>
-          <T v="label" style={{ marginTop: 2 }}>{read} of {quran.goal} {UNIT_WORD[quran.unit]}</T>
+        <Pressable onPress={() => openIbadah('quran')} accessibilityRole="button" accessibilityLabel={t('Qur’an, {read} of {goal} {unit} today. Open Qur’an', { read, goal: quran.goal, unit: t(UNIT_WORD[quran.unit]) })} style={{ flex: 1 }}>
+          <Overline color={c.ink3}>{t('Qur’an')}</Overline>
+          <T v="label" style={{ marginTop: 2 }}>{t('{read} of {goal} {unit}', { read, goal: quran.goal, unit: t(UNIT_WORD[quran.unit]) })}</T>
           {quran.position.trim() ? <T v="caption" color={c.ink3} numberOfLines={1}>{quran.position.trim()}</T> : null}
         </Pressable>
-        <Button variant="secondary" small iconLeft="add" label="1" a11y={`Add one to today’s Qur’an reading`} onPress={addOne} style={{ minHeight: 44 }} />
+        <Button variant="secondary" small iconLeft="add" label="1" a11y={t('Add one to today’s Qur’an reading')} onPress={addOne} style={{ minHeight: 44 }} />
       </Row>
       <Gap h={10} />
       <ProgressBar value={quran.goal ? read / quran.goal : 0} />
       <Divider style={{ marginVertical: 14 }} />
-      <Overline color={c.ink3} style={{ marginBottom: 10 }}>Adhkār (remembrance of Allah)</Overline>
+      <Overline color={c.ink3} style={{ marginBottom: 10 }}>{t('Adhkār (remembrance of Allah)')}</Overline>
       <View style={{ gap: 8 }}>
-        {adhkarPill('light_mode', 'Morning', morningDone)}
-        {adhkarPill('dark_mode', 'Evening', eveningDone)}
+        {adhkarPill('light_mode', t('Morning'), morningDone)}
+        {adhkarPill('dark_mode', t('Evening'), eveningDone)}
       </View>
     </Card>
   );
@@ -240,33 +242,33 @@ export default function Home() {
   const growthCard = (
     <Card>
       <Row justify="space-between">
-        <T v="section" style={{ flex: 1 }}>Your growth</T>
-        <Button variant="text" small label="Journeys" onPress={() => router.push('/grow?section=journeys')} />
+        <T v="section" style={{ flex: 1 }}>{t('Your growth')}</T>
+        <Button variant="text" small label={t('Journeys')} onPress={() => router.push('/grow?section=journeys')} />
       </Row>
       {journey ? (
         <View>
-          <Pressable onPress={() => router.push(`/journey-detail/${journey.id}`)} accessibilityRole="button" accessibilityLabel={`${journey.title}, day ${journeyDay}. Open journey`} style={({ pressed }) => ({ marginTop: 8, opacity: pressed ? 0.75 : 1 })}>
-            <Overline>Day {journeyDay} · since {fmtShort(started)}</Overline>
-            <T v="question" style={{ marginTop: 4 }}>{journey.title}</T>
-            <T style={{ marginTop: 6 }}>Today: {journeyAction}</T>
+          <Pressable onPress={() => router.push(`/journey-detail/${journey.id}`)} accessibilityRole="button" accessibilityLabel={t('{title}, day {n}. Open journey', { title: t(journey.title), n: journeyDay })} style={({ pressed }) => ({ marginTop: 8, opacity: pressed ? 0.75 : 1 })}>
+            <Overline>{t('Day {n} · since {date}', { n: journeyDay, date: fmtShort(started) })}</Overline>
+            <T v="question" style={{ marginTop: 4 }}>{t(journey.title)}</T>
+            <T style={{ marginTop: 6 }}>{t('Today: {action}', { action: t(journeyAction) })}</T>
           </Pressable>
           <Gap h={14} />
-          <Button small variant={practised ? 'primary' : 'secondary'} iconLeft={practised ? 'check' : 'add'} label={practised ? 'Practised today' : 'I practised today'} onPress={togglePractised} style={{ minHeight: 44 }} />
+          <Button small variant={practised ? 'primary' : 'secondary'} iconLeft={practised ? 'check' : 'add'} label={practised ? t('Practised today') : t('I practised today')} onPress={togglePractised} style={{ minHeight: 44 }} />
         </View>
       ) : (
         <View>
-          <T style={{ marginTop: 8 }}>No journey right now. Choose a small, gentle path to practise.</T>
+          <T style={{ marginTop: 8 }}>{t('No journey right now. Choose a small, gentle path to practise.')}</T>
           <Gap h={14} />
-          <Button small variant="secondary" label="Choose a journey" icon="arrow_forward" onPress={() => router.push('/grow?section=journeys')} style={{ minHeight: 44 }} />
+          <Button small variant="secondary" label={t('Choose a journey')} icon="arrow_forward" onPress={() => router.push('/grow?section=journeys')} style={{ minHeight: 44 }} />
         </View>
       )}
       <Divider style={{ marginVertical: 16 }} />
       <Row justify="space-between">
         <Row gap={8} style={{ flex: 1 }}>
           <Icon name="flag" size={17} color={c.goldInk} />
-          <Overline>Intention for today</Overline>
+          <Overline>{t('Intention for today')}</Overline>
         </Row>
-        <Button variant="text" small label={intention ? 'Edit' : 'Set'} a11y={intention ? 'Edit today’s intention' : 'Set today’s intention'} onPress={() => setEditing(true)} />
+        <Button variant="text" small label={intention ? t('Edit') : t('Set')} a11y={intention ? t('Edit today’s intention') : t('Set today’s intention')} onPress={() => setEditing(true)} />
       </Row>
       {intention ? (
         <View>
@@ -274,7 +276,7 @@ export default function Home() {
           <T v="caption" color={c.ink3} style={{ marginTop: 8 }}>{intentionMeta}</T>
         </View>
       ) : (
-        <T style={{ marginTop: 6 }}>No intention yet. One small sentence is enough.</T>
+        <T style={{ marginTop: 6 }}>{t('No intention yet. One small sentence is enough.')}</T>
       )}
     </Card>
   );
@@ -288,7 +290,7 @@ export default function Home() {
     </Pressable>
   );
   const seasonTile = season && !ramadanNow
-    ? tile(season.season.icon, season.active ? 'Now' : awayLabel(season.daysAway ?? 0), season.active ? season.shortName : `Preparing for ${season.shortName}`, () => router.push(`/season/${season.season.id}`))
+    ? tile(season.season.icon, season.active ? t('Now') : t(awayLabel(season.daysAway ?? 0)), season.active ? t(season.shortName) : t('Preparing for {name}', { name: t(season.shortName) }), () => router.push(`/season/${season.season.id}`))
     : null;
 
   return (
@@ -306,9 +308,9 @@ export default function Home() {
           {growthCard}
           <Gap />
           <Row gap={10} wrap align="stretch">
-            {tile(deed.icon, 'Today’s Sunnah', deed.t, () => router.push('/grow?section=deeds'))}
-            {tile('auto_stories', 'Weekly', 'Your week in reflection', () => router.push('/reflect?section=weekly'))}
-            {tile('favorite', 'Private', 'Between Me & Allah', () => router.push('/reflect?section=heart'))}
+            {tile(deed.icon, t('Today’s Sunnah'), t(deed.t), () => router.push('/grow?section=deeds'))}
+            {tile('auto_stories', t('Weekly'), t('Your week in reflection'), () => router.push('/reflect?section=weekly'))}
+            {tile('favorite', t('Private'), t('Between Me & Allah'), () => router.push('/reflect?section=heart'))}
             {seasonTile}
           </Row>
         </FadeUp>

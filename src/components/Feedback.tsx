@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { t } from '@/i18n';
 import { create } from 'zustand';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -28,7 +29,7 @@ export function ToastHost() {
       <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#252923', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16, maxWidth: 420, marginHorizontal: 20 }}>
         <Icon name="check_circle" size={18} color="#A8B9A3" filled />
         <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, color: '#F8F6EF', flexShrink: 1 }}>{text}</Text>
-        {undo ? <Pressable onPress={() => { undo(); hide(); }} hitSlop={10} accessibilityRole="button"><Text style={{ fontFamily: fonts.sansSemi, fontSize: 14, color: '#C9AD72' }}>Undo</Text></Pressable> : null}
+        {undo ? <Pressable onPress={() => { undo(); hide(); }} hitSlop={10} accessibilityRole="button"><Text style={{ fontFamily: fonts.sansSemi, fontSize: 14, color: '#C9AD72' }}>{t('Undo')}</Text></Pressable> : null}
       </View>
     </Animated.View>
   );
@@ -41,7 +42,7 @@ export function Sheet({ visible, onClose, children }: { visible: boolean; onClos
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <Pressable accessibilityLabel="Close" onPress={onClose} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(20,28,24,0.45)' }} />
+        <Pressable accessibilityLabel={t('Close')} onPress={onClose} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(20,28,24,0.45)' }} />
         <View style={{ backgroundColor: c.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: insets.bottom + 20, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: c.line2, marginTop: 10, marginBottom: 6 }} />
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 12 }}>{children}</ScrollView>

@@ -3,6 +3,7 @@ import { Sheet } from '@/components/Feedback';
 import { Button, Chip, Field, Gap, Row, T } from '@/components/ui';
 import { fmtCount, GoalInput, MAX_ARABIC, MAX_TITLE, parseCount, TARGET_PRESETS } from '@/store/dhikr';
 import type { DhikrGoal } from '@/store/types';
+import { t } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 
@@ -22,11 +23,11 @@ export function DhikrGoalSheet({ visible, goal, onClose, onSave }: { visible: bo
   if (visible !== opened.visible || goal !== opened.goal) {
     setOpened({ visible, goal });
     if (visible) {
-      const t = goal?.targetCount ?? null;
+      const tc = goal?.targetCount ?? null;
       setTitle(goal?.title ?? '');
       setArabic(goal?.arabicText ?? '');
-      setTarget(t === null ? 'open' : isPreset(t) ? t : 'custom');
-      setCustom(t !== null && !isPreset(t) ? String(t) : '');
+      setTarget(tc === null ? 'open' : isPreset(tc) ? tc : 'custom');
+      setCustom(tc !== null && !isPreset(tc) ? String(tc) : '');
     }
   }
 
@@ -37,28 +38,28 @@ export function DhikrGoalSheet({ visible, goal, onClose, onSave }: { visible: bo
 
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <T v="section">{goal ? 'Edit dhikr goal' : 'New dhikr goal'}</T>
-      <T style={{ marginTop: 6 }}>{goal ? 'Your count stays exactly as it is.' : 'Something you would like to recite many times, over as long as it takes.'}</T>
+      <T v="section">{goal ? t('Edit dhikr goal') : t('New dhikr goal')}</T>
+      <T style={{ marginTop: 6 }}>{goal ? t('Your count stays exactly as it is.') : t('Something you would like to recite many times, over as long as it takes.')}</T>
       <Gap h={14} />
-      <T v="label" style={{ marginBottom: 8 }}>Name</T>
-      <Field serif={false} value={title} onChangeText={setTitle} maxLength={MAX_TITLE} placeholder="e.g. Istighfār (seeking forgiveness)" accessibilityLabel="Name of the dhikr" returnKeyType="done" autoFocus={!goal} />
+      <T v="label" style={{ marginBottom: 8 }}>{t('Name')}</T>
+      <Field serif={false} value={title} onChangeText={setTitle} maxLength={MAX_TITLE} placeholder={t('e.g. Istighfār (seeking forgiveness)')} accessibilityLabel={t('Name of the dhikr')} returnKeyType="done" autoFocus={!goal} />
       <Gap h={14} />
-      <T v="label" style={{ marginBottom: 8 }}>Arabic text <T v="caption" color={c.ink3}>· optional</T></T>
-      <Field serif={false} value={arabic} onChangeText={setArabic} maxLength={MAX_ARABIC} multiline minHeight={56} placeholder="Type or paste the words, if you’d like to see them as you count" accessibilityLabel="Arabic text, optional"
+      <T v="label" style={{ marginBottom: 8 }}>{t('Arabic text')} <T v="caption" color={c.ink3}>{t('· optional')}</T></T>
+      <Field serif={false} value={arabic} onChangeText={setArabic} maxLength={MAX_ARABIC} multiline minHeight={56} placeholder={t('Type or paste the words, if you’d like to see them as you count')} accessibilityLabel={t('Arabic text, optional')}
         style={arabic ? { fontFamily: fonts.arabic, fontSize: 22, lineHeight: 38, textAlign: 'right', writingDirection: 'rtl' } : null} />
       <Gap h={14} />
-      <T v="label" style={{ marginBottom: 8 }}>How many?</T>
+      <T v="label" style={{ marginBottom: 8 }}>{t('How many?')}</T>
       <Row wrap gap={8}>
         {TARGET_PRESETS.map(n => <Chip key={n} small label={fmtCount(n)} selected={target === n} onPress={() => setTarget(n)} />)}
-        <Chip small label="Another number" selected={target === 'custom'} onPress={() => setTarget('custom')} />
-        <Chip small label="No target" icon="all_inclusive" selected={target === 'open'} onPress={() => setTarget('open')} />
+        <Chip small label={t('Another number')} selected={target === 'custom'} onPress={() => setTarget('custom')} />
+        <Chip small label={t('No target')} icon="all_inclusive" selected={target === 'open'} onPress={() => setTarget('open')} />
       </Row>
       {target === 'custom' ? (
-        <Field serif={false} value={custom} onChangeText={v => setCustom(v.replace(/[^0-9]/g, '').slice(0, 8))} keyboardType="number-pad" inputMode="numeric" placeholder="Your number" accessibilityLabel="Your own target number" style={{ marginTop: 10 }} />
+        <Field serif={false} value={custom} onChangeText={v => setCustom(v.replace(/[^0-9]/g, '').slice(0, 8))} keyboardType="number-pad" inputMode="numeric" placeholder={t('Your number')} accessibilityLabel={t('Your own target number')} style={{ marginTop: 10 }} />
       ) : null}
-      <T v="caption" color={c.ink3} style={{ marginTop: 10 }}>{target === 'open' ? 'It will simply keep count, with no number to reach.' : 'There is no deadline. Your count is kept until you get there.'}</T>
+      <T v="caption" color={c.ink3} style={{ marginTop: 10 }}>{target === 'open' ? t('It will simply keep count, with no number to reach.') : t('There is no deadline. Your count is kept until you get there.')}</T>
       <Gap h={18} />
-      <Button full label={goal ? 'Save' : 'Begin'} onPress={save} disabled={!valid} />
+      <Button full label={goal ? t('Save') : t('Begin')} onPress={save} disabled={!valid} />
     </Sheet>
   );
 }

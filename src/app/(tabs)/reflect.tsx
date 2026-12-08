@@ -6,6 +6,7 @@ import { Heart } from '@/features/reflect/Heart';
 import { Journal } from '@/features/reflect/Journal';
 import { Weekly } from '@/features/reflect/Weekly';
 import { TabHeader } from '@/components/TabHeader';
+import { t } from '@/i18n';
 
 type Section = 'muhasaba' | 'heart' | 'journal' | 'weekly';
 const SECTIONS: { id: Section; label: string }[] = [
@@ -25,8 +26,8 @@ export default function ReflectTab() {
 
   return (
     <Screen tabbed>
-      <TabHeader title="Reflect" sub="Sit with yourself, honestly" />
-      <PillTabs items={SECTIONS} value={section} onChange={setSection} />
+      <TabHeader title={t('Reflect')} sub={t('Sit with yourself, honestly')} />
+      <PillTabs items={SECTIONS.map(s => ({ ...s, label: t(s.label) }))} value={section} onChange={setSection} />
       <Gap h={24} />
       {section === 'muhasaba' ? <Daily /> : null}
       {section === 'heart' ? <Heart /> : null}

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { toast } from '@/components/Feedback';
 import { Button, Chip, ChipRows, EmptyState, Gap, Notice, SearchField, T } from '@/components/ui';
 import type { AsmaName, DuaCat, LibDua } from '@/content/types';
+import { t } from '@/i18n';
 import { MAX_ARABIC, MAX_TITLE } from '@/store/dhikr';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -24,8 +25,8 @@ function goalArabic(ar: string): string {
   return `${cut.slice(0, cut.lastIndexOf(' '))} …`;
 }
 const nameTitle = (n: AsmaName) => {
-  const t = `${n.tr} (${n.en})`;
-  return t.length <= MAX_TITLE ? t : n.tr;
+  const full = `${n.tr} (${n.en})`;
+  return full.length <= MAX_TITLE ? full : n.tr;
 };
 
 /**
@@ -55,43 +56,43 @@ export function DhikrFinder() {
 
   const add = (title: string, arabicText: string | undefined, targetCount: number | null) => {
     const id = addDhikrGoal({ title, arabicText, targetCount });
-    toast('Added to My dhikr goals', () => { removeDhikrGoal(id); });
+    toast(t('Added to My dhikr goals'), () => { removeDhikrGoal(id); });
   };
   const action = (title: string, arabic: string | undefined, target: number | null, label: string) => {
     const existing = activeByTitle.get(title);
     if (existing) {
-      return <Button small variant="secondary" iconLeft="check" label="Added · Open" a11y={`${label} is in My dhikr goals. Open its counter`} onPress={() => router.push(`/dhikr/${existing}`)} />;
+      return <Button small variant="secondary" iconLeft="check" label={t('Added · Open')} a11y={t('{name} is in My dhikr goals. Open its counter', { name: label })} onPress={() => router.push(`/dhikr/${existing}`)} />;
     }
-    return <Button small iconLeft="add" label="Add to dhikr" a11y={`Add ${label} to My dhikr goals`} onPress={() => add(title, arabic, target)} />;
+    return <Button small iconLeft="add" label={t('Add to dhikr')} a11y={t('Add {name} to My dhikr goals', { name: label })} onPress={() => add(title, arabic, target)} />;
   };
 
   const choose = (k: CatFilter) => { setCat(k); setLimit(PAGE); };
 
   return (
     <View>
-      <T v="section">Find a remembrance</T>
-      <T style={{ marginTop: 4, marginBottom: 12 }}>Search by name or meaning — “kalima tayyaba”, “sayyidul istighfar”, “durood”, “peace of heart”. Every one is from the Qur’an or Sunnah, with its source.</T>
-      <SearchField value={query} onChangeText={t => { setQuery(t); setLimit(PAGE); }} placeholder="Search dhikr — kalima, istighfār, durood…" a11y="Search remembrances" />
+      <T v="section">{t('Find a remembrance')}</T>
+      <T style={{ marginTop: 4, marginBottom: 12 }}>{t('Search by name or meaning — “kalima tayyaba”, “sayyidul istighfar”, “durood”, “peace of heart”. Every one is from the Qur’an or Sunnah, with its source.')}</T>
+      <SearchField value={query} onChangeText={v => { setQuery(v); setLimit(PAGE); }} placeholder={t('Search dhikr — kalima, istighfār, durood…')} a11y={t('Search remembrances')} />
       <Gap h={12} />
       <ChipRows selectedIndex={DHIKR_CHIPS.indexOf(cat)}>
-        {DHIKR_CHIPS.map(k => <Chip key={k} small label={k === 'all' ? 'All' : CAT_META[k as DuaCat].dhikrLabel} selected={k === cat} onPress={() => choose(k)} />)}
+        {DHIKR_CHIPS.map(k => <Chip key={k} small label={k === 'all' ? t('All') : t(CAT_META[k as DuaCat].dhikrLabel)} selected={k === cat} onPress={() => choose(k)} />)}
       </ChipRows>
       <Gap h={14} />
 
-      {typed && !res.exact && !nothing ? <View style={{ marginBottom: 12 }}><Notice tone="card">{`No exact match for “${q.trim()}” — showing the closest remembrances.`}</Notice></View> : null}
+      {typed && !res.exact && !nothing ? <View style={{ marginBottom: 12 }}><Notice tone="card">{t('No exact match for “{q}” — showing the closest remembrances.', { q: q.trim() })}</Notice></View> : null}
 
       {nothing ? (
-        <EmptyState icon="search" title="Nothing found yet" body={`We couldn’t find “${q.trim()}”. Try another spelling or a meaning (forgiveness, praise, blessings), or choose “All”.`} />
+        <EmptyState icon="search" title={t('Nothing found yet')} body={t('We couldn’t find “{q}”. Try another spelling or a meaning (forgiveness, praise, blessings), or choose “All”.', { q: q.trim() })} />
       ) : null}
 
       {cat !== 'names' ? (
         <View style={{ gap: 12 }}>
           {items.map(d => (
             <LibraryCard key={d.id} d={d} overline={overlineFor(d, DHIKR_CHIPS)}
-              action={action(goalTitle(d), goalArabic(d.ar), d.dhikr ?? null, d.title)} />
+              action={action(goalTitle(d), goalArabic(d.ar), d.dhikr ?? null, t(d.title))} />
           ))}
           {browsing ? (
-            <Button small variant="secondary" iconLeft="expand_more" label={`Show all ${res.items.length} remembrances`} onPress={() => setShowAll(true)} style={{ alignSelf: 'center' }} />
+            <Button small variant="secondary" iconLeft="expand_more" label={t('Show all {n} remembrances', { n: res.items.length })} onPress={() => setShowAll(true)} style={{ alignSelf: 'center' }} />
           ) : (
             <ShowMore hidden={res.items.length - items.length} noun="remembrances" onPress={() => setLimit(l => l + PAGE)} />
           )}
@@ -100,12 +101,14 @@ export function DhikrFinder() {
 
       {names.length > 0 ? (
         <View style={{ marginTop: cat === 'names' ? 0 : 16 }}>
-          {cat !== 'names' ? <T v="section" style={{ marginBottom: 10 }}>Names of Allah</T> : (
-            <T v="caption" color={c.ink3} style={{ marginBottom: 10 }}>{`${res.names.length} of 99 names${typed ? ` for “${q.trim()}”` : ''}. Add one to call on Allah by it (“Yā …”).`}</T>
+          {cat !== 'names' ? <T v="section" style={{ marginBottom: 10 }}>{t('Names of Allah')}</T> : (
+            <T v="caption" color={c.ink3} style={{ marginBottom: 10 }}>{typed
+              ? t('{n} of 99 names for “{q}”. Add one to call on Allah by it (“Yā …”).', { n: res.names.length, q: q.trim() })
+              : t('{n} of 99 names. Add one to call on Allah by it (“Yā …”).', { n: res.names.length })}</T>
           )}
           <NameGrid names={names} action={n => action(nameTitle(n), n.ar, null, n.tr)} />
           {cat === 'names' ? <ShowMore hidden={res.names.length - names.length} noun="names" onPress={() => setLimit(l => Math.max(l, NAMES_PAGE) + NAMES_PAGE)} /> : null}
-          <View style={{ marginTop: 12 }}><Notice>{NAMES_SOURCE}</Notice></View>
+          <View style={{ marginTop: 12 }}><Notice>{t(NAMES_SOURCE)}</Notice></View>
         </View>
       ) : null}
     </View>

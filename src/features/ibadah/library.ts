@@ -5,27 +5,28 @@
 import { ASMA } from '../../content/asma';
 import { DUA_LIBRARY } from '../../content/duaLibrary';
 import type { AsmaName, DuaCat, LibDua } from '../../content/types';
+import { dictFor } from '../../i18n';
 import { buildIndex, search } from '../../lib/search';
 
 export type CatFilter = DuaCat | 'all';
 
 export const CAT_META: Record<DuaCat, { label: string; dhikrLabel: string; overline: string; aliases: string }> = {
   kalimah: { label: 'Kalimah', dhikrLabel: 'Kalimah', overline: 'Kalimah',
-    aliases: 'kalimah kalima kalma kalimat kalimas six kalimas shahada tawheed tauheed iman faith' },
+    aliases: 'kalimah kalima kalma kalimat kalimas six kalimas shahada tawheed tauheed iman faith کلمہ کلمے شہادت توحید ایمان kalme kalimay shahadat imaan' },
   forgiveness: { label: 'Forgiveness (Istighfār)', dhikrLabel: 'Istighfār', overline: 'Istighfār',
-    aliases: 'forgiveness forgive istighfar astaghfirullah astaghfar repentance repent tawbah tauba toba sins sin pardon maafi maghfirah mercy' },
+    aliases: 'forgiveness forgive istighfar astaghfirullah astaghfar repentance repent tawbah tauba toba sins sin pardon maafi maghfirah mercy استغفار معافی توبہ مغفرت بخشش گناہ maghfirat bakhshish gunah' },
   nafs: { label: 'Purifying the Nafs', dhikrLabel: 'Purification', overline: 'Purification',
-    aliases: 'purification purify tazkiyah tazkiya tazkiyat nafs soul heart cleanse cleaning cleansing character self ego taqwa' },
+    aliases: 'purification purify tazkiyah tazkiya tazkiyat nafs soul heart cleanse cleaning cleansing character self ego taqwa تزکیہ نفس دل پاکیزگی تقویٰ اخلاق کردار dil pakeezgi akhlaq kirdar' },
   provision: { label: 'Provision & Health', dhikrLabel: 'Provision', overline: 'Provision & health',
-    aliases: 'provision rizq rizk wealth money health healing sickness illness job income wellbeing shifa afiyah sustenance barakah' },
+    aliases: 'provision rizq rizk wealth money health healing sickness illness job income wellbeing shifa afiyah sustenance barakah رزق روزی صحت شفا بیماری برکت نوکری rozi sehat bimari barkat naukri' },
   salawat: { label: 'Ṣalawāt (Durūd)', dhikrLabel: 'Durood', overline: 'Ṣalawāt · Durūd',
-    aliases: 'salawat salawaat salat durood darood durud drood dorood blessings upon the prophet nabi rasul' },
+    aliases: 'salawat salawaat salat durood darood durud drood dorood blessings upon the prophet nabi rasul درود صلوات نبی رسول' },
   names: { label: 'Asmāʾ al-Ḥusnā', dhikrLabel: 'Asmāʾ al-Ḥusnā', overline: 'Asmāʾ al-Ḥusnā',
-    aliases: 'asma ul husna asmaul husna asma al husna 99 names ninety nine names of allah beautiful names' },
+    aliases: 'asma ul husna asmaul husna asma al husna 99 names ninety nine names of allah beautiful names اسماء الحسنیٰ اللہ کے نام ننانوے نام allah ke naam' },
   hardship: { label: 'Anxiety & Hardship', dhikrLabel: 'Hardship', overline: 'Anxiety & hardship',
-    aliases: 'anxiety worry stress hardship grief sadness sad depression distress difficulty fear calamity hamm huzn tension' },
+    aliases: 'anxiety worry stress hardship grief sadness sad depression distress difficulty fear calamity hamm huzn tension پریشانی فکر غم دکھ مشکل خوف بے چینی pareshani fikr gham dukh mushkil khauf bechaini' },
   morning: { label: 'Morning & Evening', dhikrLabel: 'Morning & evening', overline: 'Morning & evening',
-    aliases: 'morning evening adhkar azkar subah shaam sham sabah masa fajr maghrib wazifa daily' },
+    aliases: 'morning evening adhkar azkar subah shaam sham sabah masa fajr maghrib wazifa daily صبح شام اذکار وظیفہ فجر مغرب subha azkaar' },
 };
 
 export const DUA_CHIPS: CatFilter[] = ['all', 'forgiveness', 'nafs', 'provision', 'salawat', 'names', 'hardship', 'morning'];
@@ -51,11 +52,15 @@ export function setPostedDuas(items: LibDua[]) {
   index = null;
 }
 
+/** The Urdu-script words of an alias list. Urdu queries are matched like Arabic ones (see lib/search), so they go with the Arabic text. */
+const urduWords = (s: string) => s.split(' ').filter(w => /[\u0600-\u06FF]/.test(w)).join(' ');
+
 function getIndex() {
   if (index) return index;
   index = buildIndex([
     ...[...posted, ...DUA_LIBRARY].map(d => ({
-      id: d.id, ar: d.ar,
+      id: d.id,
+      ar: [d.ar, ...d.cats.map(c => urduWords(CAT_META[c].aliases)), dictFor('ur')[d.title], dictFor('ur')[d.en]].filter(Boolean).join(' '),
       fields: [
         { text: d.title, w: 5 },
         { text: d.keys.join(' '), w: 4 },
@@ -63,13 +68,16 @@ function getIndex() {
         { text: d.cats.map(c => `${CAT_META[c].label} ${CAT_META[c].dhikrLabel} ${CAT_META[c].aliases}`).join(' '), w: 2.5 },
         { text: (d.tags ?? []).map(t => TAG_ALIASES[t] ?? t).join(' '), w: 2.5 },
         { text: d.en, w: 2 },
+        { text: [dictFor('ur')[d.en], dictFor('ur')[d.title], dictFor('roman')[d.title]].filter(Boolean).join(' '), w: 2 },
         { text: d.cite, w: 1.5 },
         { text: [d.context, d.benefit, d.note].filter(Boolean).join(' '), w: 1 },
       ],
     })),
     ...ASMA.map(a => ({
-      id: NAME_ID(a.n), ar: a.ar,
-      fields: [{ text: a.tr, w: 5 }, { text: a.en, w: 4 }, { text: `${CAT_META.names.aliases} ${a.n}`, w: 2 }],
+      id: NAME_ID(a.n),
+      ar: [a.ar, urduWords(CAT_META.names.aliases), dictFor('ur')[a.en]].filter(Boolean).join(' '),
+      fields: [{ text: a.tr, w: 5 }, { text: a.en, w: 4 }, { text: `${CAT_META.names.aliases} ${a.n}`, w: 2 },
+        { text: [dictFor('ur')[a.en], dictFor('roman')[a.en]].filter(Boolean).join(' '), w: 2 }],
     })),
   ]);
   return index;

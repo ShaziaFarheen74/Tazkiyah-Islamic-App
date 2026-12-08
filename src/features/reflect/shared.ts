@@ -1,6 +1,7 @@
 import { DIMS, Q14 } from '@/content/library';
 import type { DimId, Question } from '@/content/types';
 import type { Entry, ReflectionDraft } from '@/store/types';
+import { t } from '../../i18n';
 
 /** The four questions used by "Begin gently" after a break. */
 export const GENTLE_IDS = ['a1', 's1', 'o1', 's5'];
@@ -23,7 +24,7 @@ export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n 
 
 export function entryExcerpt(e: Entry): string {
   if (e.type === 'note') return e.body;
-  return e.qa.find(x => x.text)?.text || e.intention || 'Reflected without writing — and that counts.';
+  return e.qa.find(x => x.text)?.text || e.intention || t('Reflected without writing — and that counts.');
 }
 
 export function entrySearchText(e: Entry): string {

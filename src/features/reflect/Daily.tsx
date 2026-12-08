@@ -5,6 +5,8 @@ import { Arch } from '@/components/Arch';
 import { Icon } from '@/components/Icon';
 import { Button, Card, Divider, FadeUp, Gap, IconBadge, Overline, Row, SourceCard, T } from '@/components/ui';
 import { DIMS, Q14 } from '@/content/library';
+import { t } from '@/i18n';
+import { citeText } from '@/i18n/cite';
 import type { DimId } from '@/content/types';
 import { fromKey, todayKey, WEEKDAYS } from '@/lib/dates';
 import { useStore } from '@/store/useStore';
@@ -34,15 +36,15 @@ export function Daily() {
     <FadeUp>
       <Arch width={52} height={68}><View style={{ marginBottom: 12 }}><Icon name="bedtime" size={20} color={c.goldInk} /></View></Arch>
       <Gap h={14} />
-      <Overline>{`Daily Muhasaba · ${WEEKDAYS[fromKey(today).getDay()]} evening`}</Overline>
-      <T v="title" style={{ marginTop: 6 }}>Sit with your day for a few minutes.</T>
-      <T color={c.ink2} style={{ marginTop: 10 }}>Muhasaba (مُحاسَبة) means taking account of yourself — looking honestly at your day, so you can begin again tomorrow.</T>
-      <T style={{ marginTop: 10 }}>Answer what feels true and skip what doesn’t. Nothing here is scored, and no one else will read it.</T>
+      <Overline>{t('Daily Muhasaba · {day} evening', { day: t(WEEKDAYS[fromKey(today).getDay()]) })}</Overline>
+      <T v="title" style={{ marginTop: 6 }}>{t('Sit with your day for a few minutes.')}</T>
+      <T color={c.ink2} style={{ marginTop: 10 }}>{t('Muhasaba (مُحاسَبة) means taking account of yourself — looking honestly at your day, so you can begin again tomorrow.')}</T>
+      <T style={{ marginTop: 10 }}>{t('Answer what feels true and skip what doesn’t. Nothing here is scored, and no one else will read it.')}</T>
       <Gap h={20} />
       <SourceCard
         arabic="يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَلْتَنظُرْ نَفْسٌ مَا قَدَّمَتْ لِغَدٍ"
-        quote="“O you who have believed, fear Allah. And let every soul look to what it has put forth for tomorrow.”"
-        cite="Sūrat al-Ḥashr 59:18 · Translation: Sahih International"
+        quote={t('“O you who have believed, fear Allah. And let every soul look to what it has put forth for tomorrow.”')}
+        cite={citeText('Sūrat al-Ḥashr 59:18 · Translation: Sahih International')}
       />
       <Gap h={24} />
 
@@ -51,13 +53,13 @@ export function Daily() {
           <Row gap={12} align="flex-start">
             <IconBadge name="edit_note" />
             <View style={{ flex: 1 }}>
-              <T v="section">Tonight’s draft</T>
-              <T v="caption" style={{ marginTop: 2 }}>{`${answeredCount(tonightDraft, draftQs)} of ${draftQs.length} answered · saved tonight`}</T>
+              <T v="section">{t('Tonight’s draft')}</T>
+              <T v="caption" style={{ marginTop: 2 }}>{t('{a} of {n} answered · saved tonight', { a: answeredCount(tonightDraft, draftQs), n: draftQs.length })}</T>
             </View>
           </Row>
           <Row gap={10} style={{ marginTop: 16 }}>
-            <Button label="Continue" icon="arrow_forward" onPress={() => router.push('/session')} style={{ flex: 1 }} />
-            <Button label="Start over" variant="secondary" onPress={() => { setDraft(newDraft(today, dims.length ? dims : tonightDraft.dims)); router.push('/session'); }} />
+            <Button label={t('Continue')} icon="arrow_forward" onPress={() => router.push('/session')} style={{ flex: 1 }} />
+            <Button label={t('Start over')} variant="secondary" onPress={() => { setDraft(newDraft(today, dims.length ? dims : tonightDraft.dims)); router.push('/session'); }} />
           </Row>
         </Card>
       ) : null}
@@ -66,31 +68,31 @@ export function Daily() {
         <Card tone="sage">
           <Row gap={12} align="flex-start">
             <Icon name="check_circle" size={24} color={c.forest} filled />
-            <T v="writing" style={{ flex: 1 }}>You’ve reflected tonight. May Allah accept it.</T>
+            <T v="writing" style={{ flex: 1 }}>{t('You’ve reflected tonight. May Allah accept it.')}</T>
           </Row>
           <Row gap={10} wrap style={{ marginTop: 16 }}>
-            <Button label="Read your entry" small onPress={() => router.push(`/entry/${todayEntry.id}`)} />
-            <Button label="Reflect again" small variant="secondary" onPress={() => setAgain(true)} />
+            <Button label={t('Read your entry')} small onPress={() => router.push(`/entry/${todayEntry.id}`)} />
+            <Button label={t('Reflect again')} small variant="secondary" onPress={() => setAgain(true)} />
           </Row>
         </Card>
       ) : null}
 
       {mode === 'fresh' ? (
         <>
-          <Overline color={c.ink3}>Tonight, reflect on</Overline>
+          <Overline color={c.ink3}>{t('Tonight, reflect on')}</Overline>
           <Gap h={12} />
           <View style={{ gap: 12 }}>
             {DIMS.map(d => {
               const on = dims.includes(d.id);
               const qs = Q14.filter(q => q.dim === d.id);
               return (
-                <Pressable key={d.id} onPress={() => toggleDim(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${d.label}, ${qs.length} questions`}
+                <Pressable key={d.id} onPress={() => toggleDim(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={t('{label}, {n} questions', { label: t(d.label), n: qs.length })}
                   style={({ pressed }) => ({ borderRadius: radius.card, borderWidth: 1, borderColor: on ? c.forest : c.line2, backgroundColor: on ? c.surface : 'transparent', padding: 18, opacity: pressed ? 0.85 : on ? 1 : 0.65 })}>
                   <Row gap={12}>
                     <IconBadge name={d.icon} size={38} />
                     <View style={{ flex: 1 }}>
-                      <T v="label">{d.label}</T>
-                      <T v="caption" color={c.ink3}>{`${qs.length} questions`}</T>
+                      <T v="label">{t(d.label)}</T>
+                      <T v="caption" color={c.ink3}>{t('{n} questions', { n: qs.length })}</T>
                     </View>
                     <Icon name={on ? 'check_circle' : 'radio_button_unchecked'} size={22} color={on ? c.forest : c.ink3} filled={on} />
                   </Row>
@@ -98,7 +100,7 @@ export function Daily() {
                     {qs.map((q, i) => (
                       <View key={q.id}>
                         {i > 0 ? <Divider /> : null}
-                        <T style={{ fontSize: 13.5, lineHeight: 20, paddingVertical: 7 }}>{q.q}</T>
+                        <T style={{ fontSize: 13.5, lineHeight: 20, paddingVertical: 7 }}>{t(q.q)}</T>
                       </View>
                     ))}
                   </View>
@@ -106,9 +108,9 @@ export function Daily() {
               );
             })}
           </View>
-          <T v="caption" color={c.ink3} style={{ marginTop: 12, marginLeft: 4 }}>{dims.length ? `${nQ} questions · about ${minutesFor(nQ)} minutes` : 'Choose at least one to begin'}</T>
+          <T v="caption" color={c.ink3} style={{ marginTop: 12, marginLeft: 4 }}>{dims.length ? t('{n} questions · about {m} minutes', { n: nQ, m: minutesFor(nQ) }) : t('Choose at least one to begin')}</T>
           <Gap h={16} />
-          <Button label="Begin reflection" icon="arrow_forward" full disabled={!dims.length} onPress={begin} />
+          <Button label={t('Begin reflection')} icon="arrow_forward" full disabled={!dims.length} onPress={begin} />
         </>
       ) : null}
     </FadeUp>

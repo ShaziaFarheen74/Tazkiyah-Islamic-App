@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { isLoggedIn, logIn, onLogOut, verifyPin } from '@/lib/pin';
+import { t } from '@/i18n';
 import { resetDevice } from '@/lib/reset';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -11,7 +12,7 @@ import { Icon } from './Icon';
 import { PinDots, PinPad } from './PinPad';
 import { Button, T } from './ui';
 
-const waitText = (s: number) => (s >= 60 ? `${Math.ceil(s / 60)} minute${s >= 120 ? 's' : ''}` : `${s} seconds`);
+const waitText = (s: number) => (s >= 60 ? t(s >= 120 ? '{n} minutes' : '{n} minute', { n: Math.ceil(s / 60) }) : t('{n} seconds', { n: s }));
 
 /**
  * Asks for the PIN once, then keeps the person logged in on this device — through closing the app,
@@ -40,15 +41,15 @@ export function LockGate({ children }: { children: React.ReactNode }) {
     try {
       const canUse = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
       if (!canUse) return;
-      const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Rah-e-Tazkiyah', cancelLabel: 'Use PIN' });
+      const res = await LocalAuthentication.authenticateAsync({ promptMessage: t('Unlock Rah-e-Tazkiyah'), cancelLabel: t('Use PIN') });
       if (res.success) { await logIn(); setLocked(false); setPin(''); setError(''); }
     } catch { /* the PIN still works */ } finally { busy.current = false; }
   }, []);
 
   useEffect(() => {
     if (!locked || !bio) return;
-    const t = setTimeout(biometric, 0); // after the lock screen has drawn
-    return () => clearTimeout(t);
+    const timer = setTimeout(biometric, 0); // after the lock screen has drawn
+    return () => clearTimeout(timer);
   }, [locked, bio, biometric]);
   // Still logged in on this device? Then open straight away.
   useEffect(() => {
@@ -68,7 +69,7 @@ export function LockGate({ children }: { children: React.ReactNode }) {
     setChecking(false);
     if (res.ok) { await logIn(); setLocked(false); setPin(''); return; }
     setPin('');
-    setError(res.waitS ? `Too many tries. Please wait ${waitText(res.waitS)}.` : 'That PIN didn’t match. Try again.');
+    setError(res.waitS ? t('Too many tries. Please wait {time}.', { time: waitText(res.waitS) }) : t('That PIN didn’t match. Try again.'));
   };
 
   const reset = async () => {
@@ -85,24 +86,24 @@ export function LockGate({ children }: { children: React.ReactNode }) {
         <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {forgot ? (
             <View style={{ maxWidth: 380, width: '100%' }}>
-              <T v="title" center>Forgot your PIN?</T>
-              <T center style={{ marginTop: 10 }}>Your PIN never leaves this device, so it can’t be recovered. Resetting deletes everything in Rah-e-Tazkiyah on this device and starts again.</T>
+              <T v="title" center>{t('Forgot your PIN?')}</T>
+              <T center style={{ marginTop: 10 }}>{t('Your PIN never leaves this device, so it can’t be recovered. Resetting deletes everything in Rah-e-Tazkiyah on this device and starts again.')}</T>
               <View style={{ height: 24 }} />
-              <Button label="Delete everything and start again" variant="danger" full onPress={reset} />
+              <Button label={t('Delete everything and start again')} variant="danger" full onPress={reset} />
               <View style={{ height: 10 }} />
-              <Button label="Back to PIN" variant="secondary" full onPress={() => setForgot(false)} />
+              <Button label={t('Back to PIN')} variant="secondary" full onPress={() => setForgot(false)} />
             </View>
           ) : (
             <>
               <Arch width={72} height={94} double><View style={{ marginBottom: 22 }}><Icon name="lock" size={22} color={c.goldInk} /></View></Arch>
-              <T v="title" center style={{ marginTop: 18 }}>Enter your PIN</T>
-              <T center color={error ? c.danger : c.ink2} style={{ marginTop: 6, marginBottom: 22, minHeight: 22 }}>{error || 'What you write here is yours alone.'}</T>
+              <T v="title" center style={{ marginTop: 18 }}>{t('Enter your PIN')}</T>
+              <T center color={error ? c.danger : c.ink2} style={{ marginTop: 6, marginBottom: 22, minHeight: 22 }}>{error || t('What you write here is yours alone.')}</T>
               <PinDots length={pinLength} filled={pin.length} error={!!error} />
               <View style={{ height: 28 }} />
               <PinPad value={pin} onChange={enter} max={pinLength} disabled={checking} />
               <View style={{ height: 18 }} />
-              {bio ? <Button label="Use Face ID or fingerprint" variant="text" iconLeft="fingerprint" onPress={biometric} style={{ alignSelf: 'center' }} /> : null}
-              <Button label="Forgot PIN?" variant="text" onPress={() => setForgot(true)} style={{ alignSelf: 'center' }} />
+              {bio ? <Button label={t('Use Face ID or fingerprint')} variant="text" iconLeft="fingerprint" onPress={biometric} style={{ alignSelf: 'center' }} /> : null}
+              <Button label={t('Forgot PIN?')} variant="text" onPress={() => setForgot(true)} style={{ alignSelf: 'center' }} />
             </>
           )}
         </View>

@@ -1,4 +1,7 @@
 /** Date helpers. All user data is keyed by local calendar day: "YYYY-MM-DD". */
+import { t } from '../i18n';
+
+/* The English names below are data (other code reads them); the fmt* helpers translate them as they format. */
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const MONTHS_SHORT = MONTHS.map(m => m.slice(0, 3));
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -20,15 +23,15 @@ export const fmtTime = (d: Date) => {
 };
 export const fmtMinutes = (min: number) => { const d = new Date(); d.setHours(Math.floor(min / 60) % 24, min % 60, 0, 0); return fmtTime(d); };
 /** "Saturday 5 December" */
-export const fmtLong = (k: string) => { const d = fromKey(k); return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+export const fmtLong = (k: string) => { const d = fromKey(k); return `${t(WEEKDAYS[d.getDay()])} ${d.getDate()} ${t(MONTHS[d.getMonth()])}`; };
 /** "Friday, 4 December 2026" */
-export const fmtFull = (k: string) => { const d = fromKey(k); return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+export const fmtFull = (k: string) => { const d = fromKey(k); return `${t(WEEKDAYS[d.getDay()])}, ${d.getDate()} ${t(MONTHS[d.getMonth()])} ${d.getFullYear()}`; };
 /** "4 Dec" */
-export const fmtShort = (k: string) => { const d = fromKey(k); return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`; };
+export const fmtShort = (k: string) => { const d = fromKey(k); return `${d.getDate()} ${t(MONTHS_SHORT[d.getMonth()])}`; };
 /** "Fri 4 Dec" */
-export const fmtDayShort = (k: string) => { const d = fromKey(k); return `${WEEKDAYS_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`; };
+export const fmtDayShort = (k: string) => { const d = fromKey(k); return `${t(WEEKDAYS_SHORT[d.getDay()])} ${d.getDate()} ${t(MONTHS_SHORT[d.getMonth()])}`; };
 export const partOfDay = (d = new Date()): 'morning' | 'evening' => (d.getHours() < 14 ? 'morning' : 'evening');
-export const greeting = (d = new Date()) => { const h = d.getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+export const greeting = (d = new Date()) => { const h = d.getHours(); return h < 12 ? t('Good morning') : h < 17 ? t('Good afternoon') : t('Good evening'); };
 
 /* ------------------------------------------------------------------ *
  * Hijri calendar. Uses the tabular (arithmetical) Islamic calendar with a
@@ -59,7 +62,7 @@ export function toHijri(date: Date, offsetDays = 0): Hijri {
 export function fromHijri(h: Hijri, offsetDays = 0): Date {
   return jdToGregorian(islamicToJD(h.year, h.month, h.day) - offsetDays);
 }
-export const fmtHijri = (h: Hijri) => `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}`;
+export const fmtHijri = (h: Hijri) => `${h.day} ${t(HIJRI_MONTHS[h.month - 1])} ${h.year}`;
 
 /** Next occurrence (today or later) of a Hijri month/day. */
 export function nextHijriDate(month: number, day: number, from = new Date(), offset = 0): { date: Date; year: number } {

@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { isRTL } from '@/i18n';
+import { isRTL, t } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, screenPadding, shadow, type as typeScale } from '@/theme/tokens';
 import { Icon } from './Icon';
@@ -104,9 +104,9 @@ function MoreBelow({ visible, opacity, onPress, bottom }: { visible: boolean; op
         </Defs>
         <Rect x="0" y="0" width="100%" height="64" fill="url(#more-below)" />
       </Svg>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="More below. Scroll down" hitSlop={8}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t('More below. Scroll down')} hitSlop={8}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 6, paddingVertical: 6, paddingLeft: 12, paddingRight: 8, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, opacity: pressed ? 0.85 : 1, ...shadow.card })}>
-        <T v="caption" color={c.ink2}>More below</T>
+        <T v="caption" color={c.ink2}>{t('More below')}</T>
         <Icon name="keyboard_arrow_down" size={18} color={c.ink2} />
       </Pressable>
     </Animated.View>
@@ -153,7 +153,7 @@ export function IconButton({ name, onPress, a11y, size = 42, tone = 'surface' }:
 export function BackPill({ label, onPress }: { label: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Back to ${label}`} style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, opacity: pressed ? 0.7 : 1 })}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t('Back to {label}', { label })} style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, opacity: pressed ? 0.7 : 1 })}>
       <Icon name="arrow_back" size={18} />
       <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, color: c.ink }}>{label}</Text>
     </Pressable>
@@ -188,7 +188,7 @@ export function ChipRows({ children, max = 6, selectedIndex = -1, small = true }
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {shown}
-      {folds ? <Chip small={small} icon={open ? 'expand_less' : 'expand_more'} label={open ? 'Less' : `More · ${all.length - shown.length}`} onPress={() => setOpen(v => !v)} a11y={open ? 'Show fewer options' : `Show ${all.length - shown.length} more options`} /> : null}
+      {folds ? <Chip small={small} icon={open ? 'expand_less' : 'expand_more'} label={open ? t('Less') : t('More · {n}', { n: all.length - shown.length })} onPress={() => setOpen(v => !v)} a11y={open ? t('Show fewer options') : t('Show {n} more options', { n: all.length - shown.length })} /> : null}
     </View>
   );
 }
@@ -241,13 +241,13 @@ export function SearchField({ value, onChangeText, placeholder, a11y }: { value:
       <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={c.ink3} accessibilityLabel={a11y ?? placeholder}
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} returnKeyType="search" autoCorrect={false} autoCapitalize="none"
         style={[{ flex: 1, fontFamily: fonts.sans, fontSize: 14.5, color: c.ink, paddingVertical: 10 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle)]} />
-      {value ? <Pressable onPress={() => onChangeText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search"><Icon name="close" size={18} color={c.ink3} /></Pressable> : null}
+      {value ? <Pressable onPress={() => onChangeText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Clear search')}><Icon name="close" size={18} color={c.ink3} /></Pressable> : null}
     </Row>
   );
 }
-export function PrivateLine({ text = 'Only you can see this' }: { text?: string }) {
+export function PrivateLine({ text }: { text?: string }) {
   const { c } = useTheme();
-  return <Row gap={6} style={{ marginTop: 8 }}><Icon name="lock" size={14} color={c.ink3} /><T v="caption" color={c.ink3}>{text}</T></Row>;
+  return <Row gap={6} style={{ marginTop: 8 }}><Icon name="lock" size={14} color={c.ink3} /><T v="caption" color={c.ink3}>{text ?? t('Only you can see this')}</T></Row>;
 }
 
 /* ------------------------- Content patterns ------------------------ */

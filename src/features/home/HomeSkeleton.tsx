@@ -1,11 +1,12 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Card, Gap, Row, Skeleton } from '@/components/ui';
+import { t } from '@/i18n';
 
 /** Shown for a moment while the day's data settles — sand shimmer, no spinners. */
 export function HomeSkeleton() {
   return (
-    <View accessibilityLabel="Loading your day" accessibilityRole="progressbar">
+    <View accessibilityLabel={t('Loading your day')} accessibilityRole="progressbar">
       <Skeleton height={190} r={24} />
       <Gap />
       <Card>

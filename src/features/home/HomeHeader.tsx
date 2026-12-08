@@ -5,6 +5,8 @@ import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { ProfileButton } from '@/components/ProfileButton';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { t } from '@/i18n';
+import { citeText } from '@/i18n/cite';
 import { Row, T } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -41,9 +43,9 @@ export function HomeHeader({ name, greeting, date, hijri, morning, reminder }: {
       <Row gap={10} style={{ marginTop: 4 }}>
         <Row gap={10} style={{ flex: 1 }} >
           <Logo width={46} label={false} />
-          <View style={{ flexShrink: 1 }} accessible accessibilityRole="header" accessibilityLabel="Rah-e-Tazkiyah">
-            <Text style={{ fontFamily: fonts.serif, fontSize: 21, lineHeight: 26, color: c.ink }} numberOfLines={1}>Rah-e-Tazkiyah</Text>
-            <Text style={{ fontFamily: fonts.serifItalic, fontSize: 13, lineHeight: 17, color: c.goldInk }} numberOfLines={1}>Become better, from within</Text>
+          <View style={{ flexShrink: 1 }} accessible accessibilityRole="header" accessibilityLabel={t('Rah-e-Tazkiyah')}>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 21, lineHeight: 26, color: c.ink }} numberOfLines={1}>{t('Rah-e-Tazkiyah')}</Text>
+            <Text style={{ fontFamily: fonts.serifItalic, fontSize: 13, lineHeight: 17, color: c.goldInk }} numberOfLines={1}>{t('Become better, from within')}</Text>
           </View>
         </Row>
         <ThemeToggle />
@@ -64,10 +66,10 @@ export function HomeHeader({ name, greeting, date, hijri, morning, reminder }: {
       </View>
 
       <GoldRule />
-      <View accessible accessibilityLabel={`${reminder.text} ${reminder.who}, ${reminder.src}`} style={{ paddingHorizontal: 8 }}>
+      <View accessible accessibilityLabel={`${t(reminder.text)} ${t(reminder.who)}, ${citeText(reminder.src)}`} style={{ paddingHorizontal: 8 }}>
         {reminder.ar ? <Text style={{ fontFamily: fonts.arabic, fontSize: 21, lineHeight: 38, color: c.goldInk, textAlign: 'center', writingDirection: 'rtl', marginBottom: 8 }}>{reminder.ar}</Text> : null}
-        <T v="writing" italic center color={c.ink2}>{reminder.text}</T>
-        <T v="caption" center color={c.ink3} style={{ marginTop: 8 }}>— {reminder.who} · {reminder.src}</T>
+        <T v="writing" italic center color={c.ink2}>{t(reminder.text)}</T>
+        <T v="caption" center color={c.ink3} style={{ marginTop: 8 }}>— {t(reminder.who)} · {citeText(reminder.src)}</T>
       </View>
     </View>
   );

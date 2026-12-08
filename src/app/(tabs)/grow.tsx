@@ -8,6 +8,7 @@ import { Ilm } from '@/features/grow/Ilm';
 import { Journeys } from '@/features/grow/Journeys';
 import { Rights } from '@/features/grow/Rights';
 import { TabHeader } from '@/components/TabHeader';
+import { t } from '@/i18n';
 
 const SECTIONS = [
   { id: 'akhlaq', label: 'Akhlāq' }, { id: 'journeys', label: 'Journeys' }, { id: 'ilm', label: 'ʿIlm' },
@@ -27,8 +28,8 @@ export default function GrowTab() {
 
   return (
     <Screen tabbed scrollRef={scroll}>
-      <TabHeader title="Grow" sub="Character, knowledge and responsibility" />
-      <PillTabs items={SECTIONS as unknown as { id: Sec; label: string }[]} value={sec} onChange={setSec} />
+      <TabHeader title={t('Grow')} sub={t('Character, knowledge and responsibility')} />
+      <PillTabs items={SECTIONS.map(s => ({ id: s.id as Sec, label: t(s.label) }))} value={sec} onChange={setSec} />
       <Gap h={22} />
       <FadeUp key={sec}>
         {sec === 'akhlaq' ? <Akhlaq /> : sec === 'journeys' ? <Journeys /> : sec === 'ilm' ? <Ilm /> : sec === 'rights' ? <Rights /> : <Deeds />}

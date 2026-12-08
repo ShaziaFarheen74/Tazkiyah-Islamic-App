@@ -4,6 +4,7 @@ import { BackHandler, Platform, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { t } from '@/i18n';
+import { citeText } from '@/i18n/cite';
 import { Logo } from '@/components/Logo';
 import { PinCreate } from '@/components/PinCreate';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -23,11 +24,11 @@ function Progress({ step, onBack }: { step: number; onBack: () => void }) {
   const { c } = useTheme();
   return (
     <Row gap={14} style={{ marginBottom: 26 }}>
-      <IconButton name="arrow_back" a11y="Back" onPress={onBack} />
+      <IconButton name="arrow_back" a11y={t('Back')} onPress={onBack} />
       <Row gap={6} style={{ flex: 1 }}>
         {Array.from({ length: STEPS }, (_, i) => <View key={i} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: i < step ? c.forest : c.sand }} />)}
       </Row>
-      <T v="caption" color={c.ink3} style={{ minWidth: 36, textAlign: 'right' }}>{step} of {STEPS}</T>
+      <T v="caption" color={c.ink3} style={{ minWidth: 36, textAlign: 'right' }}>{t('{step} of {total}', { step, total: STEPS })}</T>
     </Row>
   );
 }
@@ -96,22 +97,22 @@ export default function Onboarding() {
 
   if (step === 1) {
     return (
-      <Screen key="s1" footer={<Button label="Continue" onPress={next} full />}>
+      <Screen key="s1" footer={<Button label={t('Continue')} onPress={next} full />}>
         <Progress step={1} onBack={back} />
         <FadeUp>
-          <T v="overline">The daily practice · Muhasaba (self-reflection)</T>
-          <T v="title" style={{ marginTop: 6 }}>Taking account of yourself — gently, and honestly.</T>
-          <T style={{ marginTop: 12, fontSize: 16, lineHeight: 25 }}>Muhasaba (مُحاسَبة) means taking account of yourself: looking honestly at your day — what went well and where you fell short — so you can begin again tomorrow. In Rah-e-Tazkiyah it is a short, private reflection each evening.</T>
+          <T v="overline">{t('The daily practice · Muhasaba (self-reflection)')}</T>
+          <T v="title" style={{ marginTop: 6 }}>{t('Taking account of yourself — gently, and honestly.')}</T>
+          <T style={{ marginTop: 12, fontSize: 16, lineHeight: 25 }}>{t('Muhasaba (مُحاسَبة) means taking account of yourself: looking honestly at your day — what went well and where you fell short — so you can begin again tomorrow. In Rah-e-Tazkiyah it is a short, private reflection each evening.')}</T>
           <Gap h={22} />
-          <SourceCard quote="“Today there is action and no reckoning, and tomorrow there is reckoning and no action.”" cite="ʿAlī ibn Abī Ṭālib (raḍiya Allāhu ʿanhu) · reported by al-Bukhārī in Kitāb al-Riqāq, before ḥadīth 6417" />
+          <SourceCard quote={t('“Today there is action and no reckoning, and tomorrow there is reckoning and no action.”')} cite={citeText('ʿAlī ibn Abī Ṭālib (raḍiya Allāhu ʿanhu) · reported by al-Bukhārī in Kitāb al-Riqāq, before ḥadīth 6417')} />
           <Gap h={26} />
           <View style={{ gap: 20 }}>
             {PILLARS.map(p => (
               <Row key={p.title} gap={14} align="flex-start">
                 <IconBadge name={p.icon} size={42} />
                 <View style={{ flex: 1 }}>
-                  <T v="label" style={{ fontSize: 16 }}>{p.title}</T>
-                  <T style={{ marginTop: 3 }}>{p.body}</T>
+                  <T v="label" style={{ fontSize: 16 }}>{t(p.title)}</T>
+                  <T style={{ marginTop: 3 }}>{t(p.body)}</T>
                 </View>
               </Row>
             ))}
@@ -126,15 +127,15 @@ export default function Onboarding() {
     return (
       <Screen key="s2" footer={
         <View>
-          <T v="caption" center color={c.ink3} style={{ marginBottom: 10 }}>{n ? `${n} selected` : 'Choose at least one'}</T>
-          <Button label="Continue" onPress={next} disabled={!n} full />
+          <T v="caption" center color={c.ink3} style={{ marginBottom: 10 }}>{n ? t('{n} selected', { n }) : t('Choose at least one')}</T>
+          <Button label={t('Continue')} onPress={next} disabled={!n} full />
         </View>}>
         <Progress step={2} onBack={back} />
         <FadeUp>
-          <T v="title">What would you like to grow in?</T>
-          <T style={{ marginTop: 10, fontSize: 16 }}>Choose a few to begin with. You can change these any time.</T>
+          <T v="title">{t('What would you like to grow in?')}</T>
+          <T style={{ marginTop: 10, fontSize: 16 }}>{t('Choose a few to begin with. You can change these any time.')}</T>
           <Gap h={20} />
-          <SourceCard quote="“Take account of yourselves before you are taken to account.”" cite="ʿUmar ibn al-Khaṭṭāb (raḍiya Allāhu ʿanhu) · reported in Jāmiʿ al-Tirmidhī, following ḥadīth 2459" />
+          <SourceCard quote={t('“Take account of yourselves before you are taken to account.”')} cite={citeText('ʿUmar ibn al-Khaṭṭāb (raḍiya Allāhu ʿanhu) · reported in Jāmiʿ al-Tirmidhī, following ḥadīth 2459')} />
           <Gap h={16} />
           <AreaGrid value={settings.areas} onChange={areas => setSettings({ areas })} />
         </FadeUp>
@@ -144,11 +145,11 @@ export default function Onboarding() {
 
   if (step === 3) {
     return (
-      <Screen key="s3" footer={<Button label="Continue" full onPress={async () => { if (settings.remind) { try { await ensureNotificationPermission(); } catch { /* reminders stay optional */ } } next(); }} />}>
+      <Screen key="s3" footer={<Button label={t('Continue')} full onPress={async () => { if (settings.remind) { try { await ensureNotificationPermission(); } catch { /* reminders stay optional */ } } next(); }} />}>
         <Progress step={3} onBack={back} />
         <FadeUp>
-          <T v="title">When would you like to reflect?</T>
-          <T style={{ marginTop: 10, fontSize: 16 }}>Most people find the quiet after the last prayer works best.</T>
+          <T v="title">{t('When would you like to reflect?')}</T>
+          <T style={{ marginTop: 10, fontSize: 16 }}>{t('Most people find the quiet after the last prayer works best.')}</T>
           <Gap h={20} />
           <ReminderEditor value={settings} onChange={v => setSettings(v)} />
         </FadeUp>
@@ -160,19 +161,19 @@ export default function Onboarding() {
     return (
       <Screen key="s4" footer={
         <View>
-          <Button label="Continue" onPress={next} full />
-          <T v="caption" center color={c.ink3} style={{ marginTop: 12 }}>Rah-e-Tazkiyah is a reflection companion. It does not judge faith or give religious rulings.</T>
+          <Button label={t('Continue')} onPress={next} full />
+          <T v="caption" center color={c.ink3} style={{ marginTop: 12 }}>{t('Rah-e-Tazkiyah is a reflection companion. It does not judge faith or give religious rulings.')}</T>
         </View>}>
         <Progress step={4} onBack={back} />
         <FadeUp>
           <IconBadge name="shield_lock" size={56} />
-          <T v="title" style={{ marginTop: 18 }}>What you write here is yours alone.</T>
-          <T style={{ marginTop: 10, fontSize: 16 }}>Rah-e-Tazkiyah is built for honesty, and honesty needs privacy.</T>
+          <T v="title" style={{ marginTop: 18 }}>{t('What you write here is yours alone.')}</T>
+          <T style={{ marginTop: 10, fontSize: 16 }}>{t('Rah-e-Tazkiyah is built for honesty, and honesty needs privacy.')}</T>
           <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: c.line }}>
             {PROMISES.map(p => (
               <Row key={p.text} gap={14} style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.line }}>
                 <Icon name={p.icon} size={20} color={c.forest} />
-                <T color={c.ink} style={{ flex: 1 }}>{p.text}</T>
+                <T color={c.ink} style={{ flex: 1 }}>{t(p.text)}</T>
               </Row>
             ))}
           </View>
@@ -180,10 +181,10 @@ export default function Onboarding() {
             <Row gap={14} align="flex-start">
               <Icon name="insights" size={22} color={c.forest} />
               <View style={{ flex: 1 }}>
-                <T v="label">Help improve the app</T>
-                <T v="caption" style={{ marginTop: 2 }}>Shares your name, your city and which screens you open with the app’s maker. Never what you write. You can turn this off any time in Profile.</T>
+                <T v="label">{t('Help improve the app')}</T>
+                <T v="caption" style={{ marginTop: 2 }}>{t('Shares your name, your city and which screens you open with the app’s maker. Never what you write. You can turn this off any time in Profile.')}</T>
               </View>
-              <Toggle value={settings.shareUsage} a11y="Help improve the app by sharing usage" onChange={v => setSettings({ shareUsage: v })} />
+              <Toggle value={settings.shareUsage} a11y={t('Help improve the app by sharing usage')} onChange={v => setSettings({ shareUsage: v })} />
             </Row>
           </Card>
         </FadeUp>
@@ -194,27 +195,27 @@ export default function Onboarding() {
   return (
     <Screen key="s5" footer={
       <View>
-        <Button label={saving ? 'Saving…' : 'Start my journey'} icon="arrow_forward" onPress={finish} disabled={!nameOk || !chosen || saving} full />
-        {!nameOk || !chosen ? <T v="caption" center color={c.ink3} style={{ marginTop: 10 }}>{!nameOk ? 'Enter your name to continue' : 'Choose your PIN to continue'}</T> : null}
+        <Button label={saving ? t('Saving…') : t('Start my journey')} icon="arrow_forward" onPress={finish} disabled={!nameOk || !chosen || saving} full />
+        {!nameOk || !chosen ? <T v="caption" center color={c.ink3} style={{ marginTop: 10 }}>{!nameOk ? t('Enter your name to continue') : t('Choose your PIN to continue')}</T> : null}
       </View>}>
       <Progress step={5} onBack={back} />
       <FadeUp>
-        <T v="title">Make it yours</T>
-        <T style={{ marginTop: 10, fontSize: 16 }}>No account and no email. Just your name, and a PIN that keeps the app closed to anyone else on this phone.</T>
+        <T v="title">{t('Make it yours')}</T>
+        <T style={{ marginTop: 10, fontSize: 16 }}>{t('No account and no email. Just your name, and a PIN that keeps the app closed to anyone else on this phone.')}</T>
         <Gap h={20} />
-        <T v="caption" color={c.ink} style={{ marginBottom: 6, fontFamily: fonts.sansSemi }}>Your name</T>
-        <Field value={settings.name} onChangeText={v => setSettings({ name: v })} serif={false} placeholder="e.g. Ayesha" autoCapitalize="words" autoComplete="given-name" maxLength={24} accessibilityLabel="Your name" returnKeyType="done" />
-        <T v="caption" color={c.ink3} style={{ marginTop: 6 }}>Shown on your profile and used to greet you.</T>
+        <T v="caption" color={c.ink} style={{ marginBottom: 6, fontFamily: fonts.sansSemi }}>{t('Your name')}</T>
+        <Field value={settings.name} onChangeText={v => setSettings({ name: v })} serif={false} placeholder={t('e.g. Ayesha')} autoCapitalize="words" autoComplete="given-name" maxLength={24} accessibilityLabel={t('Your name')} returnKeyType="done" />
+        <T v="caption" color={c.ink3} style={{ marginTop: 6 }}>{t('Shown on your profile and used to greet you.')}</T>
         <Gap h={24} />
         {chosen ? (
           <Card tone="sage" pad={16}>
             <Row gap={12}>
               <Icon name="check_circle" size={20} color={c.forest} />
               <View style={{ flex: 1 }}>
-                <T v="label">PIN chosen</T>
-                <T v="caption" color={c.ink2} style={{ marginTop: 2 }}>{chosen.length} digits · asked again only after you log out</T>
+                <T v="label">{t('PIN chosen')}</T>
+                <T v="caption" color={c.ink2} style={{ marginTop: 2 }}>{t('{n} digits · asked again only after you log out', { n: chosen.length })}</T>
               </View>
-              <Button label="Change" variant="text" onPress={() => setChosen(null)} />
+              <Button label={t('Change')} variant="text" onPress={() => setChosen(null)} />
             </Row>
           </Card>
         ) : <Card pad={18}><PinCreate onDone={(pin, length) => setChosen({ pin, length })} /></Card>}
@@ -223,14 +224,14 @@ export default function Onboarding() {
             <Row gap={14}>
               <Icon name="face" size={22} color={c.forest} />
               <View style={{ flex: 1 }}>
-                <T v="label">{lockLabel}</T>
-                <T v="caption" style={{ marginTop: 1 }}>A quicker way in. Your PIN still works.</T>
+                <T v="label">{t(lockLabel)}</T>
+                <T v="caption" style={{ marginTop: 1 }}>{t('A quicker way in. Your PIN still works.')}</T>
               </View>
-              <Toggle value={settings.lock} a11y={lockLabel} onChange={async v => { if (!v) setSettings({ lock: false }); else if (await canEnableLock()) setSettings({ lock: true }); }} />
+              <Toggle value={settings.lock} a11y={t(lockLabel)} onChange={async v => { if (!v) setSettings({ lock: false }); else if (await canEnableLock()) setSettings({ lock: true }); }} />
             </Row>
           </Card>
         ) : null}
-        <T v="caption" color={c.ink3} style={{ marginTop: 14 }}>Your PIN never leaves this phone, so it can’t be recovered. If you forget it, you can reset the app and start again.</T>
+        <T v="caption" color={c.ink3} style={{ marginTop: 14 }}>{t('Your PIN never leaves this phone, so it can’t be recovered. If you forget it, you can reset the app and start again.')}</T>
       </FadeUp>
     </Screen>
   );

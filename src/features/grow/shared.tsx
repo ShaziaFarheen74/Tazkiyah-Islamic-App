@@ -3,6 +3,7 @@ import React from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Row, T } from '@/components/ui';
+import { t } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
 
@@ -14,7 +15,7 @@ export const writeAbout = (title: string) => router.push(`/entry/new?title=${enc
 export { SearchField } from '@/components/ui';
 
 /** One-line input with a trailing action — "Add a small, practical step", "A good deed in your own words". */
-export function InlineAdd({ value, onChangeText, placeholder, action, onSubmit }: { value: string; onChangeText: (t: string) => void; placeholder: string; action: string; onSubmit: () => void }) {
+export function InlineAdd({ value, onChangeText, placeholder, action, onSubmit }: { value: string; onChangeText: (text: string) => void; placeholder: string; action: string; onSubmit: () => void }) {
   const { c } = useTheme();
   const can = value.trim().length > 0;
   return (
@@ -34,10 +35,10 @@ export function InlineAdd({ value, onChangeText, placeholder, action, onSubmit }
 export function PromptRow({ text, onPress }: { text: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Write about: ${text}`}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t('Write about: {text}', { text })}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.tile, backgroundColor: c.surface, borderWidth: 1, borderColor: pressed ? c.forest : c.line })}>
       <T v="writing" style={{ flex: 1, fontSize: 17, lineHeight: 24 }}>{text}</T>
-      <Row gap={4}><Icon name="edit" size={15} color={c.ink3} /><T v="caption" color={c.ink3}>Write</T></Row>
+      <Row gap={4}><Icon name="edit" size={15} color={c.ink3} /><T v="caption" color={c.ink3}>{t('Write')}</T></Row>
     </Pressable>
   );
 }

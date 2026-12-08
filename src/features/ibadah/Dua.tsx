@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { Sheet, toast } from '@/components/Feedback';
 import { Button, Card, Chip, ChipRows, EmptyState, Field, Gap, Notice, PrivateLine, Row, SearchField, T } from '@/components/ui';
 import type { DuaCat, LibDua } from '@/content/types';
+import { t } from '@/i18n';
+import { citeText } from '@/i18n/cite';
 import { fmtShort, todayKey } from '@/lib/dates';
 import { buildIndex, search } from '@/lib/search';
 import type { Dua as DuaT } from '@/store/types';
@@ -61,7 +63,7 @@ export function Dua() {
   const isSaved = (id: string) => !!copyOf(id) || !!savedDua[id];
 
   const choose = (f: Filter) => { setCat(f); setLimit(PAGE); };
-  const onQuery = (t: string) => { setQuery(t); setLimit(PAGE); };
+  const onQuery = (v: string) => { setQuery(v); setLimit(PAGE); };
 
   /** "Save to My Duʿāʾs": a private copy with the full text and its source, so it stands on its own. */
   const toggleSave = (d: LibDua) => {
@@ -71,7 +73,7 @@ export function Dua() {
       const hadFlag = !!savedDua[d.id];
       if (copy) edit(['duas'], (arr: DuaT[]) => arr.filter(x => x.id !== copy.id));
       if (hadFlag) edit(['savedDua', d.id], () => false);
-      toast('Removed from My duʿāʾs', () => {
+      toast(t('Removed from My duʿāʾs'), () => {
         if (copy) edit(['duas'], (arr: DuaT[]) => { const a = arr.slice(); a.splice(Math.max(0, idx), 0, copy); return a; });
         if (hadFlag) edit(['savedDua', d.id], () => true);
       });
@@ -80,17 +82,17 @@ export function Dua() {
     const id = uid();
     const next: DuaT = { id, title: d.title, cat: myCat(d), text: duaCopyText(d), updated: todayKey(), src: d.id };
     edit(['duas'], (arr: DuaT[]) => [next, ...(arr ?? [])]);
-    toast('Saved to My duʿāʾs', () => edit(['duas'], (arr: DuaT[]) => arr.filter(x => x.id !== id)));
+    toast(t('Saved to My duʿāʾs'), () => edit(['duas'], (arr: DuaT[]) => arr.filter(x => x.id !== id)));
   };
 
   const save = () => {
     if (!draft) return;
     const title = draft.title.trim(), text = draft.text.trim();
     if (!title && !text) return;
-    const next: DuaT = { id: draft.id ?? uid(), title: title || 'Untitled duʿāʾ', cat: draft.cat, text, updated: todayKey(), ...(draft.src ? { src: draft.src } : {}) };
+    const next: DuaT = { id: draft.id ?? uid(), title: title || t('Untitled duʿāʾ'), cat: draft.cat, text, updated: todayKey(), ...(draft.src ? { src: draft.src } : {}) };
     edit(['duas'], (arr: DuaT[]) => (draft.id ? arr.map(d => (d.id === draft.id ? next : d)) : [next, ...(arr ?? [])]));
     setDraft(null);
-    toast('Duʿāʾ saved');
+    toast(t('Duʿāʾ saved'));
   };
   const remove = () => {
     if (!draft?.id) return;
@@ -98,7 +100,7 @@ export function Dua() {
     const removed = duas[idx];
     edit(['duas'], (arr: DuaT[]) => arr.filter(d => d.id !== removed.id));
     setDraft(null);
-    toast('Duʿāʾ deleted', () => edit(['duas'], (arr: DuaT[]) => { const a = arr.slice(); a.splice(idx, 0, removed); return a; }));
+    toast(t('Duʿāʾ deleted'), () => edit(['duas'], (arr: DuaT[]) => { const a = arr.slice(); a.splice(idx, 0, removed); return a; }));
   };
 
   const newDraft = (title = '') => setDraft({ id: null, title, cat: 'Family', text: '' });
@@ -112,9 +114,9 @@ export function Dua() {
   }, [draftQuery, postedVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chips: { id: Filter; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'mine', label: duas.length ? `My duʿāʾs · ${duas.length}` : 'My duʿāʾs' },
-    ...DUA_CHIPS.filter(x => x !== 'all').map(x => ({ id: x as Filter, label: CAT_META[x as DuaCat].label })),
+    { id: 'all', label: t('All') },
+    { id: 'mine', label: duas.length ? t('My duʿāʾs · {n}', { n: duas.length }) : t('My duʿāʾs') },
+    ...DUA_CHIPS.filter(x => x !== 'all').map(x => ({ id: x as Filter, label: t(CAT_META[x as DuaCat].label) })),
   ];
   const selectedIndex = chips.findIndex(x => x.id === cat);
 
@@ -128,32 +130,32 @@ export function Dua() {
 
   return (
     <View>
-      <T v="title">Duʿāʾ (personal prayer)</T>
-      <T style={{ marginTop: 6 }}>Your own words to Allah, and {librarySize()} prayers, each with its source: from the Qur’an and Sunnah (the Prophet’s ﷺ practice), with the few traditional ones clearly marked.</T>
+      <T v="title">{t('Duʿāʾ (personal prayer)')}</T>
+      <T style={{ marginTop: 6 }}>{t('Your own words to Allah, and {n} prayers, each with its source: from the Qur’an and Sunnah (the Prophet’s ﷺ practice), with the few traditional ones clearly marked.', { n: librarySize() })}</T>
       <Gap h={16} />
 
-      <SearchField value={query} onChangeText={onQuery} placeholder="Search — istighfār, anxiety, rabbi inni…" a11y="Search duʿāʾs" />
+      <SearchField value={query} onChangeText={onQuery} placeholder={t('Search — istighfār, anxiety, rabbi inni…')} a11y={t('Search duʿāʾs')} />
       <Gap h={12} />
       <ChipRows selectedIndex={selectedIndex} max={5}>
         {chips.map(x => <Chip key={x.id} small label={x.label} selected={x.id === cat} onPress={() => choose(x.id)} />)}
       </ChipRows>
-      <Button small variant="secondary" iconLeft="add" label="New duʿāʾ" style={{ marginTop: 14 }} onPress={() => newDraft()} />
+      <Button small variant="secondary" iconLeft="add" label={t('New duʿāʾ')} style={{ marginTop: 14 }} onPress={() => newDraft()} />
       <Gap h={18} />
 
       {showMine ? (
         <View>
-          <T v="section">{typed ? 'In your duʿāʾs' : cat === 'all' || cat === 'mine' ? 'My duʿāʾs' : `My duʿāʾs · ${CAT_META[cat].label}`}</T>
+          <T v="section">{typed ? t('In your duʿāʾs') : cat === 'all' || cat === 'mine' ? t('My duʿāʾs') : t('My duʿāʾs · {category}', { category: t(CAT_META[cat].label) })}</T>
           <Gap h={10} />
           {mineShown.length === 0 ? (
             <Card tone="quiet" pad={18}>
-              <T center>{typed ? `None of your duʿāʾs mention “${q.trim()}”.` : 'No duʿāʾs saved yet. Write your own, or save one from the library. Allah hears every word, written or not.'}</T>
+              <T center>{typed ? t('None of your duʿāʾs mention “{q}”.', { q: q.trim() }) : t('No duʿāʾs saved yet. Write your own, or save one from the library. Allah hears every word, written or not.')}</T>
             </Card>
           ) : (
             <View style={{ gap: 12 }}>
               {mineShown.map(d => (
                 <Card key={d.id} onPress={() => setDraft({ id: d.id, title: d.title, cat: d.cat, text: d.text, src: d.src })} pad={18}>
                   <Row justify="space-between">
-                    <Chip tone="tag" label={d.cat} />
+                    <Chip tone="tag" label={t(d.cat)} />
                     <T v="caption" color={c.ink3}>{fmtShort(d.updated)}</T>
                   </Row>
                   <T v="section" style={{ fontSize: 19, marginTop: 8 }}>{d.title}</T>
@@ -162,35 +164,37 @@ export function Dua() {
               ))}
             </View>
           )}
-          {duas.length > 0 ? <PrivateLine text="Sensitive · encrypted · never read by the assistant" /> : null}
+          {duas.length > 0 ? <PrivateLine text={t('Sensitive · encrypted · never read by the assistant')} /> : null}
           {showLibrary ? <Gap h={28} /> : null}
         </View>
       ) : null}
 
       {showLibrary ? (
         <View>
-          <T v="section">{cat === 'names' ? 'The Most Beautiful Names' : 'From the Qur’an and Sunnah'}</T>
+          <T v="section">{cat === 'names' ? t('The Most Beautiful Names') : t('From the Qur’an and Sunnah')}</T>
           <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>
             {cat === 'names'
-              ? `${lib.names.length} of 99 names${typed ? ` for “${q.trim()}”` : ''}. Type above to find a name by its meaning.`
-              : 'Sources you can trust: every duʿāʾ shows its reference and grade, and says so plainly when it is weak or not from a ḥadīth. Save the ones you return to.'}
+              ? (typed
+                ? t('{n} of 99 names for “{q}”. Type above to find a name by its meaning.', { n: lib.names.length, q: q.trim() })
+                : t('{n} of 99 names. Type above to find a name by its meaning.', { n: lib.names.length }))
+              : t('Sources you can trust: every duʿāʾ shows its reference and grade, and says so plainly when it is weak or not from a ḥadīth. Save the ones you return to.')}
           </T>
 
           {typed && !lib.exact && !nothing ? (
-            <View style={{ marginBottom: 12 }}><Notice tone="card">{`No exact match for “${q.trim()}” — showing the closest duʿāʾs.`}</Notice></View>
+            <View style={{ marginBottom: 12 }}><Notice tone="card">{t('No exact match for “{q}” — showing the closest duʿāʾs.', { q: q.trim() })}</Notice></View>
           ) : null}
 
           {nothing ? (
-            <EmptyState icon="search" title="Nothing found yet"
-              body={`We couldn’t find “${q.trim()}” in this list. Try another word (forgiveness, health, worry), choose “All”, or write it as your own duʿāʾ.`}
-              action={<Button small iconLeft="edit" label="Write it as my duʿāʾ" onPress={() => newDraft(q.trim())} />} />
+            <EmptyState icon="search" title={t('Nothing found yet')}
+              body={t('We couldn’t find “{q}” in this list. Try another word (forgiveness, health, worry), choose “All”, or write it as your own duʿāʾ.', { q: q.trim() })}
+              action={<Button small iconLeft="edit" label={t('Write it as my duʿāʾ')} onPress={() => newDraft(q.trim())} />} />
           ) : null}
 
           {cat === 'names' ? (
             <View>
               <NameGrid names={names} />
               <ShowMore hidden={lib.names.length - names.length} noun="names" onPress={() => setLimit(l => Math.max(l, NAMES_PAGE) + NAMES_PAGE)} />
-              <View style={{ marginTop: 14 }}><Notice>{NAMES_SOURCE}</Notice></View>
+              <View style={{ marginTop: 14 }}><Notice>{t(NAMES_SOURCE)}</Notice></View>
             </View>
           ) : (
             <View style={{ gap: 12 }}>
@@ -198,17 +202,17 @@ export function Dua() {
                 const saved = isSaved(d.id);
                 return (
                   <LibraryCard key={d.id} d={d} overline={overlineFor(d, DUA_CHIPS)}
-                    action={<Button small variant={saved ? 'primary' : 'secondary'} iconLeft={saved ? 'bookmark' : 'bookmark_add'} label={saved ? 'Saved to My Duʿāʾs' : 'Save to My Duʿāʾs'}
-                      a11y={saved ? `Saved. Remove ${d.title} from My duʿāʾs` : `Save ${d.title} to My duʿāʾs`} onPress={() => toggleSave(d)} />} />
+                    action={<Button small variant={saved ? 'primary' : 'secondary'} iconLeft={saved ? 'bookmark' : 'bookmark_add'} label={saved ? t('Saved to My Duʿāʾs') : t('Save to My Duʿāʾs')}
+                      a11y={saved ? t('Saved. Remove {title} from My duʿāʾs', { title: t(d.title) }) : t('Save {title} to My duʿāʾs', { title: t(d.title) })} onPress={() => toggleSave(d)} />} />
                 );
               })}
               <ShowMore hidden={lib.items.length - items.length} noun="duʿāʾs" onPress={() => setLimit(l => l + PAGE)} />
               {cat === 'all' && typed && names.length > 0 ? (
                 <View style={{ marginTop: 16 }}>
-                  <T v="section">Names of Allah</T>
+                  <T v="section">{t('Names of Allah')}</T>
                   <Gap h={10} />
                   <NameGrid names={names} />
-                  <View style={{ marginTop: 12 }}><Notice>{NAMES_SOURCE}</Notice></View>
+                  <View style={{ marginTop: 12 }}><Notice>{t(NAMES_SOURCE)}</Notice></View>
                 </View>
               ) : null}
             </View>
@@ -219,19 +223,19 @@ export function Dua() {
       <Sheet visible={!!draft} onClose={() => setDraft(null)}>
         {draft ? (
           <View>
-            <T v="section">{draft.id ? 'Edit duʿāʾ' : 'A new duʿāʾ'}</T>
+            <T v="section">{draft.id ? t('Edit duʿāʾ') : t('A new duʿāʾ')}</T>
             <Gap h={12} />
-            <Field serif={false} value={draft.title} onChangeText={v => setDraft(d => d && { ...d, title: v })} placeholder="A short title — e.g. For Mama’s health" accessibilityLabel="Title" />
+            <Field serif={false} value={draft.title} onChangeText={v => setDraft(d => d && { ...d, title: v })} placeholder={t('A short title — e.g. For Mama’s health')} accessibilityLabel={t('Title')} />
             {suggestions.length > 0 ? (
               <View style={{ marginTop: 12, gap: 8 }}>
-                <T v="caption" color={c.ink3}>Already in the library — save it with its source:</T>
+                <T v="caption" color={c.ink3}>{t('Already in the library — save it with its source:')}</T>
                 {suggestions.map(s => {
                   const saved = isSaved(s.id);
                   return (
                     <Card key={s.id} tone="quiet" pad={12}>
-                      <T v="label">{s.title}</T>
-                      <T v="caption" color={c.ink3} style={{ marginTop: 2 }}>{s.cite}</T>
-                      <Button small variant={saved ? 'text' : 'secondary'} iconLeft={saved ? 'bookmark' : 'bookmark_add'} label={saved ? 'Already saved' : 'Save from library'} disabled={saved}
+                      <T v="label">{t(s.title)}</T>
+                      <T v="caption" color={c.ink3} style={{ marginTop: 2 }}>{citeText(s.cite)}</T>
+                      <Button small variant={saved ? 'text' : 'secondary'} iconLeft={saved ? 'bookmark' : 'bookmark_add'} label={saved ? t('Already saved') : t('Save from library')} disabled={saved}
                         style={{ marginTop: 8 }} onPress={() => { toggleSave(s); setDraft(null); }} />
                     </Card>
                   );
@@ -239,15 +243,15 @@ export function Dua() {
               </View>
             ) : null}
             <Row gap={8} wrap style={{ marginVertical: 12 }}>
-              {Array.from(new Set([...BASE_CATS, draft.cat])).map(x => <Chip key={x} small label={x} selected={draft.cat === x} onPress={() => setDraft(d => d && { ...d, cat: x })} />)}
+              {Array.from(new Set([...BASE_CATS, draft.cat])).map(x => <Chip key={x} small label={t(x)} selected={draft.cat === x} onPress={() => setDraft(d => d && { ...d, cat: x })} />)}
             </Row>
-            <Field multiline value={draft.text} onChangeText={v => setDraft(d => d && { ...d, text: v })} placeholder="Yā Allah…" accessibilityLabel="Your duʿāʾ" minHeight={140} />
-            <PrivateLine text="Sensitive · encrypted · never read by the assistant" />
+            <Field multiline value={draft.text} onChangeText={v => setDraft(d => d && { ...d, text: v })} placeholder={t('Yā Allah…')} accessibilityLabel={t('Your duʿāʾ')} minHeight={140} />
+            <PrivateLine text={t('Sensitive · encrypted · never read by the assistant')} />
             <Row gap={8} justify="space-between" style={{ marginTop: 16 }}>
-              {draft.id ? <Button small variant="text" iconLeft="delete" label="Delete" onPress={remove} /> : <View />}
+              {draft.id ? <Button small variant="text" iconLeft="delete" label={t('Delete')} onPress={remove} /> : <View />}
               <Row gap={8}>
-                <Button small variant="secondary" label="Cancel" onPress={() => setDraft(null)} />
-                <Button small label="Save" onPress={save} disabled={!draft.title.trim() && !draft.text.trim()} />
+                <Button small variant="secondary" label={t('Cancel')} onPress={() => setDraft(null)} />
+                <Button small label={t('Save')} onPress={save} disabled={!draft.title.trim() && !draft.text.trim()} />
               </Row>
             </Row>
           </View>

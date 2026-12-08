@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { Button, EmptyState, Gap, IconButton, ProgressBar, Row, T } from '@/components/ui';
+import { t } from '@/i18n';
 import { dayKey, fmtShort } from '@/lib/dates';
 import { fmtCount, GoalInput, isReached, progressOf } from '@/store/dhikr';
 import type { DhikrGoal } from '@/store/types';
@@ -20,9 +21,9 @@ const completedOn = (g: DhikrGoal) => {
 function GoalCard({ g }: { g: DhikrGoal }) {
   const { c } = useTheme();
   const reached = isReached(g);
-  const readout = g.targetCount ? `${fmtCount(g.currentCount)} of ${fmtCount(g.targetCount)}` : `${fmtCount(g.currentCount)}, open-ended`;
+  const readout = g.targetCount ? t('{n} of {total}', { n: fmtCount(g.currentCount), total: fmtCount(g.targetCount) }) : t('{n}, open-ended', { n: fmtCount(g.currentCount) });
   return (
-    <Pressable onPress={() => router.push(`/dhikr/${g.id}`)} accessibilityRole="button" accessibilityLabel={`${g.title}, ${readout}${reached ? ', reached' : ''}. Open counter`}
+    <Pressable onPress={() => router.push(`/dhikr/${g.id}`)} accessibilityRole="button" accessibilityLabel={reached ? t('{title}, {readout}, reached. Open counter', { title: g.title, readout }) : t('{title}, {readout}. Open counter', { title: g.title, readout })}
       style={({ pressed }) => ({ padding: 16, borderRadius: 16, borderWidth: 1, borderColor: reached ? 'transparent' : c.line, backgroundColor: reached ? c.sageTint : c.surface, opacity: pressed ? 0.9 : 1 })}>
       <Row justify="space-between" gap={10}>
         <T v="label" style={{ flex: 1 }}>{g.title}</T>
@@ -31,10 +32,10 @@ function GoalCard({ g }: { g: DhikrGoal }) {
       {g.arabicText ? <Text numberOfLines={1} style={{ fontFamily: fonts.arabic, fontSize: 20, lineHeight: 34, color: c.goldInk, textAlign: 'right', writingDirection: 'rtl', marginTop: 2 }}>{g.arabicText}</Text> : null}
       <Row gap={6} align="baseline" style={{ marginTop: 6 }}>
         <T v="writing" color={c.ink} style={{ fontSize: 21, lineHeight: 28 }}>{fmtCount(g.currentCount)}</T>
-        <T v="caption" color={c.ink3} style={{ fontSize: 13 }}>{g.targetCount ? `/ ${fmtCount(g.targetCount)}` : 'open-ended'}</T>
+        <T v="caption" color={c.ink3} style={{ fontSize: 13 }}>{g.targetCount ? `/ ${fmtCount(g.targetCount)}` : t('open-ended')}</T>
       </Row>
       {g.targetCount ? <View style={{ marginTop: 8 }}><ProgressBar value={progressOf(g)} height={4} /></View> : null}
-      {reached ? <T v="caption" color={c.forest} style={{ marginTop: 10 }}>Reached, alḥamdulillāh. Open it when you’re ready.</T> : null}
+      {reached ? <T v="caption" color={c.forest} style={{ marginTop: 10 }}>{t('Reached, alḥamdulillāh. Open it when you’re ready.')}</T> : null}
     </Pressable>
   );
 }
@@ -54,33 +55,33 @@ export function DhikrGoals() {
   const done = useMemo(() => goals.filter(g => g.status === 'completed').sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? '')), [goals]);
 
   const create = (input: GoalInput) => { addDhikrGoal(input); setSheet(false); };
-  const again = (g: DhikrGoal) => { if (repeatDhikrGoal(g.id)) toast(`Begun again: ${g.title}`); };
+  const again = (g: DhikrGoal) => { if (repeatDhikrGoal(g.id)) toast(t('Begun again: {title}', { title: g.title })); };
   const remove = (g: DhikrGoal) => {
     const r = removeDhikrGoal(g.id);
-    if (r) toast('Removed', () => putDhikrGoal(r.goal, r.idx));
+    if (r) toast(t('Removed'), () => putDhikrGoal(r.goal, r.idx));
   };
 
   return (
     <View>
-      <T v="section">My dhikr goals</T>
-      <T style={{ marginTop: 4 }}>For dhikr (remembrance of Allah) you gather over weeks or months. Your count is kept until you finish. There is no deadline and no daily amount.</T>
+      <T v="section">{t('My dhikr goals')}</T>
+      <T style={{ marginTop: 4 }}>{t('For dhikr (remembrance of Allah) you gather over weeks or months. Your count is kept until you finish. There is no deadline and no daily amount.')}</T>
       <Gap h={14} />
 
       {active.length ? (
         <View style={{ gap: 10 }}>
           {active.map(g => <GoalCard key={g.id} g={g} />)}
-          <Button small variant="secondary" iconLeft="add" label="New goal" onPress={() => setSheet(true)} style={{ marginTop: 4 }} />
+          <Button small variant="secondary" iconLeft="add" label={t('New goal')} onPress={() => setSheet(true)} style={{ marginTop: 4 }} />
         </View>
       ) : (
-        <EmptyState icon="spa" title="Nothing being counted yet" body="Name a remembrance and, if you like, a number to reach. Count it here whenever you recite."
-          action={<Button small label="New goal" iconLeft="add" onPress={() => setSheet(true)} style={{ alignSelf: 'center' }} />} />
+        <EmptyState icon="spa" title={t('Nothing being counted yet')} body={t('Name a remembrance and, if you like, a number to reach. Count it here whenever you recite.')}
+          action={<Button small label={t('New goal')} iconLeft="add" onPress={() => setSheet(true)} style={{ alignSelf: 'center' }} />} />
       )}
 
       {done.length ? (
         <View style={{ marginTop: 18 }}>
-          <Pressable onPress={() => setShowDone(v => !v)} accessibilityRole="button" accessibilityState={{ expanded: showDone }} accessibilityLabel={`Completed goals, ${done.length}`} hitSlop={8}
+          <Pressable onPress={() => setShowDone(v => !v)} accessibilityRole="button" accessibilityState={{ expanded: showDone }} accessibilityLabel={t('Completed goals, {n}', { n: done.length })} hitSlop={8}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', opacity: pressed ? 0.7 : 1 })}>
-            <T v="label" color={c.ink2} style={{ fontSize: 14 }}>Completed · {done.length}</T>
+            <T v="label" color={c.ink2} style={{ fontSize: 14 }}>{t('Completed · {n}', { n: done.length })}</T>
             <Icon name={showDone ? 'expand_less' : 'expand_more'} size={20} color={c.ink3} />
           </Pressable>
           {showDone ? (
@@ -91,8 +92,8 @@ export function DhikrGoals() {
                     <T color={c.ink}>{g.title}</T>
                     <T v="caption" color={c.ink3} style={{ marginTop: 1 }}>{[fmtCount(g.currentCount), completedOn(g)].filter(Boolean).join(' · ')}</T>
                   </View>
-                  <IconButton tone="plain" size={40} name="replay" a11y={`Begin ${g.title} again`} onPress={() => again(g)} />
-                  <IconButton tone="plain" size={40} name="close" a11y={`Remove ${g.title} from completed`} onPress={() => remove(g)} />
+                  <IconButton tone="plain" size={40} name="replay" a11y={t('Begin {title} again', { title: g.title })} onPress={() => again(g)} />
+                  <IconButton tone="plain" size={40} name="close" a11y={t('Remove {title} from completed', { title: g.title })} onPress={() => remove(g)} />
                 </Row>
               ))}
             </View>
