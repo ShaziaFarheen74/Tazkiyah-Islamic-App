@@ -10,3 +10,6 @@ verify_jwt = true
 
 [functions.delete-account]
 verify_jwt = true
+
+[functions.vault-backup]
+verify_jwt = true

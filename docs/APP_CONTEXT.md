@@ -224,9 +224,12 @@ installability, offline use and updates.
 - Sign-in, backup and the assistant have not been exercised, because the checkout has no Supabase keys.
 - Lint is not set up in the project.
 
-**Backend out of step with the code.** The deployed Supabase project has a `vault-backup` function
-and `vault_backups` / `vault_rate` tables that are in no branch of the repo. The repo's fourth
-migration has not been applied there. All tables are empty.
+**Backend in step with the code (since 9 December 2026).** The `vault-backup` function and the
+`vault_backups` / `vault_rate` tables, first made directly on the server, are now in the repo
+(`supabase/functions/vault-backup/`, `supabase/migrations/20261206130103_vault_backups.sql`, copied
+verbatim from the server). The app does not call them yet. Every migration in the repo has been applied
+to the deployed project. Applied versions carry the time they were applied, so they differ from the file
+names; the names match one to one.
 
 **Open before a public release.**
 - Scholarly sign-off of the Qur'an and ḥadīth content.
@@ -250,6 +253,6 @@ migration has not been applied there. All tables are empty.
 - **PWA or store apps first.** If the PWA is the main way people use the app, the weaker web
   storage privacy should be improved first.
 - **Where to host the web app.**
-- **What to do with the `vault-backup` work** on the server: bring it into the repo, or keep the
+- **What to do with the `vault-backup` work** (now in the repo): switch the app's backup to it, or keep the
   older `backups` table.
 - **What "ready" means next:** testing on your own phone, a small beta, or a store release.
