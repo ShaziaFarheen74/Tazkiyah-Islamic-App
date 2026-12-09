@@ -14,7 +14,7 @@ export const DUA_LIBRARY: LibDua[] = [
    "kalimah"
   ],
   "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ مُحَمَّدٌ رَسُولُ اللَّهِ",
-  "tr": "Lā ilāha illā-llāh, Muḥammadun rasūlu-llāh",
+  "tr": "La ilaha illalaahu Muhammadur rasulullahi",
   "en": "There is no god but Allah; Muḥammad is the Messenger of Allah.",
   "benefit": "“The best remembrance is lā ilāha illā-llāh.”",
   "cite": "Jāmiʿ al-Tirmidhī 3383 (lā ilāha illā-llāh) · Sūrat al-Fatḥ 48:29 (Muḥammadun rasūlu-llāh)",
