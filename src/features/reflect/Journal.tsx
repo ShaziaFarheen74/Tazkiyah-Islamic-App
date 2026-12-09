@@ -5,7 +5,7 @@ import { Icon } from '@/components/Icon';
 import { Button, Card, EmptyState, FadeUp, Field, Gap, IconButton, Overline, PillTabs, Row, T } from '@/components/ui';
 import { AREAS } from '@/content/library';
 import { getLang, t } from '@/i18n';
-import { dayKey, fmtTime, fromKey, MONTHS, MONTHS_SHORT, todayKey, WEEKDAYS, WEEKDAYS_SHORT } from '@/lib/dates';
+import { dayKey, fmtHijri, fmtTime, fromKey, HIJRI_MONTHS, MONTHS, MONTHS_SHORT, todayKey, toHijri, WEEKDAYS, WEEKDAYS_SHORT } from '@/lib/dates';
 import type { Entry } from '@/store/types';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -13,6 +13,15 @@ import { fonts } from '@/theme/tokens';
 import { entryExcerpt, entrySearchText } from './shared';
 
 const WEEK_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+/** The Hijri month(s) a Gregorian month spans: "Jumādā al-Ākhirah – Rajab 1448". */
+function hijriSpan(y: number, m: number, offset: number) {
+  const a = toHijri(new Date(y, m, 1), offset), b = toHijri(new Date(y, m + 1, 0), offset);
+  const name = (h: typeof a) => t(HIJRI_MONTHS[h.month - 1]);
+  if (a.year !== b.year) return `${name(a)} ${a.year} – ${name(b)} ${b.year}`;
+  if (a.month !== b.month) return `${name(a)} – ${name(b)} ${b.year}`;
+  return `${name(a)} ${a.year}`;
+}
 
 export function EntryCard({ e, showDate }: { e: Entry; showDate?: boolean }) {
   const { c } = useTheme();
@@ -45,6 +54,7 @@ export function Journal() {
   const { c } = useTheme();
   const entries = useStore(s => s.entries);
   const areas = useStore(s => s.settings.areas);
+  const hOffset = useStore(s => s.settings.hijriOffset);
   const today = todayKey();
   const t0 = fromKey(today);
   const [cal, setCal] = useState({ y: t0.getFullYear(), m: t0.getMonth() });
@@ -75,7 +85,7 @@ export function Journal() {
   const selKey = selDay ? dayKey(new Date(cal.y, cal.m, selDay)) : null;
 
   const listLabel = qq ? t(list.length === 1 ? '{n} result across all months' : '{n} results across all months', { n: list.length })
-    : selDay ? `${t(WEEKDAYS[new Date(cal.y, cal.m, selDay).getDay()])}, ${selDay} ${monthName}`
+    : selDay ? `${t(WEEKDAYS[new Date(cal.y, cal.m, selDay).getDay()])}, ${selDay} ${monthName} · ${fmtHijri(toHijri(new Date(cal.y, cal.m, selDay), hOffset))}`
     : `${monthName} ${cal.y} · ${t(list.length === 1 ? '{n} entry' : '{n} entries', { n: list.length })}`;
 
   const newNote = (date?: string) => router.push(date ? `/entry/new?date=${date}` : '/entry/new');
@@ -113,7 +123,10 @@ export function Journal() {
       {!qq ? (
         <Card pad={18}>
           <Row justify="space-between">
-            <T v="section" style={{ fontSize: 20 }}>{`${monthName} ${cal.y}`}</T>
+            <View style={{ flex: 1 }}>
+              <T v="section" style={{ fontSize: 20 }}>{`${monthName} ${cal.y}`}</T>
+              <T v="caption" color={c.ink3} style={{ fontSize: 12, marginTop: 1 }}>{hijriSpan(cal.y, cal.m, hOffset)}</T>
+            </View>
             <Row gap={6}>
               <IconButton name="chevron_left" size={36} a11y={t('Previous month')} onPress={() => shift(-1)} />
               <IconButton name="chevron_right" size={36} a11y={t('Next month')} onPress={() => shift(1)} />
@@ -124,17 +137,19 @@ export function Journal() {
           </Row>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
             {cells.map((n, i) => {
-              if (n === null) return <View key={i} style={{ width: `${100 / 7}%`, height: 46 }} />;
+              if (n === null) return <View key={i} style={{ width: `${100 / 7}%`, height: 54 }} />;
               const key = dayKey(new Date(cal.y, cal.m, n));
+              const h = toHijri(new Date(cal.y, cal.m, n), hOffset);
               const es = monthEntries.filter(e => e.date === key);
               const hasM = es.some(e => e.type === 'muhasaba');
               const sel = selDay === n, isToday = key === today;
               return (
-                <View key={i} style={{ width: `${100 / 7}%`, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+                <View key={i} style={{ width: `${100 / 7}%`, height: 54, alignItems: 'center', justifyContent: 'center' }}>
                   <Pressable onPress={() => setSelDay(sel ? null : n)} hitSlop={3} accessibilityRole="button" accessibilityState={{ selected: sel }}
-                    accessibilityLabel={`${n} ${monthName}${es.length ? `, ${t(es.length === 1 ? '{n} entry' : '{n} entries', { n: es.length })}` : ''}`}
-                    style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? c.forest : 'transparent', borderWidth: 1, borderColor: isToday && !sel ? c.forest : 'transparent' }}>
+                    accessibilityLabel={`${n} ${monthName}, ${h.day} ${t(HIJRI_MONTHS[h.month - 1])}${es.length ? `, ${t(es.length === 1 ? '{n} entry' : '{n} entries', { n: es.length })}` : ''}`}
+                    style={{ width: 42, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? c.forest : 'transparent', borderWidth: 1, borderColor: isToday && !sel ? c.forest : 'transparent' }}>
                     <Text style={{ fontFamily: isToday || sel ? fonts.sansBold : fonts.sansMedium, fontSize: 14, color: sel ? c.onForest : c.ink }}>{n}</Text>
+                    <Text style={{ fontFamily: h.day === 1 ? fonts.sansSemi : fonts.sansMedium, fontSize: 9.5, lineHeight: 12, color: sel ? c.onForest : h.day === 1 ? c.goldInk : c.ink3 }}>{h.day}</Text>
                     <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 2, backgroundColor: es.length ? (sel ? c.onForest : hasM ? c.gold : c.sage) : 'transparent' }} />
                   </Pressable>
                 </View>
