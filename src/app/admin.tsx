@@ -5,7 +5,7 @@ import Svg, { Rect } from 'react-native-svg';
 import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { BackPill, Button, Card, Chip, Field, Gap, IconBadge, Notice, ProgressBar, Row, Screen, T } from '@/components/ui';
-import { PostedDuasAdmin, PostedHadithAdmin } from '@/features/admin/ContentAdmin';
+import { BuiltinDuasAdmin, PostedDuasAdmin, PostedHadithAdmin } from '@/features/admin/ContentAdmin';
 import { t } from '@/i18n';
 import { adminDigits, adminPhoneFromEmail, changePassword, isAnonymous, signInAdmin, signOut, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -86,7 +86,7 @@ export default function Admin() {
   const [personEvents, setPersonEvents] = useState<PersonEvent[] | null>(null);
   const [query, setQuery] = useState('');
   const [pwOpen, setPwOpen] = useState(false);
-  const [tab, setTab] = useState<'usage' | 'duas' | 'hadith'>('usage');
+  const [tab, setTab] = useState<'usage' | 'duas' | 'builtin' | 'hadith'>('usage');
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -136,6 +136,7 @@ export default function Admin() {
       <Row gap={8} wrap>
         <Chip icon="insights" label={t('Usage')} selected={tab === 'usage'} onPress={() => setTab('usage')} />
         <Chip icon="menu_book" label={t('Duʿāʾs & durūd')} selected={tab === 'duas'} onPress={() => setTab('duas')} />
+        <Chip icon="edit_note" label={t('Built-in duʿāʾs')} selected={tab === 'builtin'} onPress={() => setTab('builtin')} />
         <Chip icon="format_quote" label={t('Daily ḥadīth')} selected={tab === 'hadith'} onPress={() => setTab('hadith')} />
       </Row>
       <Gap h={16} />
@@ -144,6 +145,11 @@ export default function Admin() {
         <>
           <T v="title">{t('Post duʿāʾs and durūd')}</T>
           <PostedDuasAdmin />
+        </>
+      ) : tab === 'builtin' ? (
+        <>
+          <T v="title">{t('Built-in duʿāʾs')}</T>
+          <BuiltinDuasAdmin />
         </>
       ) : tab === 'hadith' ? (
         <>

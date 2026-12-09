@@ -484,5 +484,20 @@ const d: Record<string, string> = {
   'My journal': 'میری ڈائری',
   '{n} entries': '{n} تحریریں',
   'Private — written by you, for you.': 'نجی — آپ کا لکھا ہوا، آپ ہی کے لیے۔',
+  // Admin: built-in duʿāʾ edits
+  'Built-in duʿāʾs': 'ایپ کی دعائیں',
+  'Edited': 'ترمیم شدہ',
+  'Original: {text}': 'اصل: {text}',
+  'Original:': 'اصل:',
+  'Back to the original wording.': 'اصل الفاظ بحال ہو گئے۔',
+  'Correct the wording of the duʿāʾs that come with the app, or hide one. You only change the words: the app keeps its own fonts, colours and layout. Changes go live for everyone, and you can restore the original any time.': 'ایپ کے ساتھ آنے والی دعاؤں کے الفاظ درست کریں، یا کوئی دعا چھپا دیں۔ آپ صرف الفاظ بدلتے ہیں: فونٹ، رنگ اور ترتیب ایپ خود سنبھالتی ہے۔ تبدیلی سب کے لیے فوراً لاگو ہوتی ہے، اور اصل کسی بھی وقت بحال کی جا سکتی ہے۔',
+  'Search built-in duʿāʾs': 'ایپ کی دعاؤں میں تلاش کریں',
+  'Couldn’t load your edits. Check your connection.': 'آپ کی ترامیم لوڈ نہیں ہو سکیں۔ اپنا کنکشن چیک کریں۔',
+  '{n} of {total} edited or hidden': '{total} میں سے {n} میں ترمیم یا چھپائی گئیں',
+  'No built-in duʿāʾ matches “{q}”.': '”{q}“ سے ملتی کوئی دعا نہیں ملی۔',
+  'Edit built-in duʿāʾ': 'دعا میں ترمیم کریں',
+  'Copy it from the cited source with all its marks. Don’t retype it from memory.': 'حوالہ دیے گئے ماخذ سے تمام اعراب کے ساتھ نقل کریں۔ یادداشت سے دوبارہ نہ لکھیں۔',
+  'If you change this, the Urdu screens show your English until an Urdu translation is added.': 'اگر آپ یہ بدلیں تو اردو ترجمہ شامل ہونے تک اردو اسکرینوں پر آپ کا انگریزی متن دکھے گا۔',
+  'Restore original': 'اصل بحال کریں',
 };
 export default d;

@@ -484,5 +484,20 @@ const d: Record<string, string> = {
   'My journal': 'Meri diary',
   '{n} entries': '{n} tehreerein',
   'Private — written by you, for you.': 'Niji — aap ka likha hua, aap hi ke liye.',
+  // Admin: built-in duʿāʾ edits
+  'Built-in duʿāʾs': 'App ki duayein',
+  'Edited': 'Tarmeem shuda',
+  'Original: {text}': 'Asal: {text}',
+  'Original:': 'Asal:',
+  'Back to the original wording.': 'Asal alfaaz bahaal ho gaye.',
+  'Correct the wording of the duʿāʾs that come with the app, or hide one. You only change the words: the app keeps its own fonts, colours and layout. Changes go live for everyone, and you can restore the original any time.': 'App ke saath aane wali duaon ke alfaaz durust karein, ya koi dua chhupa dein. Aap sirf alfaaz badalte hain: font, rang aur tarteeb app khud sambhalti hai. Tabdeeli sab ke liye foran lagu hoti hai, aur asal kisi bhi waqt bahaal ki ja sakti hai.',
+  'Search built-in duʿāʾs': 'App ki duaon mein talaash karein',
+  'Couldn’t load your edits. Check your connection.': 'Aap ki tarameem load nahin ho sakin. Apna connection check karein.',
+  '{n} of {total} edited or hidden': '{total} mein se {n} mein tarmeem ya chhupai gayin',
+  'No built-in duʿāʾ matches “{q}”.': '“{q}” se milti koi dua nahin mili.',
+  'Edit built-in duʿāʾ': 'Dua mein tarmeem karein',
+  'Copy it from the cited source with all its marks. Don’t retype it from memory.': 'Hawale wale maakhaz se tamam aeraab ke saath naqal karein. Yaaddasht se dobara na likhein.',
+  'If you change this, the Urdu screens show your English until an Urdu translation is added.': 'Agar aap yeh badlein to Urdu tarjuma shamil hone tak Urdu screens par aap ka English matn dikhega.',
+  'Restore original': 'Asal bahaal karein',
 };
 export default d;

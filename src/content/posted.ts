@@ -15,6 +15,23 @@ export type PostedHadithRow = {
   hidden: boolean; created_at: string; updated_at: string;
 };
 
+/** An admin edit to a built-in duʿāʾ (table public.dua_overrides). A null field keeps the built-in text. */
+export type DuaOverrideRow = {
+  dua_id: string; title: string | null; ar: string | null; tr: string | null; en: string | null;
+  hidden: boolean; updated_at: string;
+};
+export type OverrideField = 'title' | 'ar' | 'tr' | 'en';
+export const OVERRIDE_FIELDS: OverrideField[] = ['title', 'ar', 'tr', 'en'];
+
+/** A built-in duʿāʾ with the admin's edit applied, or null when the admin hid it. */
+export function applyOverride(d: LibDua, o: DuaOverrideRow | undefined): LibDua | null {
+  if (!o) return d;
+  if (o.hidden) return null;
+  const out = { ...d };
+  for (const f of OVERRIDE_FIELDS) { const v = o[f]?.trim(); if (v) out[f] = v; }
+  return out;
+}
+
 /** Categories a posted duʿāʾ can go under (the Names of Allah are a fixed list). */
 export const POSTABLE_CATS: DuaCat[] = ['forgiveness', 'salawat', 'hardship', 'provision', 'nafs', 'morning', 'kalimah'];
 

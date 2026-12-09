@@ -3,8 +3,9 @@
 // is chosen the same way on every device (pinned date → newly posted → rotation).
 import assert from 'node:assert/strict';
 import { STARTER_HADITH } from '../src/content/dailyHadith';
-import { dayOf, isNew, pickDailyHadith, toLibDua, type PostedDuaRow, type PostedHadithRow } from '../src/content/posted';
-import { findInLibrary, libraryItem, librarySize, setPostedDuas } from '../src/features/ibadah/library';
+import { applyOverride, dayOf, isNew, pickDailyHadith, toLibDua, type DuaOverrideRow, type PostedDuaRow, type PostedHadithRow } from '../src/content/posted';
+import { DUA_LIBRARY } from '../src/content/duaLibrary';
+import { findInLibrary, libraryItem, librarySize, setDuaOverrides, setPostedDuas } from '../src/features/ibadah/library';
 
 // --- starter set: well-formed and cited ---
 assert.ok(STARTER_HADITH.length >= 40, 'at least 40 starter ḥadīth');
@@ -70,5 +71,29 @@ assert.ok(later.includes('“One”') && later.includes('“Two”'), 'posted �
 assert.ok(!later.includes('“Pinned nine”'), 'a pinned ḥadīth shows only on its date');
 // Arabic, when posted, is passed through.
 assert.equal(pickDailyHadith('2026-12-08', STARTER_HADITH, [had({ ar: 'نص' })]).ar, 'نص');
+
+// --- admin edits to built-in duʿāʾs ---
+const ov = (p: Partial<DuaOverrideRow>): DuaOverrideRow => ({ dua_id: 'kalimah-tayyibah', title: null, ar: null, tr: null, en: null, hidden: false, updated_at: '2026-12-09T00:00:00Z', ...p });
+const k1 = DUA_LIBRARY.find(d => d.id === 'kalimah-tayyibah')!;
+assert.equal(applyOverride(k1, undefined), k1, 'no edit: unchanged');
+assert.equal(applyOverride(k1, ov({ hidden: true })), null, 'hidden: left out');
+const edited = applyOverride(k1, ov({ tr: '  New reading  ', en: '' }))!;
+assert.equal(edited.tr, 'New reading', 'edited field is used, trimmed');
+assert.equal(edited.en, k1.en, 'an empty field keeps the built-in text');
+assert.equal(edited.ar, k1.ar);
+assert.equal(k1.tr, DUA_LIBRARY.find(d => d.id === 'kalimah-tayyibah')!.tr, 'the built-in library itself is not changed');
+
+const size0 = librarySize();
+setDuaOverrides([ov({ tr: 'Zzqx test reading' })]);
+assert.equal(libraryItem('kalimah-tayyibah')!.tr, 'Zzqx test reading', 'the edit reaches the library');
+assert.equal(findInLibrary('zzqx', 'all').items[0]?.id, 'kalimah-tayyibah', 'and its search');
+assert.equal(findInLibrary('kalima tayyaba', 'all').items[0]?.id, 'kalimah-tayyibah', 'old search words still find it');
+setDuaOverrides([ov({ hidden: true })]);
+assert.equal(libraryItem('kalimah-tayyibah'), undefined, 'a hidden duʿāʾ is gone');
+assert.ok(!findInLibrary('kalima tayyaba', 'all').items.some(d => d.id === 'kalimah-tayyibah'), 'and not found by search');
+assert.equal(librarySize(), size0 - 1, 'and not counted');
+setDuaOverrides([]);
+assert.equal(libraryItem('kalimah-tayyibah')!.tr, k1.tr, 'removing the edit restores the original');
+assert.equal(librarySize(), size0);
 
 console.log('posted content: all good');

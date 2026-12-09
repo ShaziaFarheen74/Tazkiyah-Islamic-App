@@ -4,6 +4,7 @@
  */
 import { ASMA } from '../../content/asma';
 import { DUA_LIBRARY } from '../../content/duaLibrary';
+import { applyOverride, type DuaOverrideRow } from '../../content/posted';
 import type { AsmaName, DuaCat, LibDua } from '../../content/types';
 import { dictFor } from '../../i18n';
 import { buildIndex, search } from '../../lib/search';
@@ -42,14 +43,29 @@ const nameById = new Map<string, AsmaName>(ASMA.map(a => [NAME_ID(a.n), a]));
 
 /** Duʿāʾs the admin posted from the app (newest first). They lead their category and are searchable like the rest. */
 let posted: LibDua[] = [];
+/** The built-in library with the admin's edits applied and hidden ones left out. */
+let builtin: LibDua[] = DUA_LIBRARY;
 let byId = new Map<string, LibDua>(DUA_LIBRARY.map(d => [d.id, d]));
 let index: ReturnType<typeof buildIndex> | null = null;
+/** The built-in text as shipped, so Urdu search terms still find an edited duʿāʾ. */
+const ORIGINAL = new Map<string, LibDua>(DUA_LIBRARY.map(d => [d.id, d]));
+
+function rebuild() {
+  byId = new Map<string, LibDua>([...posted, ...builtin].map(d => [d.id, d]));
+  index = null;
+}
 
 /** Replace the posted duʿāʾs (called when they load from the cache or the server). */
 export function setPostedDuas(items: LibDua[]) {
   posted = [...items].sort((a, b) => (b.postedAt ?? '').localeCompare(a.postedAt ?? ''));
-  byId = new Map<string, LibDua>([...posted, ...DUA_LIBRARY].map(d => [d.id, d]));
-  index = null;
+  rebuild();
+}
+
+/** Apply the admin's edits to the built-in duʿāʾs (called when they load from the cache or the server). */
+export function setDuaOverrides(rows: DuaOverrideRow[]) {
+  const by = new Map(rows.map(r => [r.dua_id, r]));
+  builtin = DUA_LIBRARY.map(d => applyOverride(d, by.get(d.id))).filter((d): d is LibDua => !!d);
+  rebuild();
 }
 
 /** The Urdu-script words of an alias list. Urdu queries are matched like Arabic ones (see lib/search), so they go with the Arabic text. */
@@ -58,9 +74,9 @@ const urduWords = (s: string) => s.split(' ').filter(w => /[\u0600-\u06FF]/.test
 function getIndex() {
   if (index) return index;
   index = buildIndex([
-    ...[...posted, ...DUA_LIBRARY].map(d => ({
+    ...[...posted, ...builtin].map(d => ({ d, o: ORIGINAL.get(d.id) ?? d })).map(({ d, o }) => ({
       id: d.id,
-      ar: [d.ar, ...d.cats.map(c => urduWords(CAT_META[c].aliases)), dictFor('ur')[d.title], dictFor('ur')[d.en]].filter(Boolean).join(' '),
+      ar: [d.ar, ...d.cats.map(c => urduWords(CAT_META[c].aliases)), dictFor('ur')[o.title], dictFor('ur')[o.en]].filter(Boolean).join(' '),
       fields: [
         { text: d.title, w: 5 },
         { text: d.keys.join(' '), w: 4 },
@@ -68,7 +84,7 @@ function getIndex() {
         { text: d.cats.map(c => `${CAT_META[c].label} ${CAT_META[c].dhikrLabel} ${CAT_META[c].aliases}`).join(' '), w: 2.5 },
         { text: (d.tags ?? []).map(t => TAG_ALIASES[t] ?? t).join(' '), w: 2.5 },
         { text: d.en, w: 2 },
-        { text: [dictFor('ur')[d.en], dictFor('ur')[d.title], dictFor('roman')[d.title]].filter(Boolean).join(' '), w: 2 },
+        { text: [dictFor('ur')[o.en], dictFor('ur')[o.title], dictFor('roman')[o.title]].filter(Boolean).join(' '), w: 2 },
         { text: d.cite, w: 1.5 },
         { text: [d.context, d.benefit, d.note].filter(Boolean).join(' '), w: 1 },
       ],
@@ -111,7 +127,7 @@ export function findInLibrary(query: string, cat: CatFilter, scope: 'dua' | 'dhi
 }
 
 export const libraryItem = (id: string) => byId.get(id);
-export const librarySize = () => DUA_LIBRARY.length + posted.length;
+export const librarySize = () => builtin.length + posted.length;
 
 /** The overline on a suggestion card: the first category the current screen shows. */
 export function overlineFor(d: LibDua, chips: CatFilter[]): string {

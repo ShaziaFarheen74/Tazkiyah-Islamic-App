@@ -1,5 +1,5 @@
 /**
- * Admin: post duʿāʾs / durūd into the library, and ḥadīth for the daily card on Home.
+ * Admin: post duʿāʾs / durūd into the library, correct the built-in ones, and post ḥadīth for the daily card on Home.
  * Posts go live at once (everyone sees them the next time the app opens) and can be edited,
  * hidden or deleted. The database only lets accounts on the admin list write (see the
  * posted_content migration), so these screens can't be misused by anyone else.
@@ -8,10 +8,11 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Sheet, toast } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
-import { Arabic, Button, Card, Chip, Field, Gap, Notice, Row, T, Toggle } from '@/components/ui';
+import { Arabic, Button, Card, Chip, Field, Gap, Notice, Row, SearchField, T, Toggle } from '@/components/ui';
+import { DUA_LIBRARY } from '@/content/duaLibrary';
 import { STARTER_HADITH } from '@/content/dailyHadith';
-import { POSTABLE_CATS, isNew, pickDailyHadith, type PostedDuaRow, type PostedHadithRow } from '@/content/posted';
-import type { DuaCat } from '@/content/types';
+import { OVERRIDE_FIELDS, POSTABLE_CATS, isNew, pickDailyHadith, type DuaOverrideRow, type PostedDuaRow, type PostedHadithRow } from '@/content/posted';
+import type { DuaCat, LibDua } from '@/content/types';
 import { CAT_META } from '@/features/ibadah/library';
 import { t } from '@/i18n';
 import { citeText } from '@/i18n/cite';
@@ -219,6 +220,150 @@ export function PostedDuasAdmin() {
                 <DeleteButton onDelete={() => remove(draft.id!)} />
               </Row>
             ) : null}
+          </View>
+        ) : null}
+      </Sheet>
+    </View>
+  );
+}
+
+/* ================================================================ built-in duʿāʾs */
+
+type BuiltinDraft = { orig: LibDua; title: string; ar: string; tr: string; en: string; hidden: boolean; edited: boolean };
+const builtinDraftOf = (d: LibDua, o: DuaOverrideRow | undefined): BuiltinDraft => ({
+  orig: d, title: o?.title ?? d.title, ar: o?.ar ?? d.ar, tr: o?.tr ?? d.tr, en: o?.en ?? d.en, hidden: !!o?.hidden, edited: !!o,
+});
+
+function EditedPill({ hidden }: { hidden: boolean }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: hidden ? c.sand : c.sageTint }}>
+      <Text style={{ fontFamily: fonts.sansSemi, fontSize: 11, color: hidden ? c.ink2 : c.ink }}>{hidden ? t('Hidden') : t('Edited')}</Text>
+    </View>
+  );
+}
+
+/** Shows the shipped wording under a field once it has been changed. */
+function Original({ text, now }: { text: string; now: string }) {
+  const { c } = useTheme();
+  if (now.trim() === text.trim()) return null;
+  return <T v="caption" color={c.ink3} style={{ marginTop: 6 }}>{t('Original: {text}', { text: text || '—' })}</T>;
+}
+
+export function BuiltinDuasAdmin() {
+  const { c } = useTheme();
+  const [rows, setRows] = useState<Map<string, DuaOverrideRow> | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+  const [draft, setDraft] = useState<BuiltinDraft | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase!.from('dua_overrides').select('*');
+    if (error) { setFailed(true); return; }
+    setFailed(false); setRows(new Map(((data ?? []) as DuaOverrideRow[]).map(r => [r.dua_id, r])));
+  }, []);
+  useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t); }, [load]);
+
+  const after = async (msg: string) => { setDraft(null); toast(msg); await load(); refreshPosted(true); };
+
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const shown = DUA_LIBRARY.map(d => builtinDraftOf(d, rows?.get(d.id)));
+    const hit = q ? shown.filter(b => [b.title, b.orig.title, b.tr, b.en, b.orig.cite, b.orig.keys.join(' ')].join(' ').toLowerCase().includes(q)) : shown;
+    return [...hit.filter(b => b.edited), ...hit.filter(b => !b.edited)];
+  }, [rows, query]);
+
+  const missing = draft ? [
+    draft.title.trim().length < 2 && t('a title'),
+    draft.en.trim().length < 2 && t('the meaning in English'),
+  ].filter(Boolean) as string[] : [];
+
+  /** Only what differs from the shipped text is stored; nothing different means no row at all. */
+  const save = async (hidden: boolean) => {
+    if (!draft || missing.length) return;
+    setBusy(true);
+    const row: Record<string, string | boolean | null> = { dua_id: draft.orig.id, hidden };
+    for (const f of OVERRIDE_FIELDS) { const v = draft[f].trim(); row[f] = v === draft.orig[f].trim() ? null : v; }
+    const same = !hidden && OVERRIDE_FIELDS.every(f => row[f] === null);
+    const { error } = same
+      ? await supabase!.from('dua_overrides').delete().eq('dua_id', draft.orig.id)
+      : await supabase!.from('dua_overrides').upsert(row);
+    setBusy(false);
+    if (error) { toast(errText(error)); return; }
+    after(hidden !== draft.hidden ? (hidden ? t('Hidden. It no longer shows in the app.') : t('Shown again in the library.'))
+      : same ? t('Back to the original wording.') : t('Saved. Everyone sees the change next time they open the app.'));
+  };
+  const restore = async () => {
+    if (!draft) return;
+    const { error } = await supabase!.from('dua_overrides').delete().eq('dua_id', draft.orig.id);
+    if (error) { toast(errText(error)); return; }
+    after(t('Back to the original wording.'));
+  };
+
+  const set = (p: Partial<BuiltinDraft>) => setDraft(d => (d ? { ...d, ...p } : d));
+  const nEdited = rows ? DUA_LIBRARY.filter(d => rows.has(d.id)).length : 0;
+
+  return (
+    <View>
+      <T v="caption" style={{ marginTop: 4 }}>
+        {t('Correct the wording of the duʿāʾs that come with the app, or hide one. You only change the words: the app keeps its own fonts, colours and layout. Changes go live for everyone, and you can restore the original any time.')}
+      </T>
+      <Gap h={14} />
+      <SearchField value={query} onChangeText={setQuery} placeholder={t('Search built-in duʿāʾs')} />
+      <Gap h={14} />
+      {failed ? <Notice>{t('Couldn’t load your edits. Check your connection.')}</Notice>
+        : !rows ? <ActivityIndicator color={c.forest} />
+        : (
+          <>
+            <T v="caption" color={c.ink3} style={{ marginBottom: 8 }}>{t('{n} of {total} edited or hidden', { n: nEdited, total: DUA_LIBRARY.length })}</T>
+            {list.length ? (
+              <Card pad={0}>
+                {list.map((b, i) => (
+                  <Pressable key={b.orig.id} onPress={() => setDraft(b)} accessibilityRole="button" accessibilityLabel={t('Edit {title}', { title: b.title })}
+                    style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: c.line, opacity: pressed ? 0.7 : b.hidden ? 0.6 : 1 })}>
+                    <View style={{ flex: 1 }}>
+                      <Row gap={8}><T v="label" numberOfLines={1} style={{ flexShrink: 1 }}>{b.title}</T>{b.edited ? <EditedPill hidden={b.hidden} /> : null}</Row>
+                      <T v="caption" numberOfLines={1}>{b.tr || citeText(b.orig.cite)}</T>
+                    </View>
+                    <Icon name="edit" size={18} color={c.ink3} />
+                  </Pressable>
+                ))}
+              </Card>
+            ) : <Notice tone="card">{t('No built-in duʿāʾ matches “{q}”.', { q: query.trim() })}</Notice>}
+          </>
+        )}
+
+      <Sheet visible={!!draft} onClose={() => setDraft(null)}>
+        {draft ? (
+          <View>
+            <T v="section">{t('Edit built-in duʿāʾ')}</T>
+            <T v="caption" style={{ marginTop: 4 }}>{citeText(draft.orig.cite)}</T>
+
+            <Label>{t('Title')}</Label>
+            <Field value={draft.title} onChangeText={v => set({ title: v })} serif={false} maxLength={120} accessibilityLabel={t('Title')} />
+            <Original text={draft.orig.title} now={draft.title} />
+
+            <Label hint={t('Copy it from the cited source with all its marks. Don’t retype it from memory.')}>{t('Arabic')}</Label>
+            <Field value={draft.ar} onChangeText={v => set({ ar: v })} multiline serif={false} accessibilityLabel={t('Arabic text')}
+              style={{ fontFamily: fonts.arabic, fontSize: 22, lineHeight: 38, textAlign: 'right', writingDirection: 'rtl' }} />
+            {draft.ar.trim() !== draft.orig.ar.trim() ? <><Gap h={6} /><T v="caption" color={c.ink3}>{t('Original:')}</T><Arabic size={20}>{draft.orig.ar}</Arabic></> : null}
+
+            <Label>{t('Transliteration')}</Label>
+            <Field value={draft.tr} onChangeText={v => set({ tr: v })} multiline serif={false} minHeight={70} accessibilityLabel={t('Transliteration')} />
+            <Original text={draft.orig.tr} now={draft.tr} />
+
+            <Label hint={t('If you change this, the Urdu screens show your English until an Urdu translation is added.')}>{t('Meaning in English')}</Label>
+            <Field value={draft.en} onChangeText={v => set({ en: v })} multiline serif={false} accessibilityLabel={t('Meaning in English')} />
+            <Original text={draft.orig.en} now={draft.en} />
+
+            {missing.length ? <><Gap h={14} /><Notice>{t('Still needed: {list}.', { list: missing.join(', ') })}</Notice></> : null}
+            <Gap h={16} />
+            <Button label={busy ? t('Saving…') : t('Save changes')} full disabled={busy || !!missing.length} onPress={() => save(draft.hidden)} />
+            <Row justify="space-between" style={{ marginTop: 10 }}>
+              <Button label={draft.hidden ? t('Show in the app') : t('Hide from the app')} variant="text" small disabled={busy} onPress={() => save(!draft.hidden)} />
+              {draft.edited ? <Button label={t('Restore original')} variant="text" small disabled={busy} onPress={restore} /> : null}
+            </Row>
           </View>
         ) : null}
       </Sheet>
