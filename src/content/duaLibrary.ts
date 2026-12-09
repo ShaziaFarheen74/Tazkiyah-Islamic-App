@@ -14,7 +14,7 @@ export const DUA_LIBRARY: LibDua[] = [
    "kalimah"
   ],
   "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ مُحَمَّدٌ رَسُولُ اللَّهِ",
-  "tr": "La ilaha illalaahu Muhammadur rasulullahi",
+  "tr": "Lā ilāha illallāhu Muḥammadur rasūlullāhi",
   "en": "There is no god but Allah; Muḥammad is the Messenger of Allah.",
   "benefit": "“The best remembrance is lā ilāha illā-llāh.”",
   "cite": "Jāmiʿ al-Tirmidhī 3383 (lā ilāha illā-llāh) · Sūrat al-Fatḥ 48:29 (Muḥammadun rasūlu-llāh)",
@@ -41,7 +41,7 @@ export const DUA_LIBRARY: LibDua[] = [
    "kalimah"
   ],
   "ar": "أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
-  "tr": "Ashhadu an lā ilāha illā-llāhu waḥdahu lā sharīka lah, wa ashhadu anna Muḥammadan ʿabduhu wa rasūluh",
+  "tr": "Ashhadu an lā ilāha illallāhu waḥdahu lā sharīka lahu wa ashhadu anna Muḥammadan ʿabduhu wa rasūluhu",
   "en": "I bear witness that there is no god but Allah alone, without partner, and I bear witness that Muḥammad is His servant and Messenger.",
   "context": "Said after hearing the adhān (call to prayer); a similar wording is in Ṣaḥīḥ Muslim 386.",
   "cite": "Sunan Abī Dāwūd 525",
@@ -63,7 +63,7 @@ export const DUA_LIBRARY: LibDua[] = [
    "kalimah"
   ],
   "ar": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلاَ إِلَهَ إِلاَّ اللَّهُ وَاللَّهُ أَكْبَرُ",
-  "tr": "SubḥānAllāh, wal-ḥamdu lillāh, wa lā ilāha illā-llāh, wa-llāhu akbar",
+  "tr": "Subḥānallāhi wal-ḥamdu lillāhi wa lā ilāha illallāhu wallāhu akbaru",
   "en": "Glory be to Allah, all praise is for Allah, there is no god but Allah, and Allah is the Greatest.",
   "benefit": "“The most beloved words to Allah are four” — these four.",
   "cite": "Ṣaḥīḥ Muslim 2137",
@@ -87,7 +87,7 @@ export const DUA_LIBRARY: LibDua[] = [
    "kalimah"
   ],
   "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهْوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ",
-  "tr": "Lā ilāha illā-llāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa ʿalā kulli shayʾin qadīr",
+  "tr": "Lā ilāha illallāhu, waḥdahu lā sharīka lahu, lahul-mulku wa lahul-ḥamdu, wahwa ʿalā kulli shayʾin qadīrun",
   "en": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.",
   "benefit": "Said 100 times in a day: the reward of freeing ten slaves, 100 good deeds written, 100 sins erased, and protection from Shayṭān that day until evening.",
   "times": "100× in a day",
